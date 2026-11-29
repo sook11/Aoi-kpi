@@ -430,6 +430,7 @@ details.trlink>summary{cursor:pointer}
 .mtbad{background:linear-gradient(90deg,#fef2f2,transparent);border-radius:10px;padding-left:8px;padding-right:8px}
 .mtfail{grid-column:1/-1;background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.5}
 .mtfail small{color:#7f1d1d}
+.mtdu{background:linear-gradient(90deg,#f5f3ff,transparent);border-radius:10px;padding-left:8px;padding-right:8px}.mtdue{grid-column:1/-1;background:#f5f3ff;border:1px solid #c4b5fd;color:#4c1d95;border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.5}.mtpend.due{background:#ede9fe;border-color:#c4b5fd;color:#5b21b6}
 .mtalert{background:#fef2f2;border:1.5px solid #f87171;border-radius:12px;padding:10px 12px;margin:6px 0 10px;color:#991b1b;display:flex;flex-direction:column;gap:3px}
 .mtalert a{color:#b91c1c;text-decoration:none;font-size:13px;font-weight:600}
 .mtalert a:hover{text-decoration:underline}
@@ -442,6 +443,14 @@ details.trlink>summary{cursor:pointer}
 .trct{font-size:15px}.trbig{display:flex;align-items:baseline;gap:8px}.trbig span{font-size:30px;font-weight:800;color:#16a34a}.trbig span small{font-size:16px}
 .trstack{display:flex;width:100%;flex:0 0 10px;height:10px;border-radius:9px;background:#e5e7eb;overflow:hidden}.trstack i{display:block;height:100%}.trstack .p,.trlg .p{background:#22c55e}.trstack .f,.trlg .f{background:#ef4444}.trstack .w,.trlg .w{background:#f59e0b}.trlg .n{background:#cbd5e1}
 .trlg{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:12px}.trlg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px}
+.trdchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.trdchips small{opacity:.7;font-weight:600;margin-left:2px}
+.trdsec{margin:14px 0 6px}.trdsec>h4{margin:0 0 8px;font-size:16px;display:flex;align-items:center;gap:8px;padding:6px 10px;border-left:4px solid #2563eb;background:linear-gradient(90deg,#eff6ff,transparent);border-radius:6px}.trdsec>h4 small{font-weight:500;color:#64748b;font-size:12.5px}
+.trorph{display:flex;flex-wrap:wrap;gap:6px}
+.trcyc{color:#6d28d9;font-weight:600;font-size:12px}.trcard.hot{border-color:#fecaca}
+.trstack .d,.trlg .d{background:#8b5cf6}
+.trgc.g-due{background:#f5f3ff;border-color:#c4b5fd;color:#5b21b6}.trgrp.g-due{border-color:#c4b5fd;background:#fbfaff}.trb.due{background:#ede9fe;color:#5b21b6}
+.trdtag{display:block;margin:2px 0;font-size:13px;color:#1d4ed8}
+.trgchips{grid-template-columns:repeat(auto-fit,minmax(70px,1fr))!important}
 #trprint{display:none}
 @media print{body.printtr{background:#fff!important;padding:0!important;margin:0!important}body.printtr>*:not(#trprint){display:none!important}body.printtr #trprint{display:block}
 #trprint .tp{font-family:"Sarabun","Noto Sans Thai",sans-serif;color:#111;font-size:10.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -7233,7 +7242,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="381";
+var APPV="382";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
@@ -10988,7 +10997,7 @@ document.addEventListener("click",function(ev){var t=ev.target.closest("[data-ot
     q(db.from("app_settings").upsert({key:"ot_rules",value:R})).then(function(){S.settings.ot_rules=R;t.disabled=false;toast("บันทึกกฎ OT แล้ว — ใช้กับการสแกนครั้งต่อไป")},function(e){t.disabled=false;toast(thErr(e))});return}});
 
 /* อัปเดต 362: 📚 การอบรมพนักงาน — หลักสูตร · ผลอบรมรายคน · ผ่าน/ไม่ผ่าน · นำเข้า/ส่งออก Excel */
-var TRCOLS="id,name,category,max_score,pass_pct,hours,note,active,created_by,created_at,show_home,target_positions,target_departments";
+var TRCOLS="id,name,category,max_score,pass_pct,hours,note,active,created_by,created_at,show_home,target_positions,target_departments,retest_months,cycle_start";
 var TR={view:null,dept:"",q:"",courses:[],recs:[],loaded:0,course:""};
 function trAdm(){return S.admin||(S.me&&S.me.role==="dept_admin"&&(S.me.perms||[]).indexOf("train")>=0)}
 function trEdit(e){return !!e&&!e.is_guest&&can("train",e.department_id)}
@@ -10998,6 +11007,18 @@ function trCo(id){return TR.courses.filter(function(c){return c.id===id})[0]}
 function trRes(r){var c=trCo(r.course_id)||{max_score:100,pass_pct:70};
   if(r.post_score==null||r.post_score===""){return r.pre_score==null?{k:"done",t:"✅ อบรมแล้ว"}:{k:"wait",t:"⏳ รอผลหลังอบรม"}}
   return +r.post_score>=(+c.max_score)*(+c.pass_pct)/100?{k:"pass",t:"🟢 ผ่าน"}:{k:"fail",t:"🔴 ไม่ผ่าน"}}
+var TRMO=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+function trRM(c){return c&&+c.retest_months>0?+c.retest_months:0}
+function trAnc(c){var x=String(c.cycle_start||c.created_at||today()).slice(0,10);return (+x.slice(0,4))*12+(+x.slice(5,7))-1}
+function trPer(c,d){var rm=trRM(c);if(!rm||!d)return 0;var m=(+d.slice(0,4))*12+(+d.slice(5,7))-1;return Math.floor((m-trAnc(c))/rm)}
+function trMoL(mi){return TRMO[mi%12]+" "+String(Math.floor(mi/12)+543).slice(2)}
+function trPerL(c,p){var rm=trRM(c),a=trAnc(c)+p*rm,b=a+rm-1;return rm===1?trMoL(a):trMoL(a)+"–"+trMoL(b)}
+function trPerEnd(c,p){var e=trAnc(c)+(p+1)*trRM(c);return ymd(new Date(Math.floor(e/12),e%12,0))}
+function trCycTxt(c){var rm=trRM(c);return rm?"🔁 สอบซ้ำทุก "+rm+" เดือน · รอบนี้ "+trPerL(c,trPer(c,today())):""}
+function trCur(c,r){if(!r)return {k:"none"};if(trRM(c)&&trPer(c,r.train_date)<trPer(c,today()))return {k:"due",r:r};return {k:trRes(r).k,r:r}}
+function trDeptKeys(emps){var m={};emps.forEach(function(e){m[e.department_id||""]=1});return Object.keys(m).sort(function(a,b){return String(deptName(a)||"ฮ").localeCompare(String(deptName(b)||"ฮ"),"th")})}
+function trDN(d){return d?deptName(d)||"?":"ไม่ระบุแผนก"}
+function trPosTxt(c){var t=c&&c.target_positions;return t&&t.length?"หน้างาน: "+t.join(", "):"ทุกหน้างาน"}
 function trScope(){return (S.emps||[]).filter(function(e){return e.active&&!e.is_guest&&(S.admin||e.id===S.me.id||(S.me.allowed_departments||[]).indexOf(e.department_id)>=0)})}
 async function trLoad(){var r=await Promise.all([q(db.from("train_courses").select(TRCOLS).order("name")),q(db.from("train_records").select("*").order("train_date",{ascending:false}).limit(10000))]);TR.courses=r[0]||[];TR.recs=r[1]||[];TR.loaded=Date.now();try{var lk=await q(db.rpc("train_links"));trMergeLinks(lk)}catch(e){}}
 function trMergeLinks(lk){(lk||[]).forEach(function(l){var c=TR.courses.filter(function(x){return x.id===l.id})[0];if(c){c.pre_url=l.pre_url;c.post_url=l.post_url}})}
@@ -11037,11 +11058,14 @@ function trEmpHtml(){
 function trCourseHtml(){
   var emps=trScope(),ids={};emps.forEach(function(e){ids[e.id]=1});
   if(!TR.courses.length)return '<div class="panel">'+emptyRow(trAdm()?"ยังไม่มีหลักสูตร — กด \"＋ หลักสูตร\" เพื่อเพิ่ม หรือ \"📥 นำเข้า Excel\"":"ยังไม่มีหลักสูตร")+'</div>';
-  return '<div class="panel"><p class="sub">แตะหลักสูตรเพื่อดูว่าใครอบรมแล้ว / ยังไม่อบรม</p><div class="rows">'+TR.courses.map(function(c){
-    var E=emps.filter(function(e){return trEmpOk(c,e)}),ci={};E.forEach(function(e){ci[e.id]=1});var L=TR.recs.filter(function(r){return r.course_id===c.id&&ci[r.employee_id]}),s=trStat(L),who={};L.forEach(function(r){who[r.employee_id]=1});var n=Object.keys(who).length,pct=E.length?Math.round(n*100/E.length):0;
-    return '<button type="button" class="row trrow" data-trco="'+c.id+'"><span class="trico">📘</span><div class="l"><b>'+esc(c.name)+(c.active?'':' <small>(ปิดแล้ว)</small>')+'</b><small>'+esc([c.category,c.hours?c.hours+" ชม.":"","เต็ม "+num(c.max_score)+" · ผ่าน "+num(c.pass_pct)+"%",trTgt(c)].filter(Boolean).join(" · "))+'</small><div class="trbar"><i style="width:'+pct+'%"></i></div></div><div class="trbadges">'+'<span class="trb">'+n+'/'+E.length+' คน</span>'+(s.pass?'<span class="trb pass">ผ่าน '+s.pass+'</span>':'')+(s.fail?'<span class="trb fail">ไม่ผ่าน '+s.fail+'</span>':'')+'</div></button>'}).join("")+'</div></div>'}
+  var one=function(c){
+    var G=trGroups(c),E={length:G.n},s={pass:G.pass.length,fail:G.fail.length,due:G.due.length},n=G.n-G.none.length-G.due.length,pct=E.length?Math.round(n*100/E.length):0;
+    return '<button type="button" class="row trrow" data-trco="'+c.id+'"><span class="trico">📘</span><div class="l"><b>'+esc(c.name)+(c.active?'':' <small>(ปิดแล้ว)</small>')+'</b><small>'+esc([c.category,c.hours?c.hours+" ชม.":"","เต็ม "+num(c.max_score)+" · ผ่าน "+num(c.pass_pct)+"%",trTgt(c),trCycTxt(c)].filter(Boolean).join(" · "))+'</small><div class="trbar"><i style="width:'+pct+'%"></i></div></div><div class="trbadges">'+'<span class="trb">'+n+'/'+E.length+' คน</span>'+(s.pass?'<span class="trb pass">ผ่าน '+s.pass+'</span>':'')+(s.fail?'<span class="trb fail">ไม่ผ่าน '+s.fail+'</span>':'')+(s.due?'<span class="trb due">ถึงกำหนดสอบซ้ำ '+s.due+'</span>':'')+'</div></button>'};
+  var gk=function(c){var d=c.target_departments;return d&&d.length===1?d[0]:"*"},G={};TR.courses.forEach(function(c){(G[gk(c)]||(G[gk(c)]=[])).push(c)});
+  var ord=Object.keys(G).filter(function(k){return k!=="*"}).sort(function(a,b){return String(deptName(a)).localeCompare(String(deptName(b)),"th")});if(G["*"])ord.push("*");
+  return '<p class="sub">แตะหลักสูตรเพื่อดูว่าใครอบรมแล้ว / ยังไม่อบรม · จัดกลุ่มตามแผนกเป้าหมายของหลักสูตร</p>'+ord.map(function(k){return '<div class="panel trdsec"><h4>'+(k==="*"?"🌐 ทุกแผนก / หลายแผนก":"🏭 "+esc(deptName(k)||"?"))+' <small>'+G[k].length+' หลักสูตร</small></h4><div class="rows">'+G[k].map(one).join("")+'</div></div>'}).join("")}
 function trRecHtml(r,ed){var c=trCo(r.course_id)||{name:"(หลักสูตรถูกลบ)",max_score:100},x=trRes(r);
-  return '<div class="row trrec"><div class="l"><b>'+esc(c.name)+'</b><small>'+esc("📅 "+trD(r.train_date))+'</small>'+(trSc(r)?'<small class="trsc">'+esc(trSc(r))+'</small>':'')+'<small>'+esc([r.trainer?"ผู้สอน "+r.trainer:"",r.note||""].filter(Boolean).join(" · "))+'</small></div><span class="trb '+x.k+'">'+x.t+'</span>'+(ed?'<button type="button" class="iconbtn" data-trrec="'+r.id+'" aria-label="แก้ไข">✏️</button>':'')+'</div>'}
+  return '<div class="row trrec"><div class="l"><b>'+esc(c.name)+'</b><small>'+esc("📅 "+trD(r.train_date)+(trRM(c)?" · รอบ "+trPerL(c,trPer(c,r.train_date)):""))+'</small>'+(trSc(r)?'<small class="trsc">'+esc(trSc(r))+'</small>':'')+'<small>'+esc([r.trainer?"ผู้สอน "+r.trainer:"",r.note||""].filter(Boolean).join(" · "))+'</small></div><span class="trb '+x.k+'">'+x.t+'</span>'+(ed?'<button type="button" class="iconbtn" data-trrec="'+r.id+'" aria-label="แก้ไข">✏️</button>':'')+'</div>'}
 function trPersonHtml(e,inline){var L=TR.recs.filter(function(r){return r.employee_id===e.id}),s=trStat(L),ed=trEdit(e);
   var miss=TR.courses.filter(function(c){return c.active&&trEmpOk(c,e)&&!L.some(function(r){return r.course_id===c.id})});
   return (inline?'<div class="panel">':'')+'<div class="trsum"><span class="trb">📚 อบรมแล้ว '+s.courses+' หลักสูตร</span>'+(s.pass?'<span class="trb pass">ผ่าน '+s.pass+'</span>':'')+(s.fail?'<span class="trb fail">ไม่ผ่าน '+s.fail+'</span>':'')+(s.wait?'<span class="trb wait">รอผล '+s.wait+'</span>':'')+'</div>'+
@@ -11112,31 +11136,31 @@ async function trCopyScript(id,kind){var c=trCo(id);if(!c)return;var key;try{key
   if(ok){toast("คัดลอกสคริปต์"+(kind==="pre"?"ก่อนอบรม":"หลังอบรม")+"แล้ว ✅ ไปวางใน Apps Script ของชีตคำตอบ");return}
   var w=$("tr-scbox");if(w){w.hidden=false;var ta=w.querySelector("textarea");ta.value=t;ta.focus();ta.select();toast("กด Ctrl+C เพื่อคัดลอก")}}
 document.addEventListener("click",function(ev){var t=ev.target.closest("[data-trscript]");if(!t)return;var a=t.dataset.trscript.split("|");trCopyScript(a[0],a[1])});
-function trGroups(c){var emps=trScope().filter(function(e){return trEmpOk(c,e)}),by={},G={fail:[],none:[],wait:[],pass:[]};
+function trGroups(c,dept){var emps=trScope().filter(function(e){return trEmpOk(c,e)&&(dept==null||(e.department_id||"")===dept)}),by={},G={fail:[],due:[],none:[],wait:[],pass:[]};
   TR.recs.forEach(function(r){if(r.course_id===c.id&&!by[r.employee_id])by[r.employee_id]=r});
-  emps.forEach(function(e){var r=by[e.id];if(!r){G.none.push({e:e});return}var k=trRes(r).k;G[k==="fail"?"fail":k==="wait"?"wait":"pass"].push({e:e,r:r})});
+  emps.forEach(function(e){var r=by[e.id];if(!r){G.none.push({e:e});return}var k=trCur(c,r).k;G[k==="fail"||k==="due"||k==="wait"?k:"pass"].push({e:e,r:r})});
   var nm=function(a,b){return String(a.e.display_name).localeCompare(String(b.e.display_name),"th")};
-  G.fail.sort(function(a,b){return (trPct(a.r)||0)-(trPct(b.r)||0)||nm(a,b)});G.none.sort(nm);G.wait.sort(nm);G.pass.sort(nm);G.n=emps.length;return G}
-var TRG=[["fail","🔴 ไม่ผ่าน — เรียกอบรม/สอบใหม่","fail"],["none","⏳ ยังไม่อบรม","none"],["wait","🟠 รอผลหลังอบรม","wait"],["pass","🟢 ผ่านแล้ว","pass"]];
-function trCourseOpen(id){var c=trCo(id);if(!c)return;TR.cur=null;var G=trGroups(c);
-  var row=function(o){var e=o.e,r=o.r,x=r?trRes(r):null;return '<button type="button" class="row trrow" data-tremp="'+e.id+'">'+avatarHtml(e)+'<div class="l"><b>'+esc(e.display_name)+'</b><small>'+esc([e.employee_no,deptName(e.department_id),e.position,r?trD(r.train_date):""].filter(Boolean).join(" · "))+'</small>'+(r&&trSc(r)?'<small class="trsc">'+esc(trSc(r))+'</small>':'')+'</div>'+(x?'<span class="trb '+x.k+'">'+x.t+'</span>':'')+'</button>'};
-  var sec=function(g){var L=G[g[0]];return '<details class="trgrp g-'+g[2]+'" id="trg-'+g[0]+'"'+(L.length&&(g[0]==="fail"||(g[0]==="none"&&L.length<=40)||(g[0]==="wait"&&L.length<=20))?" open":"")+'><summary><span>'+g[1]+'</span><b>'+L.length+' คน</b></summary><div class="rows">'+(L.length?L.map(row).join(""):emptyRow("ไม่มี"))+'</div></details>'};
-  $("tr-det").innerHTML='<div class="headrow"><div style="flex:1;min-width:0"><h3 style="margin:0">📘 '+esc(c.name)+'</h3><small class="sub">'+esc([c.category,c.hours?c.hours+" ชม.":"","คะแนนเต็ม "+num(c.max_score),"ผ่านเมื่อได้ ≥ "+num(c.pass_pct)+"%",trTgt(c)].filter(Boolean).join(" · "))+'</small></div><button type="button" class="iconbtn" data-close="m-train" aria-label="ปิด">✕</button></div>'+
+  G.fail.sort(function(a,b){return (trPct(a.r)||0)-(trPct(b.r)||0)||nm(a,b)});G.due.sort(nm);G.none.sort(nm);G.wait.sort(nm);G.pass.sort(nm);G.n=emps.length;return G}
+var TRG=[["fail","🔴 ไม่ผ่าน — เรียกอบรม/สอบใหม่","fail"],["due","⏰ ถึงกำหนดสอบซ้ำ — ยังไม่สอบรอบนี้","due"],["none","⏳ ยังไม่อบรม","none"],["wait","🟠 รอผลหลังอบรม","wait"],["pass","🟢 ผ่านแล้ว","pass"]];
+function trCourseOpen(id,dept){var c=trCo(id);if(!c)return;TR.cur=null;if(dept==="*")dept=null;var G=trGroups(c,dept),GG=TRG.filter(function(g){return g[0]!=="due"||trRM(c)});
+  var row=function(o){var e=o.e,r=o.r,x=r?trRes(r):null;if(r&&trCur(c,r).k==="due")x={k:"due",t:"⏰ รอบ "+trPerL(c,trPer(c,r.train_date))+" · ถึงกำหนดสอบซ้ำ"};return '<button type="button" class="row trrow" data-tremp="'+e.id+'">'+avatarHtml(e)+'<div class="l"><b>'+esc(e.display_name)+'</b><small>'+esc([e.employee_no,deptName(e.department_id),e.position,r?trD(r.train_date):""].filter(Boolean).join(" · "))+'</small>'+(r&&trSc(r)?'<small class="trsc">'+esc(trSc(r))+'</small>':'')+'</div>'+(x?'<span class="trb '+x.k+'">'+x.t+'</span>':'')+'</button>'};
+  var sec=function(g){var L=G[g[0]];return '<details class="trgrp g-'+g[2]+'" id="trg-'+g[0]+'"'+(L.length&&(g[0]==="fail"||g[0]==="due"||(g[0]==="none"&&L.length<=40)||(g[0]==="wait"&&L.length<=20))?" open":"")+'><summary><span>'+g[1]+'</span><b>'+L.length+' คน</b></summary><div class="rows">'+(L.length?L.map(row).join(""):emptyRow("ไม่มี"))+'</div></details>'};
+  $("tr-det").innerHTML='<div class="headrow"><div style="flex:1;min-width:0"><h3 style="margin:0">📘 '+esc(c.name)+'</h3>'+(dept!=null?'<b class="trdtag">🏭 '+esc(trDN(dept))+'</b>':'')+'<small class="sub">'+esc([c.category,c.hours?c.hours+" ชม.":"","คะแนนเต็ม "+num(c.max_score),"ผ่านเมื่อได้ ≥ "+num(c.pass_pct)+"%",trTgt(c),trCycTxt(c)].filter(Boolean).join(" · "))+'</small></div><button type="button" class="iconbtn" data-close="m-train" aria-label="ปิด">✕</button></div>'+
     (c.note?'<p class="sub">'+esc(c.note)+'</p>':'')+
-    '<div class="trgchips">'+TRG.map(function(g){return '<a class="trgc g-'+g[2]+'" href="#trg-'+g[0]+'" data-trgo="'+g[0]+'"><b>'+G[g[0]].length+'</b><small>'+g[1].replace(/^\S+\s/,"").replace(/ —.*/,"")+'</small></a>'}).join("")+'</div>'+
-    '<div class="inline trpacts"><button type="button" class="sm primary" data-trxc="'+c.id+'">⬇️ Excel รายชื่อหลักสูตรนี้</button>'+(trAdm()?'<button type="button" class="sm" data-tredco="'+c.id+'">✏️ แก้ไขหลักสูตร</button>':'')+'</div>'+
-    TRG.map(sec).join("")+
+    '<div class="trgchips">'+GG.map(function(g){return '<a class="trgc g-'+g[2]+'" href="#trg-'+g[0]+'" data-trgo="'+g[0]+'"><b>'+G[g[0]].length+'</b><small>'+g[1].replace(/^\S+\s/,"").replace(/ —.*/,"")+'</small></a>'}).join("")+'</div>'+
+    '<div class="inline trpacts"><button type="button" class="sm primary" data-trxc="'+c.id+'"'+(dept!=null?' data-trdept="'+esc(dept)+'"':'')+'>⬇️ Excel รายชื่อหลักสูตรนี้'+(dept!=null?' (แผนกนี้)':'')+'</button>'+(trAdm()?'<button type="button" class="sm" data-tredco="'+c.id+'">✏️ แก้ไขหลักสูตร</button>':'')+'</div>'+
+    GG.map(sec).join("")+
     (trAdm()?'<details class="trlink"><summary><b>🔗 ดึงคะแนนจาก Google Form เข้าหลักสูตรนี้</b></summary><small>1) กดคัดลอกสคริปต์ของชีตที่ต้องการ 2) เปิดชีตคำตอบของฟอร์มนั้น › ส่วนขยาย › Apps Script › ลบโค้ดเดิม วางแล้วบันทึก 3) เลือก aoiInstall › เรียกใช้ › อนุญาต — คะแนนเดิมจะถูกส่งเข้าทันที และคนที่ส่งฟอร์มหลังจากนี้จะเข้าเอง · ฟอร์มต้องเป็นแบบทดสอบ (มีคอลัมน์ คะแนน) และมีคอลัมน์ รหัสพนักงาน, วันที่อบรม · คะแนนเต็มในฟอร์มต้องตรงกับหลักสูตร</small><div class="inline"><button type="button" class="sm" data-trscript="'+c.id+'|pre">📋 คัดลอกสคริปต์ ชีตก่อนอบรม</button><button type="button" class="sm" data-trscript="'+c.id+'|post">📋 คัดลอกสคริปต์ ชีตหลังอบรม</button></div><div id="tr-scbox" hidden><textarea rows="6" readonly style="font-family:monospace;font-size:11px"></textarea></div></details>':'');
   openModal("m-train")}
-var TRGN={fail:"ไม่ผ่าน (ต้องอบรมใหม่)",none:"ยังไม่อบรม",wait:"รอผลหลังอบรม",pass:"ผ่าน"};
-function trXRows(c,only){var G=trGroups(c),out=[];["fail","none","wait","pass"].forEach(function(g){if(only&&only.indexOf(g)<0)return;G[g].forEach(function(o){var e=o.e,r=o.r||{};
-  out.push({"หลักสูตร":c.name,"สถานะ":TRGN[g],"รหัสพนักงาน":e.employee_no,"ชื่อ-นามสกุล":e.display_name,"แผนก":deptName(e.department_id),"หน้างาน":e.position||"","วันที่อบรม/สอบล่าสุด":r.train_date?trD(r.train_date):"","คะแนนก่อน":r.pre_score!=null?+r.pre_score:"","คะแนนหลัง":r.post_score!=null?+r.post_score:"","คะแนนเต็ม":+c.max_score,"% หลังอบรม":trPct(r)!=null?trPct(r):"","เกณฑ์ผ่าน %":+c.pass_pct,"จำนวนครั้งที่สอบ":r.attempts||(o.r?1:""),"ผู้สอน":r.trainer||""})})});return out}
+var TRGN={fail:"ไม่ผ่าน (ต้องอบรมใหม่)",due:"ถึงกำหนดสอบซ้ำ",none:"ยังไม่อบรม",wait:"รอผลหลังอบรม",pass:"ผ่าน"};
+function trXRows(c,only,dept){var G=trGroups(c,dept),out=[],cp=trRM(c)?trPerL(c,trPer(c,today())):"";["fail","due","none","wait","pass"].forEach(function(g){if(only&&only.indexOf(g)<0)return;G[g].forEach(function(o){var e=o.e,r=o.r||{};
+  out.push({"หลักสูตร":c.name,"รอบการสอบปัจจุบัน":cp,"สถานะ":TRGN[g],"รหัสพนักงาน":e.employee_no,"ชื่อ-นามสกุล":e.display_name,"แผนก":deptName(e.department_id),"หน้างาน":e.position||"","วันที่อบรม/สอบล่าสุด":r.train_date?trD(r.train_date):"","คะแนนก่อน":r.pre_score!=null?+r.pre_score:"","คะแนนหลัง":r.post_score!=null?+r.post_score:"","คะแนนเต็ม":+c.max_score,"% หลังอบรม":trPct(r)!=null?trPct(r):"","เกณฑ์ผ่าน %":+c.pass_pct,"จำนวนครั้งที่สอบ":r.attempts||(o.r?1:""),"ผู้สอน":r.trainer||""})})});return out}
 function trXlsx(sheets,fn){var wb=XLSX.utils.book_new();sheets.forEach(function(sh){var ws=XLSX.utils.json_to_sheet(sh[1].length?sh[1]:[{"ไม่มีข้อมูล":""}]);ws["!cols"]=Object.keys(sh[1][0]||{a:1}).map(function(k){return {wch:Math.min(42,Math.max(10,k.length+2,...sh[1].slice(0,200).map(function(r){return String(r[k]==null?"":r[k]).length+1})))}});ws["!autofilter"]={ref:ws["!ref"]};XLSX.utils.book_append_sheet(wb,ws,sh[0].slice(0,31))});XLSX.writeFile(wb,fn)}
-function trExportCourse(id){var c=trCo(id);if(!c)return;var all=trXRows(c);trXlsx([["ต้องอบรมใหม่",all.filter(function(r){return r["สถานะ"]!==TRGN.pass})],["ทั้งหมด",all]],"รายชื่ออบรม-"+String(c.name).replace(/[\\/:*?"<>|]/g,"").slice(0,60)+"-"+today()+".xlsx")}
-function trExportRetrain(){var cs=TR.courses.filter(function(c){return c.active}),rows=[],sum=[];cs.forEach(function(c){var G=trGroups(c);sum.push({"หลักสูตร":c.name,"กลุ่มเป้าหมาย":trTgt(c),"ทั้งหมด (คน)":G.n,"ผ่าน":G.pass.length,"ไม่ผ่าน":G.fail.length,"ยังไม่อบรม":G.none.length,"รอผล":G.wait.length,"% ผ่าน":G.n?Math.round(G.pass.length*1000/G.n)/10:0});rows=rows.concat(trXRows(c,["fail","none","wait"]))});
-  trXlsx([["สรุปรายหลักสูตร",sum],["ต้องอบรมใหม่ (ทุกหลักสูตร)",rows],["เฉพาะไม่ผ่าน",rows.filter(function(r){return r["สถานะ"]===TRGN.fail})]],"รายชื่อต้องอบรมใหม่-"+today()+".xlsx")}
+function trExportCourse(id,dept){var c=trCo(id);if(!c)return;var all=trXRows(c,null,dept);trXlsx([["ต้องอบรมใหม่",all.filter(function(r){return r["สถานะ"]!==TRGN.pass})],["ทั้งหมด",all]],"รายชื่ออบรม-"+(dept!=null?String(trDN(dept)).replace(/[\\/:*?"<>|]/g,"")+"-":"")+String(c.name).replace(/[\\/:*?"<>|]/g,"").slice(0,60)+"-"+today()+".xlsx")}
+function trExportRetrain(){var cs=TR.courses.filter(function(c){return c.active}),rows=[],sum=[],dd=TR.dd!=null&&TR.dd!=="*"?TR.dd:null,ks=dd!=null?[dd]:trDeptKeys(trScope());cs.forEach(function(c){ks.forEach(function(k){var G=trGroups(c,k);if(!G.n)return;sum.push({"แผนก":trDN(k),"หลักสูตร":c.name,"สอบซ้ำ":trRM(c)?"ทุก "+trRM(c)+" เดือน (รอบ "+trPerL(c,trPer(c,today()))+")":"-","หน้างานเป้าหมาย":trPosTxt(c),"ทั้งหมด (คน)":G.n,"ผ่าน":G.pass.length,"ไม่ผ่าน":G.fail.length,"ถึงกำหนดสอบซ้ำ":G.due.length,"ยังไม่อบรม":G.none.length,"รอผล":G.wait.length,"% ผ่าน":G.n?Math.round(G.pass.length*1000/G.n)/10:0});rows=rows.concat(trXRows(c,["fail","due","none","wait"],k))})});
+  trXlsx([["สรุปรายหลักสูตร",sum],["ต้องอบรมใหม่ (ทุกหลักสูตร)",rows],["เฉพาะไม่ผ่าน",rows.filter(function(r){return r["สถานะ"]===TRGN.fail})]],"รายชื่อต้องอบรมใหม่-"+(dd!=null?String(trDN(dd)).replace(/[\\/:*?"<>|]/g,"")+"-":"")+today()+".xlsx")}
 document.addEventListener("click",function(ev){var t=ev.target.closest&&ev.target.closest("[data-trxc],[data-trxall],[data-trgo]");if(!t)return;
-  if(t.dataset.trxc)trExportCourse(t.dataset.trxc);else if(t.dataset.trxall!==undefined)trExportRetrain();
+  if(t.dataset.trxc)trExportCourse(t.dataset.trxc,t.dataset.trdept);else if(t.dataset.trxall!==undefined)trExportRetrain();
   else if(t.dataset.trgo){ev.preventDefault();var d=$("trg-"+t.dataset.trgo);if(d){d.open=true;d.scrollIntoView({behavior:"smooth",block:"start"})}}});
 function trForm(kind,rec,empId){var f=$("tr-form"),h;
   if(kind==="course"){var c=rec||{max_score:100,pass_pct:70,active:true};
@@ -11145,6 +11169,8 @@ function trForm(kind,rec,empId){var f=$("tr-form"),h;
       '<label>หมวด (ไม่บังคับ)<input id="tf-cat" value="'+esc(c.category||"")+'" placeholder="เช่น Safety, ISO, ทักษะงาน"></label>'+
       '<div class="g2"><label>คะแนนเต็ม<input id="tf-max" type="number" min="1" step="any" value="'+esc(c.max_score)+'"></label><label>ผ่านเมื่อได้ (%)<input id="tf-pass" type="number" min="0" max="100" step="any" value="'+esc(c.pass_pct)+'"></label></div>'+
       '<label>จำนวนชั่วโมง (ไม่บังคับ)<input id="tf-hrs" type="number" min="0" step="any" value="'+esc(c.hours==null?"":c.hours)+'"></label>'+
+      '<div class="g2"><label>🔁 สอบซ้ำ<select id="tf-rm"><option value="">ไม่ต้องสอบซ้ำ</option>'+[1,2,3,4,6,12].map(function(m){return '<option value="'+m+'"'+(trRM(c)===m?" selected":"")+'>ทุก '+m+' เดือน</option>'}).join("")+'</select></label><label>เริ่มนับรอบแรกเดือน<input id="tf-cyc" type="month" value="'+esc(String(c.cycle_start||"").slice(0,7))+'"></label></div>'+
+      '<small class="sub" style="display:block;margin:-4px 0 8px">ใช้ลิงก์ข้อสอบเดิมได้ทุกรอบ ระบบแยกผลตามรอบให้เอง — สอบในรอบเดียวกันหลายครั้งใช้ผลล่าสุด · พอขึ้นรอบใหม่ทุกคนจะขึ้น "ถึงกำหนดสอบซ้ำ" จนกว่าจะสอบรอบนั้น · ไม่กรอกเดือนเริ่ม = เริ่มเดือนนี้</small>'+
       trDeptPick(c)+trPosPick(c)+
       '<label>ลิงก์แบบทดสอบก่อนอบรม (ไม่บังคับ)<input id="tf-pre-url" type="url" inputmode="url" value="'+esc(c.pre_url||"")+'" placeholder="https://forms.gle/..."></label>'+
       '<label>ลิงก์แบบทดสอบหลังอบรม (ไม่บังคับ)<input id="tf-post-url" type="url" inputmode="url" value="'+esc(c.post_url||"")+'" placeholder="https://forms.gle/..."></label>'+
@@ -11173,7 +11199,7 @@ function trPosPick(c){var cnt={},lab={},sel={};(S.emps||[]).forEach(function(e){
     (ks.length?ks.map(function(k){return '<label class="chk"><input type="checkbox" value="'+esc(lab[k])+'"'+(sel[k]?" checked":"")+'> '+esc(lab[k])+' <small>('+(cnt[k]||0)+')</small></label>'}).join(""):'<small class="sub">ยังไม่มีพนักงานที่กรอกตำแหน่งงาน/หน้างาน</small>')+'</div></fieldset>'}
 function trNumV(id){var v=$(id).value.trim();return v===""?null:+v}
 async function trSave(kind,id,emp){var ok;
-  if(kind==="course"){var row={name:$("tf-name").value.trim(),category:$("tf-cat").value.trim()||null,max_score:+$("tf-max").value||100,pass_pct:$("tf-pass").value===""?70:+$("tf-pass").value,hours:trNumV("tf-hrs"),note:$("tf-note").value.trim()||null,active:$("tf-act").checked,pre_url:$("tf-pre-url").value.trim()||null,post_url:$("tf-post-url").value.trim()||null,show_home:$("tf-home").checked,target_positions:[].slice.call(document.querySelectorAll("#tf-pos input:checked")).map(function(x){return x.value})};
+  if(kind==="course"){var row={name:$("tf-name").value.trim(),category:$("tf-cat").value.trim()||null,max_score:+$("tf-max").value||100,pass_pct:$("tf-pass").value===""?70:+$("tf-pass").value,hours:trNumV("tf-hrs"),note:$("tf-note").value.trim()||null,active:$("tf-act").checked,pre_url:$("tf-pre-url").value.trim()||null,post_url:$("tf-post-url").value.trim()||null,show_home:$("tf-home").checked,retest_months:+$("tf-rm").value||null,cycle_start:+$("tf-rm").value?($("tf-cyc").value?$("tf-cyc").value+"-01":today().slice(0,7)+"-01"):null,target_positions:[].slice.call(document.querySelectorAll("#tf-pos input:checked")).map(function(x){return x.value})};
     if(!row.target_positions.length)row.target_positions=null;
     row.target_departments=[].slice.call(document.querySelectorAll("#tf-dep input:checked")).map(function(x){return x.value});if(!row.target_departments.length)row.target_departments=null;
     if(!row.name){toast("กรอกชื่อหลักสูตร");return}
@@ -11219,10 +11245,11 @@ function trExport(){var emps=trScope(),ids={};emps.forEach(function(e){ids[e.id]
   var mx=emps.map(function(e){var o={"รหัสพนักงาน":e.employee_no,"ชื่อ":e.display_name,"แผนก":deptName(e.department_id)};TR.courses.forEach(function(c){var r=TR.recs.filter(function(x){return x.employee_id===e.id&&x.course_id===c.id})[0];o[c.name]=r?trRes(r).t.replace(/^\S+\s/,"")+" ("+trD(r.train_date)+")":"-"});return o});
   var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows.length?rows:[{"ไม่มีข้อมูล":""}]),"ประวัติอบรม");XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(mx.length?mx:[{"ไม่มีข้อมูล":""}]),"ตารางรายคน");
   XLSX.writeFile(wb,"การอบรมพนักงาน-"+today()+".xlsx")}
-document.addEventListener("click",function(ev){var t=ev.target.closest("[data-trv],[data-tremp],[data-trco],[data-tradd],[data-trrec],[data-tredco],[data-trsave],[data-trdelrec],[data-trdelco],[data-trexp]");if(!t)return;var d=t.dataset;
+document.addEventListener("click",function(ev){var t=ev.target.closest("[data-trv],[data-trdd],[data-tremp],[data-trco],[data-tradd],[data-trrec],[data-tredco],[data-trsave],[data-trdelrec],[data-trdelco],[data-trexp]");if(!t)return;var d=t.dataset;
   if(d.trv){TR.view=d.trv;trDraw()}
+  else if(d.trdd!==undefined){TR.dd=d.trdd;trDraw()}
   else if(d.tremp){trEmpOpen(d.tremp)}
-  else if(d.trco){trCourseOpen(d.trco)}
+  else if(d.trco){trCourseOpen(d.trco,d.trdept)}
   else if(d.tradd==="course"){trForm("course")}
   else if(d.tradd==="rec"){trForm("rec",null,d.emp)}
   else if(d.trrec){trForm("rec",TR.recs.filter(function(r){return r.id===d.trrec})[0])}
@@ -11236,20 +11263,28 @@ document.addEventListener("input",function(ev){if(ev.target.id==="tr-q"){TR.q=ev
 
 /* อัปเดต 363: ภาพรวมสถิติอบรมรายหลักสูตร + พิมพ์สมุดพกการอบรม (PDF) */
 function trLatest(empIds,cid){var m={};TR.recs.forEach(function(r){if(r.course_id!==cid||!empIds[r.employee_id])return;var o=m[r.employee_id];if(!o||r.train_date>o.train_date)m[r.employee_id]=r});return m}
+function trCard(c,E,dept){var by={},N=0,s={pass:0,fail:0,wait:0,done:0,due:0,none:0};
+  TR.recs.forEach(function(r){if(r.course_id===c.id&&!by[r.employee_id])by[r.employee_id]=r});
+  E.forEach(function(e){if(!trEmpOk(c,e))return;N++;s[trCur(c,by[e.id]).k]++});if(!N)return null;
+  var pc=function(n){return N?Math.round(n*1000/N)/10:0},seg=function(n,cl){return n?'<i class="'+cl+'" style="width:'+(n*100/N)+'%"></i>':''},rm=trRM(c);
+  var h='<button type="button" class="trcard'+(s.fail||s.due?' hot':'')+'" data-trco="'+c.id+'" data-trdept="'+esc(dept)+'"><b class="trct">📘 '+esc(c.name)+'</b><small class="sub">'+esc([c.category,"เต็ม "+num(c.max_score),"ผ่าน ≥ "+num(c.pass_pct)+"%",trPosTxt(c)].filter(Boolean).join(" · "))+'</small>'+(rm?'<small class="trcyc">'+esc(trCycTxt(c))+'</small>':'')+
+    '<div class="trbig"><span>'+pc(s.pass+s.done)+'<small>%</small></span><small>ผ่าน'+(rm?'รอบนี้':'แล้ว')+' จาก '+N+' คน</small></div>'+
+    '<div class="trstack">'+seg(s.pass+s.done,"p")+seg(s.fail,"f")+seg(s.due,"d")+seg(s.wait,"w")+'</div>'+
+    '<div class="trlg"><span><i class="p"></i>ผ่าน '+(s.pass+s.done)+'</span><span><i class="f"></i>ไม่ผ่าน '+s.fail+'</span>'+(rm?'<span><i class="d"></i>ถึงกำหนดสอบซ้ำ '+s.due+'</span>':'')+'<span><i class="w"></i>รอผล '+s.wait+'</span><span><i class="n"></i>ยังไม่อบรม '+s.none+'</span></div></button>';
+  return {h:h,s:s,N:N}}
 function trDashHtml(){
-  var emps=trScope(),ids={};emps.forEach(function(e){ids[e.id]=1});var N=emps.length;
-  var any={},tot={pass:0,fail:0,wait:0,done:0};TR.recs.forEach(function(r){if(ids[r.employee_id])any[r.employee_id]=1});
-  var cs=TR.courses.filter(function(c){return c.active});
-  var cards=cs.map(function(c){var ci={},N=0;emps.forEach(function(e){if(trEmpOk(c,e)){ci[e.id]=1;N++}});var L=trLatest(ci,c.id),s={pass:0,fail:0,wait:0,done:0};Object.keys(L).forEach(function(k){s[trRes(L[k]).k]++});
-    var tr=Object.keys(L).length,none=N-tr;Object.keys(s).forEach(function(k){tot[k]+=s[k]});
-    var pc=function(n){return N?Math.round(n*1000/N)/10:0},seg=function(n,cl){return n?'<i class="'+cl+'" style="width:'+(n*100/N)+'%"></i>':''};
-    return '<button type="button" class="trcard" data-trco="'+c.id+'"><b class="trct">📘 '+esc(c.name)+'</b><small class="sub">'+esc([c.category,"เต็ม "+num(c.max_score),"ผ่าน ≥ "+num(c.pass_pct)+"%"].filter(Boolean).join(" · "))+'</small>'+
-      '<div class="trbig"><span>'+pc(s.pass)+'<small>%</small></span><small>ผ่านแล้ว จาก '+N+' คน ('+esc(trTgt(c))+')</small></div>'+
-      '<div class="trstack">'+seg(s.pass,"p")+seg(s.fail,"f")+seg(s.wait+s.done,"w")+'</div>'+
-      '<div class="trlg"><span><i class="p"></i>ผ่าน '+s.pass+' ('+pc(s.pass)+'%)</span><span><i class="f"></i>ไม่ผ่าน '+s.fail+' ('+pc(s.fail)+'%)</span><span><i class="w"></i>ไม่มีผลสอบ '+(s.wait+s.done)+' ('+pc(s.wait+s.done)+'%)</span><span><i class="n"></i>ยังไม่อบรม '+none+' ('+pc(none)+'%)</span></div></button>'}).join("");
+  var all=trScope(),ks=trDeptKeys(all);if(TR.dd==null||(TR.dd!==""&&ks.indexOf(TR.dd)<0&&TR.dd!=="*"))TR.dd="*";
+  var emps=TR.dd==="*"?all:all.filter(function(e){return (e.department_id||"")===TR.dd}),N=emps.length,ids={},any={};emps.forEach(function(e){ids[e.id]=1});
+  TR.recs.forEach(function(r){if(ids[r.employee_id])any[r.employee_id]=1});
+  var cs=TR.courses.filter(function(c){return c.active}),tot={pass:0,fail:0,due:0,wait:0,none:0},used={};
+  var secs=(TR.dd==="*"?ks:[TR.dd]).map(function(k){var E=all.filter(function(e){return (e.department_id||"")===k});
+    var cards=cs.map(function(c){var o=trCard(c,E,k);if(!o)return "";used[c.id]=1;tot.pass+=o.s.pass+o.s.done;tot.fail+=o.s.fail;tot.due+=o.s.due;tot.wait+=o.s.wait;tot.none+=o.s.none;return o.h}).join("");
+    return cards?'<section class="trdsec"><h4>🏭 '+esc(trDN(k))+' <small>'+E.length+' คน</small></h4><div class="trcards">'+cards+'</div></section>':''}).join("");
+  var orphan=TR.dd==="*"?cs.filter(function(c){return !used[c.id]}):[];
   var nAny=Object.keys(any).length;
-  return '<div class="inline trpacts" style="justify-content:flex-end"><button type="button" class="sm primary" data-trxall>📋 Excel รายชื่อต้องอบรมใหม่ (ทุกหลักสูตร)</button></div><div class="trkpis"><div class="trkpi"><small>พนักงานในขอบเขต</small><b>'+N+'</b></div><div class="trkpi"><small>อบรมแล้วอย่างน้อย 1 หลักสูตร</small><b>'+nAny+'<small> ('+(N?Math.round(nAny*100/N):0)+'%)</small></b></div><div class="trkpi"><small>หลักสูตรที่เปิดอยู่</small><b>'+cs.length+'</b></div><div class="trkpi g"><small>ผลอบรม ผ่าน / ไม่ผ่าน / ไม่มีผลสอบ</small><b>'+tot.pass+' <small>/ '+tot.fail+' / '+(tot.wait+tot.done)+'</small></b></div></div>'+
-    (cs.length?'<p class="sub">แตะการ์ดเพื่อดูรายชื่อคนที่อบรมแล้ว / ยังไม่อบรม · นับผลล่าสุดของแต่ละคน</p><div class="trcards">'+cards+'</div>':'<div class="panel">'+emptyRow("ยังไม่มีหลักสูตร")+'</div>')}
+  var chips='<div class="trdchips"><button type="button" class="chipsel'+(TR.dd==="*"?" on":"")+'" data-trdd="*">ทุกแผนก <small>'+all.length+'</small></button>'+ks.map(function(k){var n=all.filter(function(e){return (e.department_id||"")===k}).length;return '<button type="button" class="chipsel'+(TR.dd===k?" on":"")+'" data-trdd="'+esc(k)+'">'+esc(trDN(k))+' <small>'+n+'</small></button>'}).join("")+'</div>';
+  return chips+'<div class="inline trpacts" style="justify-content:flex-end"><button type="button" class="sm primary" data-trxall>📋 Excel รายชื่อต้องอบรมใหม่'+(TR.dd==="*"?' (ทุกแผนก ทุกหลักสูตร)':' (แผนกนี้)')+'</button></div><div class="trkpis"><div class="trkpi"><small>พนักงาน'+(TR.dd==="*"?'ในขอบเขต':'ในแผนก')+'</small><b>'+N+'</b></div><div class="trkpi"><small>อบรมแล้วอย่างน้อย 1 หลักสูตร</small><b>'+nAny+'<small> ('+(N?Math.round(nAny*100/N):0)+'%)</small></b></div><div class="trkpi"><small>หลักสูตรที่เปิดอยู่</small><b>'+cs.length+'</b></div><div class="trkpi g"><small>ผ่าน / ไม่ผ่าน / ถึงกำหนดสอบซ้ำ</small><b>'+tot.pass+' <small>/ '+tot.fail+' / '+tot.due+'</small></b></div></div>'+
+    (cs.length?'<p class="sub">แตะการ์ดเพื่อดูรายชื่อของแผนกนั้น · นับผลล่าสุดของแต่ละคน (หลักสูตรสอบซ้ำนับเฉพาะรอบปัจจุบัน)</p>'+secs+(orphan.length?'<section class="trdsec"><h4>⚪ ยังไม่มีพนักงานตรงกลุ่มเป้าหมาย</h4><div class="trorph">'+orphan.map(function(c){return '<button type="button" class="sm" data-trco="'+c.id+'">📘 '+esc(c.name)+'</button>'}).join("")+'</div></section>':''):'<div class="panel">'+emptyRow("ยังไม่มีหลักสูตร")+'</div>')}
 function trPrint(id){var e=empOf(id);if(!e)return;
   var L=TR.recs.filter(function(r){return r.employee_id===e.id}).sort(function(a,b){return a.train_date<b.train_date?-1:1}),s=trStat(L),hrs=0,seen={};
   L.forEach(function(r){var c=trCo(r.course_id);if(c&&c.hours&&!seen[c.id]){hrs+=+c.hours;seen[c.id]=1}});
@@ -11278,18 +11313,21 @@ async function renderMyTrain(){var el=$("mytrain");if(!el||!S.me||S.guest)return
   try{(await q(db.rpc("train_links"))||[]).forEach(function(l){LK[l.id]=l})}catch(e){}
   cs=cs.filter(function(c){return trEmpOk(c,S.me)});if(!cs.length){el.hidden=true;return}
   cs.forEach(function(c){var l=LK[c.id]||{};c.pre_url=l.pre_url;c.post_url=l.post_url;if(!trCo(c.id))TR.courses.push(c)});
-  var done=0,F=[],rows=cs.map(function(c){var L=R.filter(function(x){return x.course_id===c.id}),pre=null,post=null;
+  var done=0,F=[],DU=[],T=today(),rows=cs.map(function(c){var rm=trRM(c),cp=trPer(c,T),L0=R.filter(function(x){return x.course_id===c.id}),L=rm?L0.filter(function(x){return trPer(c,x.train_date)===cp}):L0,pre=null,post=null;
     L.forEach(function(x){if(pre==null&&x.pre_score!=null)pre=x;if(post==null&&x.post_score!=null)post=x});
     var mx=+c.max_score,cut=mx*(+c.pass_pct)/100,need=mtNeed(c),fin=post||L.some(function(x){return x.pre_score==null&&x.post_score==null});if(fin)done++;
+    var old=rm&&!L.length&&L0.length?L0[0]:null;if(old)DU.push({c:c,id:"mt-"+c.id,pl:trPerL(c,cp),end:trPerEnd(c,cp)});
     var bad=post&&+post.post_score<cut;if(bad)F.push({c:c,s:+post.post_score,need:need,id:"mt-"+c.id});
     var chip=function(lab,x,v,isPost){if(!x)return '<span class="mtc none"><small>'+lab+'</small>–</span>';var ok=+v>=cut;return '<span class="mtc '+(ok?"ok":isPost?"bad":"warn")+'"><small>'+lab+'</small><b>'+num(v)+'/'+num(mx)+'</b><i>'+(ok?"✓":"✗")+'</i></span>'};
-    var pu=trUrl(c.pre_url),qu=trUrl(c.post_url),nx=bad&&qu?"post":!pre&&pu?"pre":!post&&qu?"post":"";
+    var pu=trUrl(c.pre_url),qu=trUrl(c.post_url),nx=(bad||old)&&qu?"post":!pre&&pu?"pre":!post&&qu?"post":"";
     var btn=function(u,t,k){return u?'<a class="mtbtn'+(nx===k?" next":"")+'" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">📝 '+t+'</a>':''};
-    var res=(pre||post)?chip("ก่อน",pre,pre&&pre.pre_score,false)+chip("หลัง",post,post&&post.post_score,true):fin?'<span class="mtc ok"><b>✅ อบรมแล้ว</b></span>':'<span class="mtpend">ยังไม่ทำข้อสอบ</span>';
+    var res=(pre||post)?chip("ก่อน",pre,pre&&pre.pre_score,false)+chip("หลัง",post,post&&post.post_score,true):fin?'<span class="mtc ok"><b>✅ อบรมแล้ว</b></span>':old?'<span class="mtpend due">⏰ ถึงกำหนดสอบรอบนี้</span>':'<span class="mtpend">ยังไม่ทำข้อสอบ</span>';
     var gap=bad?Math.round((need-(+post.post_score))*100)/100:0;
-    var warn=bad?'<div class="mtfail">🔴 <b>สอบหลังอบรมไม่ผ่าน</b> — ได้ '+num(post.post_score)+'/'+num(mx)+' คะแนน · ต้องได้อย่างน้อย <b>'+num(need)+'/'+num(mx)+'</b> คะแนนถึงจะผ่าน (ขาดอีก '+num(gap)+' คะแนน)'+(post.attempts>1?' · สอบมาแล้ว '+post.attempts+' ครั้ง':'')+'<br><small>'+(qu?'กด "สอบใหม่" ด้านบนเพื่อสอบอีกครั้ง ระบบจะใช้คะแนนครั้งล่าสุด':'ติดต่อหัวหน้า/ผู้ดูแลการอบรมเพื่อนัดสอบใหม่')+'</small></div>':'';
-    return '<div class="mtrow'+(bad?' mtbad':'')+'" id="mt-'+c.id+'"><div class="mtn"><b>'+esc(c.name)+'</b><small>'+esc([c.hours?c.hours+" ชม.":"","ผ่านเมื่อได้ ≥ "+num(need)+"/"+num(mx)+" คะแนน ("+num(c.pass_pct)+"%)"].filter(Boolean).join(" · "))+'</small></div><div class="mtl">'+btn(pu,"แบบทดสอบก่อนอบรม","pre")+btn(qu,bad?"สอบใหม่ (หลังอบรม)":"แบบทดสอบหลังอบรม","post")+'</div><div class="mtr">'+res+'</div>'+warn+'</div>'}).join("");
-  var alert=F.length?'<div class="mtalert"><b>⚠️ คุณสอบไม่ผ่าน '+F.length+' หลักสูตร</b>'+F.map(function(f){return '<a href="#'+f.id+'" data-mtgo="'+f.id+'">• '+esc(f.c.name)+' — ได้ '+num(f.s)+' ต้องได้ ≥ '+num(f.need)+'/'+num(f.c.max_score)+'</a>'}).join("")+'</div>':'';
+    var warn=bad?'<div class="mtfail">🔴 <b>สอบหลังอบรมไม่ผ่าน</b> — ได้ '+num(post.post_score)+'/'+num(mx)+' คะแนน · ต้องได้อย่างน้อย <b>'+num(need)+'/'+num(mx)+'</b> คะแนนถึงจะผ่าน (ขาดอีก '+num(gap)+' คะแนน)'+(post.attempts>1?' · สอบมาแล้ว '+post.attempts+' ครั้ง':'')+'<br><small>'+(qu?'กด "สอบใหม่" ด้านบนเพื่อสอบอีกครั้ง ระบบจะใช้คะแนนครั้งล่าสุด':'ติดต่อหัวหน้า/ผู้ดูแลการอบรมเพื่อนัดสอบใหม่')+'</small></div>'
+      :old?'<div class="mtdue">⏰ <b>ถึงกำหนดสอบซ้ำรอบ '+esc(trPerL(c,cp))+'</b> — สอบให้เสร็จภายใน <b>'+trD(trPerEnd(c,cp))+'</b> · ต้องได้อย่างน้อย <b>'+num(need)+'/'+num(mx)+'</b> คะแนน<br><small>ผลรอบก่อน ('+esc(trPerL(c,trPer(c,old.train_date)))+'): '+(old.post_score!=null?num(old.post_score)+'/'+num(mx)+(+old.post_score>=cut?' ✓ ผ่าน':' ✗ ไม่ผ่าน'):'ไม่มีคะแนน')+(qu?' · กด "สอบรอบนี้" ด้านบน (ลิงก์เดิม)':'')+'</small></div>':'';
+    var sub=[c.hours?c.hours+" ชม.":"","ผ่านเมื่อได้ ≥ "+num(need)+"/"+num(mx)+" คะแนน ("+num(c.pass_pct)+"%)",rm?"🔁 สอบซ้ำทุก "+rm+" เดือน · รอบนี้ "+trPerL(c,cp):""].filter(Boolean).join(" · ");
+    return '<div class="mtrow'+(bad?' mtbad':old?' mtdu':'')+'" id="mt-'+c.id+'"><div class="mtn"><b>'+esc(c.name)+'</b><small>'+esc(sub)+'</small></div><div class="mtl">'+btn(pu,"แบบทดสอบก่อนอบรม","pre")+btn(qu,bad?"สอบใหม่ (หลังอบรม)":old?"สอบรอบนี้ (หลังอบรม)":"แบบทดสอบหลังอบรม","post")+'</div><div class="mtr">'+res+'</div>'+warn+'</div>'}).join("");
+  var nA=F.length+DU.length,alert=nA?'<div class="mtalert"><b>⚠️ คุณมีข้อสอบที่ต้องทำ '+nA+' หลักสูตร</b>'+F.map(function(f){return '<a href="#'+f.id+'" data-mtgo="'+f.id+'">🔴 '+esc(f.c.name)+' — สอบไม่ผ่าน ได้ '+num(f.s)+' ต้องได้ ≥ '+num(f.need)+'/'+num(f.c.max_score)+'</a>'}).join("")+DU.map(function(f){return '<a href="#'+f.id+'" data-mtgo="'+f.id+'">⏰ '+esc(f.c.name)+' — ถึงกำหนดสอบซ้ำรอบ '+esc(f.pl)+' (ภายใน '+trD(f.end)+')</a>'}).join("")+'</div>':'';
   el.innerHTML='<div class="headrow"><h3>🎓 ผลการอบรมของฉัน</h3><button type="button" class="sm" data-tab="train">ดูทั้งหมด</button></div>'+alert+'<p class="sub">สอบครบแล้ว <b>'+done+'/'+cs.length+'</b> หลักสูตร'+(cs.length-done?' · <b class="mtleft">เหลืออีก '+(cs.length-done)+' หลักสูตร</b>':F.length?'':' · ครบทุกหลักสูตรแล้ว 🎉')+'</p><div class="mtbar"><i style="width:'+Math.round(done*100/cs.length)+'%"></i></div>'+rows;
   el.hidden=false}
 var RENDER={train:renderTrain,task:renderTask,missan:renderMissAn,dtv:renderDtv,dtvadm:renderDtvAdm,quiz:renderQuiz,locmap:renderLocMap,ot:renderOT,news:renderNews,farm:renderFarm,ideas:renderIdeas,usage:renderUsage,rewards:renderRewards,rewardadm:renderRewardAdm,perms:renderPerms,home:renderHome,log:renderLog,daily:renderDaily,monthly:renderMonthly,staff:renderStaff,settings:renderSettings,top:renderTop,allowance:renderAllowance,install:renderInstall,targets:renderTargets,allowmgr:renderAllowMgr,admin:renderAdmin,kpis:renderKpis,emp:renderEmp,shop:renderShop,tt:renderTT,chat:renderChat,announce:renderAnnounce,telegram:renderTelegram,att:renderAtt,attdash:renderAttDash,atthist:renderAttHist,attqr:renderAttQr,myatt:renderMyAtt,game:renderGame,deduct:renderDeduct,dedrep:renderDedRep,tv:renderTV,leave:renderLeave,myleave:renderMyLeave,leavecal:renderLeaveCal,leaveappr:renderLeaveAppr,leaveadmin:renderLeaveAdmin,empmgr:renderEmpMgr,menu:function(){}};
