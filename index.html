@@ -1613,7 +1613,7 @@ body.guest nav.tabs,body.guest header.top,body.guest .fkpi2{display:none!importa
       <div class="msg" id="a-msg" role="alert"></div>
       <button class="primary" type="submit" id="a-submit">เข้าสู่ระบบ</button>
     </form>
-    <p class="sub" style="text-align:center;font-size:11.5px"><span class="appv">v378</span></p>
+    <p class="sub" style="text-align:center;font-size:11.5px"><span class="appv">v379</span></p>
     <p class="sub" id="a-forgot">ลืมรหัสผ่าน: แจ้งผู้ดูแลแผนก/Admin ให้ตั้ง “รหัสชั่วคราว” แล้วเข้าสู่ระบบด้วยรหัสพนักงาน + รหัสชั่วคราว ระบบจะให้ตั้งรหัสผ่านใหม่ทันที (ไม่ต้องสมัครใหม่)</p>
     <p class="sub" id="g-staff" hidden style="text-align:center"><a href="./" id="g-staffa">พนักงานบริษัท? เข้าสู่ระบบด้วยรหัสพนักงานที่นี่</a></p>
   </div>
@@ -2516,7 +2516,7 @@ body.guest nav.tabs,body.guest header.top,body.guest .fkpi2{display:none!importa
       </div>
     </div>
     <button type="button" id="logout" class="danger">ออกจากระบบ</button>
-    <p class="sub" style="text-align:center">AOI KPI · <span class="appv">v378</span></p>
+    <p class="sub" style="text-align:center">AOI KPI · <span class="appv">v379</span></p>
   </section>
 </div>
 
@@ -7222,7 +7222,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="378";
+var APPV="379";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
@@ -11008,7 +11008,7 @@ function trPct(r){var c=trCo(r.course_id);return c&&r.post_score!=null?Math.roun
 function trSc(r){var c=trCo(r.course_id)||{max_score:100},m=num(c.max_score),t=[];
   if(r.pre_score!=null)t.push("ก่อน "+num(r.pre_score)+"/"+m);
   if(r.post_score!=null)t.push("หลัง "+num(r.post_score)+"/"+m+" ("+trPct(r)+"%)");
-  var o=t.join(" → ");if(r.pre_score!=null&&r.post_score!=null){var d=+r.post_score-(+r.pre_score);o+=d>0?" ▲ +"+num(d):d<0?" ▼ "+num(d):" (เท่าเดิม)"}return o}
+  var o=t.join(" → ");if(r.pre_score!=null&&r.post_score!=null){var d=+r.post_score-(+r.pre_score);o+=d>0?" ▲ +"+num(d):d<0?" ▼ "+num(d):" (เท่าเดิม)"}if(r.attempts>1)o+=" · สอบ "+r.attempts+" ครั้ง (ใช้ผลล่าสุด)";return o}
 function trStat(list){var s={n:0,pass:0,fail:0,wait:0,done:0,co:{}};list.forEach(function(r){s.n++;s[trRes(r).k]++;s.co[r.course_id]=1});s.courses=Object.keys(s.co).length;return s}
 function trEmpHtml(){
   var ds=S.myDepts||[],emps=trScope().filter(function(e){return (!TR.dept||e.department_id===TR.dept)&&(!TR.q||(String(e.display_name)+" "+String(e.employee_no)).toLowerCase().indexOf(TR.q.toLowerCase())>=0)});
