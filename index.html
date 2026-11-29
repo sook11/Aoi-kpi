@@ -1961,7 +1961,7 @@ body.guest nav.tabs,body.guest header.top,body.guest .fkpi2{display:none!importa
         <div class="filters" id="lv-halfp" hidden><label class="check"><input type="radio" name="lvhp" value="am" checked> ครึ่งเช้า</label><label class="check"><input type="radio" name="lvhp" value="pm"> ครึ่งบ่าย</label></div>
         <div class="filters"><label>วันที่เริ่มต้น *<input type="date" id="lv-from" required></label><label id="lv-towrap">วันที่สิ้นสุด *<input type="date" id="lv-to" required></label></div>
         <div class="lvdays" id="lv-days"></div>
-        <div><b>ผู้มาแทน (คู่กะ เข้า OT แทน) — ระบุเป็นรายวัน *</b><p class="sub">เลือกวันที่ลาก่อน แล้วใส่คู่กะที่มาแทนแต่ละวัน (วันควงกะ / วันหยุด ไม่ต้องใส่)</p><div id="lv-subs"></div></div>
+        <div><b id="lv-subh">ผู้มาแทน (คู่กะ เข้า OT แทน) — ระบุเป็นรายวัน *</b><p class="sub" id="lv-subp">เลือกวันที่ลาก่อน แล้วใส่คู่กะที่มาแทนแต่ละวัน (วันควงกะ / วันหยุด ไม่ต้องใส่)</p><div id="lv-subs"></div></div>
         <label>เหตุผลการลา — ลาเพราะอะไร *<textarea id="lv-reason" rows="2" maxlength="500" required></textarea></label>
         <div class="filters"><label>สถานที่ไป<input type="text" id="lv-dest" maxlength="120"></label><label>จังหวัด<select id="lv-prov"></select></label></div>
         <p class="lvlock" id="lv-lock" hidden></p>
@@ -7261,7 +7261,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="385";
+var APPV="386";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
@@ -10478,7 +10478,8 @@ function lvDays(){
       mates=dirList().filter(function(x){return x.id!==e.id&&x.department_id===e.department_id&&x.shift!==my&&(opp?x.shift===opp:(x.shift==="A"||x.shift==="B"))});
   mates.sort(function(a,b){return String(a.shift).localeCompare(String(b.shift))||String(a.display_name).localeCompare(String(b.display_name),"th")});
   var old={};document.querySelectorAll("#lv-subs select").forEach(function(s){old[s.dataset.d]=s.value});
-  var opts=function(d){return '<option value="">'+(mates.length?"เลือกคู่กะที่มาแทน (กะ "+(opp?shiftLbl(opp):"A / B")+")":"— ไม่มีพนักงานอีกกะในแผนกนี้ —")+'</option>'+mates.map(function(m){return '<option value="'+m.id+'"'+(old[d]===m.id?" selected":"")+'>'+esc(m.display_name+" (กะ "+shiftLbl(m.shift)+")")+'</option>'}).join("")};
+  var aa=my==="D";$("lv-subh").textContent=aa?"ผู้มาแทน — กะ AA (เช้าตลอด) ไม่มีคู่กะ ไม่ต้องระบุ":"ผู้มาแทน (คู่กะ เข้า OT แทน) — ระบุเป็นรายวัน *";$("lv-subp").textContent=aa?"ถ้ามีคนมาช่วยงานแทนในวันไหน เลือกใส่ได้ (ไม่บังคับ)":"เลือกวันที่ลาก่อน แล้วใส่คู่กะที่มาแทนแต่ละวัน (วันควงกะ / วันหยุด ไม่ต้องใส่)";
+  var opts=function(d){return '<option value="">'+(aa?"ไม่มีคู่กะ — ไม่ต้องระบุ":mates.length?"เลือกคู่กะที่มาแทน (กะ "+(opp?shiftLbl(opp):"A / B")+")":"— ไม่มีพนักงานอีกกะในแผนกนี้ —")+'</option>'+mates.map(function(m){return '<option value="'+m.id+'"'+(old[d]===m.id?" selected":"")+'>'+esc(m.display_name+" (กะ "+shiftLbl(m.shift)+")")+'</option>'}).join("")};
   $("lv-subs").innerHTML=ds.length>62?'<p class="sub">ช่วงยาวเกิน 62 วัน ไม่ต้องระบุผู้มาแทนรายวัน</p>':ds.map(function(d){var k=dayKind(d),ri=rotInfo(d),sl=my==="D"?"เช้า":my===ri.day?"เช้า":"ดึก";
     return '<div class="subrow k-'+k+'"><span class="sd">'+esc(wdD(d))+'<small>'+(k==="work"?"กะ"+shiftLbl(my)+" เข้า"+sl:"")+'</small></span>'+(k==="work"?'<select data-d="'+d+'">'+opts(d)+'</select>':'<span class="soff">'+(k==="rot"?"ควงกะ (ไม่ต้องมีผู้มาแทน)":k==="co"?"วันหยุดโรงงาน · "+esc((LV.hol[d].cn||LV.hol[d].names).join(", ")):"วันหยุด (อาทิตย์)")+'</span>')+'</div>'}).join("");
   lvConflict();lkShow();
@@ -10504,7 +10505,7 @@ $("lvform").addEventListener("submit",async function(ev){
   if(LV.bal&&lvType(t).max_days>0&&LV.n>+LV.bal.remaining){toast("วันลาไม่เพียงพอ: คงเหลือ "+num(LV.bal.remaining)+" วัน แต่ขอลา "+num(LV.n)+" วัน");return}
   var subs=[],miss=[];
   LV.days.forEach(function(d){var k=dayKind(d);if(k==="rot"){subs.push({date:d,rotation:true});return}if(k!=="work"){subs.push({date:d,off:true});return}
-    var s=document.querySelector('#lv-subs select[data-d="'+d+'"]');if(!s){return}if(!s.value){miss.push(shortD(d));return}var m=empOf(s.value)||{};subs.push({date:d,emp_id:m.id,emp_no:m.employee_no,name:m.display_name})});
+    var s=document.querySelector('#lv-subs select[data-d="'+d+'"]');if(!s){return}if(!s.value){if($("lv-shift").value!=="D")miss.push(shortD(d));return}var m=empOf(s.value)||{};subs.push({date:d,emp_id:m.id,emp_no:m.employee_no,name:m.display_name})});
   if(miss.length){toast("ใส่ผู้มาแทนให้ครบ: "+miss.join(", "));return}
   if(!$("lv-reason").value.trim()){toast("กรอกเหตุผลการลา");return}
   var btn=$("lv-submit");btn.disabled=true;
