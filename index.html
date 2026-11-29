@@ -3461,7 +3461,7 @@ function kpiBook(ExcelJS,m,sheets,company){
     var nm=String(sh.dept||"แผนก").replace(/[\\\/?*\[\]:]/g," ").trim().slice(0,31)||"แผนก",b=nm,k=2;
     while(used[nm.toLowerCase()])nm=b.slice(0,26)+" ("+(k++)+")";used[nm.toLowerCase()]=1;
     var ws=wb.addWorksheet(nm,{views:[{state:"frozen",xSplit:3,ySplit:5}]});
-    ws.getColumn(1).width=14;ws.getColumn(2).width=28;ws.getColumn(3).width=18;
+    var hasPic=sh.emps.some(function(e){return e.pic});ws.getColumn(1).width=14;ws.getColumn(2).width=hasPic?36:28;ws.getColumn(3).width=18;
     for(var c=4;c<=34;c++)ws.getColumn(c).width=6.5;ws.getColumn(35).width=9;ws.getColumn(36).width=12;
     ws.getCell("A1").value=company;ws.getCell("A2").value="KPI & Allowance";
     ws.getCell("A3").value="แผนก : "+(sh.dept||"");ws.getCell("A4").value="Mount :";
@@ -3483,12 +3483,18 @@ function kpiBook(ExcelJS,m,sheets,company){
       o.getCell(35).value={formula:"SUM(D"+(r+1)+":AH"+(r+1)+")",result:sum};o.getCell(35).font={bold:true};
       a.getCell(36).value="วันทำงาน";o.getCell(36).value="Board";
       for(var c=1;c<=36;c++){a.getCell(c).border=box;o.getCell(c).border=box}
-      ws.mergeCells(r,2,r+1,2);a.getCell(2).alignment={vertical:"middle"};
+      ws.mergeCells(r,2,r+1,2);a.getCell(2).alignment={vertical:"middle",wrapText:true};
+      if(hasPic){a.height=o.height=40;a.getCell(1).alignment=o.getCell(1).alignment={vertical:"middle"};a.getCell(3).alignment=o.getCell(3).alignment={vertical:"middle"};
+        for(d=4;d<=35;d++){a.getCell(d).alignment=o.getCell(d).alignment={horizontal:"center",vertical:"middle"}}
+        if(e.pic){var id=wb.addImage({base64:e.pic,extension:"jpeg"});ws.addImage(id,{tl:{nativeCol:1,nativeColOff:168*9525,nativeRow:r-1,nativeRowOff:14*9525},ext:{width:80,height:80},editAs:"oneCell"})}}
       r+=2;
     });
   });
   return wb;
 }
+/* รูปพนักงานใน Excel: ครอปวงกลมพื้นขาว → JPEG (ExcelJS รองรับแค่ png/jpeg) */
+var KPIPIC={};
+function kpiPic(src){if(KPIPIC[src])return KPIPIC[src];return KPIPIC[src]=new Promise(function(ok,no){var im=new Image();im.onload=function(){try{var N=160,cv=document.createElement("canvas");cv.width=cv.height=N;var g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,N,N);g.save();g.beginPath();g.arc(N/2,N/2,N/2-2,0,Math.PI*2);g.clip();var sz=Math.min(im.naturalWidth,im.naturalHeight)||1;g.drawImage(im,(im.naturalWidth-sz)/2,(im.naturalHeight-sz)/2,sz,sz,0,0,N,N);g.restore();g.strokeStyle="#cbd5e1";g.lineWidth=3;g.beginPath();g.arc(N/2,N/2,N/2-2,0,Math.PI*2);g.stroke();ok(cv.toDataURL("image/jpeg",0.85).split(",")[1])}catch(e){no(e)}};im.onerror=no;im.src=src})}
 function kpiSheets(m,dept,rows){
   var list=dept?S.depts.filter(function(d){return d.id===dept}):S.myDepts;
   return list.map(function(d){
@@ -3499,7 +3505,7 @@ function kpiSheets(m,dept,rows){
       a.out[dd]=(a.out[dd]||0)+(+x.output||0);
       if(n&&String(a.note[dd]||"").split("\n").indexOf(n)<0)a.note[dd]=(a.note[dd]?a.note[dd]+"\n":"")+n;
     });
-    var emps=Object.keys(by).map(function(id){var e=empOf(id)||{},a=by[id];return {no:e.employee_no||"",name:e.display_name||"",out:a.out,note:a.note}})
+    var emps=Object.keys(by).map(function(id){var e=empOf(id)||{},a=by[id];return {no:e.employee_no||"",name:e.display_name||"",av:okAvatar(e.avatar),out:a.out,note:a.note}})
       .sort(function(x,y){return x.no<y.no?-1:x.no>y.no?1:0});
     return {dept:d.name,emps:emps};
   }).filter(function(sh){return sh.emps.length||dept});
@@ -3511,6 +3517,8 @@ $("m-kpix").addEventListener("click",async function(){
     var sheets=kpiSheets(m,dept,prodRows(await month(m)));
     if(!sheets.length){toast("ไม่มีพนักงานในแผนกที่เลือก");return}
     if(!window.ExcelJS)await loadJs(EXCELJS_URL);
+    toast("กำลังเตรียมรูปพนักงาน…");
+    await Promise.all(sheets.map(function(sh){return Promise.all(sh.emps.map(function(e){return e.av?kpiPic(e.av).then(function(b){e.pic=b},function(){}):null}))}));
     var wb=kpiBook(window.ExcelJS,m,sheets,(S.settings.company_name&&S.settings.company_name.name)||"Apex Circuit (Thailand) Co., Ltd.");
     var buf=await wb.xlsx.writeBuffer(),file="KPI_Allowance_"+m+".xlsx";
     var url=URL.createObjectURL(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})),lk=document.createElement("a");
@@ -7242,7 +7250,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="382";
+var APPV="383";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
