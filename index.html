@@ -236,7 +236,8 @@ nav.tabs .navx,nav.tabs .navlabel,.navx-t{display:none}
 .menugrid button{padding:18px 12px;text-align:left;font-size:15px;box-shadow:var(--shadow)}
 .steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 .qr{align-self:center}.qr svg{display:block;width:200px;height:200px;background:#fff;border-radius:8px}
-.rank.g1{background:#d4a017}.rank.g2{background:#8f9bb0}.rank.g3{background:#b0723a}
+.tposgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;align-items:start}.tpos{margin:0}.tposh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding-bottom:6px;border-bottom:2px solid var(--line)}.tposh b{font-size:16px}.tposh small{color:var(--muted)}
+.rank.g1{background:#d4a017}.rank.g2{background:#8f9bb0}.rank.g3{background:#b0723a}.rank.g2,.rank.g3{display:grid;grid-template-columns:none;gap:0;place-items:center;text-align:center;padding:0}
 .row input.amt{width:120px;text-align:right;padding:7px 9px}
 .row input.nt{margin-top:6px;padding:7px 9px;font-size:14px}
 @media (min-width:900px){
@@ -2195,9 +2196,10 @@ body.guest nav.tabs,body.guest header.top,body.guest .fkpi2{display:none!importa
       <label id="t-monthwrap">เดือน<input type="month" id="t-month"></label>
       <label id="t-datewrap" hidden>วันที่<input type="date" id="t-date"></label>
       <label>แผนก<select id="t-dept"></select></label>
+      <label>หน้างาน<select id="t-pos"><option value="*">แยกตามหน้างาน</option><option value="">รวมทุกหน้างาน</option></select></label>
       <label>จำนวน<select id="t-n"><option value="5">Top 5</option><option value="10">Top 10</option><option value="20">Top 20</option></select></label>
     </div>
-    <div class="panel"><div class="rows" id="t-rows"></div></div>
+    <div id="t-rows"></div>
   </section>
 
   <!-- CHAT -->
@@ -3161,11 +3163,13 @@ async function maExportXlsx(){var all=MA.all||[],miss=MA.rows||[];if(!all.length
 function maExportHtml(){var all=MA.all||[],miss=MA.rows||[];if(!all.length){toast("ช่วงนี้ไม่มีข้อมูล");return}
   var gap=miss.reduce(function(a,r){return a+r.gap},0),avg=miss.length?Math.round(miss.reduce(function(a,r){return a+r.pct},0)/miss.length):0,RA=maReasonAgg(),MA2=maMonthAgg(),EG=maGroup(function(r){return r.employee_id}).filter(function(o){return o.miss}).slice(0,15),WG=maGroup(function(r){return r.kpi_name||"-"}).filter(function(o){return o.miss}).slice(0,10);
   var css='body{font-family:"Sarabun","Noto Sans Thai",system-ui,sans-serif;margin:0;background:#f1f5f9;color:#0f172a}main{max-width:1000px;margin:0 auto;padding:28px 20px}h1{margin:0;font-size:26px;color:#1e3a8a}.sub{color:#64748b;margin:4px 0 18px}.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}.card{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}.card small{color:#64748b;font-size:12px}.card b{display:block;font-size:24px;margin-top:4px}.card.bad b{color:#dc2626}section{background:#fff;border-radius:16px;padding:16px 18px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.08);break-inside:avoid}h2{font-size:17px;margin:0 0 10px}table{width:100%;border-collapse:collapse;font-size:13px}th{background:#eef2ff;color:#334155;text-align:left;padding:7px 8px}td{padding:6px 8px;border-top:1px solid #e2e8f0}td.n,th.n{text-align:right}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}.bar{display:inline-block;height:8px;border-radius:4px;vertical-align:middle;margin-right:6px}svg{width:100%;height:auto}.magrid{stroke:#e2e8f0;stroke-width:1}.maax{font-size:11px;fill:#64748b}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media print{body{background:#fff}section,.card{box-shadow:none;border:1px solid #e2e8f0}.noprint{display:none}}@media(max-width:700px){.cards{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}';
+  css+=maBarCss()+'*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.mabar,.maline,.maarea,.madotl,.mapk{animation:none!important;opacity:1!important;stroke-dashoffset:0!important}.macol{fill:transparent!important}.mabtip{display:none!important}.mabk b{color:#fff}.mabsec{break-inside:avoid}@media print{.mabk{box-shadow:none}}';
   var mxN=Math.max(1,Math.max.apply(null,RA.map(function(o){return o.n})));
   var h='<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>รายงานยอดไม่ถึงเป้า — '+esc(maPeriodTxt())+'</title><style>'+css+'</style></head><body><main>'+
     '<h1>📉 รายงานวิเคราะห์ยอดไม่ถึงเป้า</h1><p class="sub">'+esc(maPeriodTxt())+' · '+esc(maScopeTxt())+' · สร้างเมื่อ '+esc(new Date().toLocaleString("th-TH"))+' <button class="noprint" onclick="print()">🖨️ พิมพ์ / บันทึก PDF</button></p>'+
     '<div class="cards"><div class="card"><small>รายการที่มีเป้า</small><b>'+num(all.length)+'</b></div><div class="card bad"><small>ไม่ถึงเป้า</small><b>'+num(miss.length)+'</b></div><div class="card"><small>% ไม่ถึงเป้า</small><b>'+(all.length?Math.round(miss.length*1000/all.length)/10:0)+'%</b></div><div class="card"><small>เฉลี่ยทำได้ (ที่ไม่ถึง)</small><b>'+avg+'%</b></div><div class="card"><small>ยอดที่ขาดรวม</small><b>'+num(Math.round(gap))+'</b></div></div>'+
     (MA2.length>1?'<section><h2>แยกรายเดือน</h2>'+maMonthSvg(MA2)+'<table><tr><th>เดือน</th><th class="n">รายการ</th><th class="n">ไม่ถึงเป้า</th><th class="n">% ไม่ถึง</th><th class="n">ยอดที่ขาด</th><th>เหตุผลอันดับ 1</th></tr>'+MA2.map(function(o){return '<tr><td>'+esc(maMonthLbl(o.m))+'</td><td class="n">'+num(o.n)+'</td><td class="n"><b>'+num(o.miss)+'</b></td><td class="n">'+o.rate+'%</td><td class="n">'+num(Math.round(o.gap))+'</td><td>'+(o.top?'<span class="dot" style="background:'+maCol(o.top)+'"></span>'+esc(o.top):'–')+'</td></tr>'}).join("")+'</table></section>':'')+
+    (($("ma-bchart")||{}).innerHTML&&MA.bA&&MA.bA.length?'<section class="mabsec"><h2>📊 กราฟแท่งสรุป — จำนวนครั้งที่ไม่ถึงเป้า (ราย'+({day:"วัน",month:"เดือน",year:"ปี"}[MA.bg||"day"])+')</h2>'+$("ma-bchart").innerHTML+'</section>':'')+
     '<section><h2>สรุปตามเหตุผล (Pareto)</h2><table><tr><th>เหตุผล</th><th class="n">ครั้ง</th><th>สัดส่วน</th><th class="n">สะสม</th><th class="n">ยอดที่ขาด</th><th class="n">เฉลี่ย % เป้า</th></tr>'+RA.map(function(o){return '<tr><td><span class="dot" style="background:'+maCol(o.k)+'"></span>'+esc(o.k)+'</td><td class="n"><b>'+o.n+'</b></td><td><span class="bar" style="width:'+Math.round(o.n*120/mxN)+'px;background:'+maCol(o.k)+'"></span>'+o.share+'%</td><td class="n">'+o.cum+'%</td><td class="n">'+num(Math.round(o.gap))+'</td><td class="n">'+o.avg+'%</td></tr>'}).join("")+'</table></section>'+
     '<section><h2>เหตุผล × % ของเป้า</h2>'+($("ma-scat2").innerHTML||"")+'</section>'+
     '<section><h2>ไม่ถึงเป้ารายวัน</h2>'+($("ma-scat").innerHTML||"")+'</section>'+
@@ -3175,6 +3179,7 @@ function maExportHtml(){var all=MA.all||[],miss=MA.rows||[];if(!all.length){toas
   var url=URL.createObjectURL(new Blob([h],{type:"text/html;charset=utf-8"})),a=document.createElement("a"),f=$("ma-from").value;
   a.href=url;a.download="รายงานยอดไม่ถึงเป้า_"+($("ma-mode").value==="month"?f.slice(0,7):$("ma-mode").value==="year"?f.slice(0,4):f+"_"+$("ma-to").value)+".html";document.body.appendChild(a);a.click();a.remove();
   try{window.open(url,"_blank")}catch(e){}setTimeout(function(){URL.revokeObjectURL(url)},60000);toast("สร้างรายงานแล้ว — เปิดในแท็บใหม่ กดพิมพ์เพื่อบันทึก PDF")}
+function maBarCss(){var t=[].map.call(document.querySelectorAll("style"),function(x){return x.textContent}).join("\n"),a=t.indexOf(".mabks{"),b=t.indexOf("@media (prefers-reduced-motion:reduce){.mabar");return a>=0&&b>a?t.slice(a,b):""}
 /* อัปเดต 375: กราฟแท่งสรุป วัน/เดือน/ปี */
 function maGrpLbl(g,k){if(g==="day")return shortD(k);if(g==="month")return maMonthLbl(k);return String(+k+543)}
 function maShade(h,a){var n=parseInt(String(h).slice(1),16),r=n>>16,g=n>>8&255,b=n&255,f=function(c){return Math.round(a>0?c+(255-c)*a:c*(1+a))};return "#"+((1<<24)+(f(r)<<16)+(f(g)<<8)+f(b)).toString(16).slice(1)}
@@ -3534,14 +3539,20 @@ async function renderTop(){
   $("t-datewrap").hidden=mode!=="day";$("t-monthwrap").hidden=mode==="day";
   if(mode==="day"){from=to=$("t-date").value||today();$("t-sub").textContent="อันดับยอดผลิตวันที่ "+thLong(from)}
   else{var m=$("t-month").value||today().slice(0,7),p=m.split("-");from=m+"-01";to=m+"-"+pad(new Date(+p[0],+p[1],0).getDate());$("t-sub").textContent="อันดับยอดผลิตรวมทั้งเดือน"}
-  var rows;
+  var pos=$("t-pos").value,rows,byNo={};(S.emps||[]).forEach(function(e){if(e.employee_no)byNo[e.employee_no]=e});
+  var item=function(a,i){var e=byNo[a.employee_no];return '<div class="row"><span class="rank'+(i<3?" g"+(i+1):"")+'">'+(i+1)+'</span>'+(e?avatarHtml(e):'')+'<div class="l"><b>'+esc(a.display_name)+'</b><small>'+esc([a.employee_no,a.department].filter(Boolean).join(" · "))+' · '+a.entries+' รายการ'+(a.avg_day!=null&&mode!=="day"?' · เฉลี่ย '+num(a.avg_day)+'/วัน':'')+'</small></div><div class="r">'+num(a.total)+'<small>ชิ้น</small></div></div>'};
+  var empty='<div class="panel">'+emptyRow("ยังไม่มีผลงานในช่วงที่เลือก")+'</div>';
+  if(pos!==""){var R=null;try{R=await q(db.rpc("top_employees_by_position",{p_from:from,p_to:to,p_department:dept,p_limit:n}))}catch(e){R=null}
+    if(R){var ps=[],G={};R.forEach(function(r){if(!G[r.pos_name]){G[r.pos_name]=[];ps.push(r.pos_name)}G[r.pos_name].push(r)});
+      var sel=$("t-pos"),cur=sel.value,have={};[].slice.call(sel.options).forEach(function(o){have[o.value]=1});ps.forEach(function(p){if(!have[p]){var o=document.createElement("option");o.value=o.textContent=p;sel.appendChild(o)}});sel.value=cur;
+      if(pos!=="*")ps=ps.filter(function(p){return p===pos});
+      $("t-rows").innerHTML=ps.length?'<div class="tposgrid">'+ps.map(function(p){var L=G[p];return '<div class="panel tpos"><div class="tposh"><b>🏷️ '+esc(p)+'</b><small>Top '+L.length+' · รวม '+num(L.reduce(function(s,x){return s+(+x.total||0)},0))+' ชิ้น</small></div><div class="rows">'+L.map(item).join("")+'</div></div>'}).join("")+'</div>':empty;return}}
   try{rows=await q(db.rpc("top_employees_range",{p_from:from,p_to:to,p_department:dept,p_limit:n}))}
   catch(e){
-    if(mode==="day"){$("t-rows").innerHTML=emptyRow("อันดับรายวันจะใช้ได้หลังรันสคริปต์อัปเดตฐานข้อมูลครั้งที่ 4");return}
+    if(mode==="day"){$("t-rows").innerHTML='<div class="panel">'+emptyRow("อันดับรายวันจะใช้ได้หลังรันสคริปต์อัปเดตฐานข้อมูลครั้งที่ 4")+'</div>';return}
     rows=await q(db.rpc("top_employees",{p_month:from,p_department:dept,p_limit:n}));
   }
-  $("t-rows").innerHTML=rows.length?rows.map(function(a,i){
-    return '<div class="row"><span class="rank'+(i<3?" g"+(i+1):"")+'">'+(i+1)+'</span><div class="l"><b>'+esc(a.display_name)+'</b><small>'+esc([a.employee_no,a.department].filter(Boolean).join(" · "))+' · '+a.entries+' รายการ</small></div><div class="r">'+num(a.total)+'<small>ชิ้น</small></div></div>'}).join(""):emptyRow("ยังไม่มีผลงานในช่วงที่เลือก");
+  $("t-rows").innerHTML=rows.length?'<div class="panel"><div class="rows">'+rows.map(item).join("")+'</div></div>':empty;
 }
 
 /* ---------- หน้า: KPI / Allowance ของฉัน ---------- */
@@ -7250,7 +7261,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="383";
+var APPV="385";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
@@ -11749,7 +11760,7 @@ document.addEventListener("click",function(ev){
 });
 ["h-date","h-dept"].forEach(function(id){$(id).addEventListener("change",renderHomeSafe)});
 function renderHomeSafe(){refresh()}
-["d-date","d-dept","m-month","m-dept","s-dept","s-month","t-mode","t-month","t-date","t-dept","t-n","al-year","tg-month","ad-month","ed-month","am-month","am-dept","tl-date","tl-dept"].forEach(function(id){$(id).addEventListener("change",refresh)});
+["d-date","d-dept","m-month","m-dept","s-dept","s-month","t-mode","t-month","t-date","t-dept","t-n","t-pos","al-year","tg-month","ad-month","ed-month","am-month","am-dept","tl-date","tl-dept"].forEach(function(id){$(id).addEventListener("change",refresh)});
 $("s-q").addEventListener("input",refresh);
 $("sh-q").addEventListener("input",function(){if(S.tab==="shop")drawShop()});
 
