@@ -3496,7 +3496,12 @@ function kpiBook(ExcelJS,m,sheets,company){
       a.getCell(2).value=e.name||"";a.getCell(3).value="การมาทำงาน";o.getCell(3).value="Output to day";
       for(var d=1;d<=31;d++){
         var ca=a.getCell(d+3),co=o.getCell(d+3),fl=function(c,argb){c.fill={type:"pattern",pattern:"solid",fgColor:{argb:argb}}};
-        if(d in e.out){ca.value=0;co.value=e.out[d];days++;sum+=e.out[d];if(e.note[d])co.note=e.note[d]}
+        /* อัปเดต 389: วันลา/หยุดที่พนักงานลงยอด 0 ไว้ (เช่น note "พักร้อน") → แสดงเป็นวันลา ไม่นับเป็นวันทำงาน */
+        var st0=(e.att||{})[d],g0=stGroup(st0),nt0=String(e.note[d]||"");
+        if((d in e.out)&&!(+e.out[d])&&(g0==="leave"||g0==="absent"||g0==="holi"||/ลา|พักร้อน|ป่วย|กิจ|หยุด|ขาด/.test(nt0))){
+          var lb=g0==="leave"||g0==="absent"||g0==="holi"?st0:(/พักร้อน/.test(nt0)?"ลาพักร้อน":/ป่วย/.test(nt0)?"ลาป่วย":/กิจ/.test(nt0)?"ลากิจ":/ขาด/.test(nt0)?"ขาดงาน":/หยุด/.test(nt0)?"หยุด (วันอาทิตย์, วันหยุดนักขัตฤกษ์)":"ลาอื่นๆ"),col0=(ATT_COL[lb]||["FFFCE4D6","FF974706"]);
+          ca.value=ATT_CODE[lb]||lb;ca.font={color:{argb:col0[1]},bold:true,size:9};fl(ca,col0[0]);fl(co,col0[0]);co.value="-";co.font={color:{argb:col0[1]}};co.note=lb+(nt0&&nt0!==lb?" · "+nt0:"");nOff++}
+        else if(d in e.out){ca.value=0;co.value=e.out[d];days++;sum+=e.out[d];if(e.note[d])co.note=e.note[d]}
         else if(d>nD){fl(ca,"FFD9D9D9");fl(co,"FFD9D9D9")}
         else if(sh.td&&d<=sh.td){/* อัปเดต 388: วันที่ไม่ได้ลงยอด — ใส่เหตุผลจากระบบเช็คชื่อ (ลา/ขาด/หยุด) หรือ "ไม่ลงยอด" */
           var st=(e.att||{})[d],g=stGroup(st);
@@ -7317,7 +7322,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="388";
+var APPV="389";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
