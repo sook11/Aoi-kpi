@@ -452,7 +452,22 @@ details.trlink>summary{cursor:pointer}
 .trgc.g-due{background:#f5f3ff;border-color:#c4b5fd;color:#5b21b6}.trgrp.g-due{border-color:#c4b5fd;background:#fbfaff}.trb.due{background:#ede9fe;color:#5b21b6}
 .trdtag{display:block;margin:2px 0;font-size:13px;color:#1d4ed8}
 .trgchips{grid-template-columns:repeat(auto-fit,minmax(70px,1fr))!important}
-#trprint{display:none}
+#trprint{display:none}#tkprint{display:none}.tkpbar{display:flex;justify-content:flex-end;margin:-4px 0 6px}
+@media print{body.printtk{background:#fff!important;padding:0!important;margin:0!important}body.printtk>*:not(#tkprint){display:none!important}body.printtk #tkprint{display:block}
+#tkprint .kp{font-family:"Sarabun","Noto Sans Thai",sans-serif;color:#111;font-size:10.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#tkprint .kp-h{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.5px solid #1f4fe0;padding-bottom:3mm;margin-bottom:4mm}#tkprint h1{margin:0;font-size:18pt;color:#1e3a8a}#tkprint .kp-h p{margin:0;color:#555}#tkprint .kp-d{color:#555;font-size:9pt;text-align:right}
+#tkprint h2{font-size:15pt;margin:2mm 0}#tkprint h3{font-size:12pt;margin:5mm 0 2mm;color:#1e3a8a;border-left:4px solid #1f4fe0;padding-left:2mm}
+#tkprint .kp-job{display:flex;gap:2mm;align-items:center;flex-wrap:wrap}#tkprint code{font-size:11pt;background:#eef2ff;color:#3730a3;padding:1mm 2.5mm;border-radius:2mm}
+#tkprint .kp-st{display:inline-block;border:1px solid var(--c);color:var(--c);border-radius:99px;padding:.3mm 2.5mm;font-size:9pt;white-space:nowrap}
+#tkprint .kp-de{white-space:pre-wrap;background:#f8fafc;border:1px solid #e2e8f0;border-radius:2mm;padding:2.5mm;margin:2mm 0}
+#tkprint .kp-t2{width:100%;border-collapse:collapse;margin-top:2mm}#tkprint .kp-t2 th{width:30mm;text-align:left;color:#555;font-weight:600;padding:1.4mm 2mm;border-bottom:1px solid #e5e7eb;background:#f8fafc}#tkprint .kp-t2 td{padding:1.4mm 2mm;border-bottom:1px solid #e5e7eb}
+#tkprint .kp-sub{border:1px solid #e2e8f0;border-radius:2mm;padding:2.5mm;margin-bottom:2.5mm;break-inside:avoid}#tkprint .kp-sh{font-size:9.5pt;color:#334155;margin-bottom:1mm}#tkprint .kp-sub p{margin:1mm 0}#tkprint .kp-mu{color:#555;font-size:9.5pt}
+#tkprint .kp-imgs{display:flex;flex-wrap:wrap;gap:2mm;margin:1.5mm 0}#tkprint .kp-imgs img{width:55mm;height:42mm;object-fit:cover;border-radius:1.5mm;border:1px solid #ddd}
+#tkprint .kp-kpi{display:grid;grid-template-columns:repeat(7,1fr);gap:2mm}#tkprint .kp-kpi div{border:1px solid #dbeafe;background:#f5f8ff;border-radius:2mm;padding:2mm;text-align:center}#tkprint .kp-kpi small{display:block;color:#555;font-size:8.5pt}#tkprint .kp-kpi b{font-size:14pt;color:#1e3a8a}
+#tkprint .kp-t{width:100%;border-collapse:collapse;font-size:9pt}#tkprint .kp-t th{background:#1e3a8a;color:#fff;padding:1.4mm 1.5mm;font-weight:600}#tkprint .kp-t td{border-bottom:1px solid #e5e7eb;padding:1.2mm 1.5mm;text-align:center}#tkprint .kp-t td.l{text-align:left}#tkprint .kp-t td.nw{white-space:nowrap}#tkprint .kp-t td.bad{color:#b91c1c;font-weight:700}#tkprint .kp-t tr:nth-child(even) td{background:#f8fafc}#tkprint .kp-t tr{break-inside:avoid}#tkprint .kp-t small{color:#666}
+#tkprint .kp-sign{display:flex;justify-content:space-around;margin-top:14mm;text-align:center;font-size:9.5pt;break-inside:avoid}#tkprint .kp-sign span{display:block;width:50mm;border-bottom:1px dotted #333;height:10mm;margin:0 auto 1.5mm}
+@page{size:A4;margin:12mm}}
+
 @media print{body.printtr{background:#fff!important;padding:0!important;margin:0!important}body.printtr>*:not(#trprint){display:none!important}body.printtr #trprint{display:block}
 #trprint .tp{font-family:"Sarabun","Noto Sans Thai",sans-serif;color:#111;font-size:10.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #trprint .tph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.5px solid #1f4fe0;padding-bottom:3mm;margin-bottom:4mm}#trprint h1{margin:0;font-size:18pt;color:#1e3a8a}#trprint .tph p{margin:0;color:#555}#trprint .tpd{color:#555;font-size:9.5pt}
@@ -3474,17 +3489,22 @@ function kpiBook(ExcelJS,m,sheets,company){
     var head=["Emp.No","Name","Date"];for(var d=1;d<=31;d++)head.push(d);head.push("รวม");
     var hr=ws.getRow(5);hr.values=head;
     for(c=1;c<=35;c++){var hc=hr.getCell(c);hc.font={bold:true};hc.alignment={horizontal:"center",vertical:"middle"};hc.border=box;hc.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFF8CBAD"}}}
-    var r=6;
+    var r=6,nD=new Date(+p[0],+p[1],0).getDate(),nOff=0,nMiss=0;
     sh.emps.forEach(function(e){
       var a=ws.getRow(r),o=ws.getRow(r+1),days=0,sum=0;
       a.getCell(1).value=o.getCell(1).value=String(e.no||"");
       a.getCell(2).value=e.name||"";a.getCell(3).value="การมาทำงาน";o.getCell(3).value="Output to day";
       for(var d=1;d<=31;d++){
-        var ca=a.getCell(d+3),co=o.getCell(d+3);
+        var ca=a.getCell(d+3),co=o.getCell(d+3),fl=function(c,argb){c.fill={type:"pattern",pattern:"solid",fgColor:{argb:argb}}};
         if(d in e.out){ca.value=0;co.value=e.out[d];days++;sum+=e.out[d];if(e.note[d])co.note=e.note[d]}
-        ca.alignment=co.alignment={horizontal:"center"};
+        else if(d>nD){fl(ca,"FFD9D9D9");fl(co,"FFD9D9D9")}
+        else if(sh.td&&d<=sh.td){/* อัปเดต 388: วันที่ไม่ได้ลงยอด — ใส่เหตุผลจากระบบเช็คชื่อ (ลา/ขาด/หยุด) หรือ "ไม่ลงยอด" */
+          var st=(e.att||{})[d],g=stGroup(st);
+          if(g==="leave"||g==="absent"||g==="holi"){var col=(ATT_COL[st]||["FFFCE4D6","FF974706"]);ca.value=ATT_CODE[st]||st;ca.font={color:{argb:col[1]},bold:true,size:9};fl(ca,col[0]);fl(co,col[0]);co.value="-";co.font={color:{argb:col[1]}};co.note=st;nOff++}
+          else{ca.value=g==="none"?"ไม่ลงยอด":(ATT_CODE[st]||"มา");ca.font={color:{argb:"FF9C0006"},bold:true,size:9};co.value="ไม่ลงยอด";co.font={color:{argb:"FF9C0006"},bold:true,size:8};fl(ca,"FFFFC7CE");fl(co,"FFFFC7CE");co.note=g==="none"?"ไม่ได้ลงยอด และไม่มีข้อมูลเช็คชื่อ":"เช็คชื่อ: "+st+" แต่ไม่ได้ลงยอด KPI";nMiss++}}
+        ca.alignment=co.alignment={horizontal:"center",vertical:"middle",wrapText:true};
       }
-      a.getCell(35).value={formula:"COUNT(D"+r+":AH"+r+")",result:days};
+      a.getCell(35).value={formula:"COUNTIF(D"+r+":AH"+r+",0)",result:days};
       o.getCell(35).value={formula:"SUM(D"+(r+1)+":AH"+(r+1)+")",result:sum};o.getCell(35).font={bold:true};
       a.getCell(36).value="วันทำงาน";o.getCell(36).value="Board";
       for(var c=1;c<=36;c++){a.getCell(c).border=box;o.getCell(c).border=box}
@@ -3494,13 +3514,17 @@ function kpiBook(ExcelJS,m,sheets,company){
         if(e.pic){var id=wb.addImage({base64:e.pic,extension:"jpeg"});ws.addImage(id,{tl:{nativeCol:1,nativeColOff:168*9525,nativeRow:r-1,nativeRowOff:14*9525},ext:{width:80,height:80},editAs:"oneCell"})}}
       r+=2;
     });
+    /* คำอธิบายสี */
+    r++;ws.getCell(r,1).value="หมายเหตุ";ws.getCell(r,1).font={bold:true};
+    [["ไม่ลงยอด","FFFFC7CE","FF9C0006","ไม่ได้ลงยอด KPI (มาทำงานหรือไม่มีข้อมูลเช็คชื่อ)"],["ป่วย / กิจ / พักร้อน","FFE2EFDA","FF375623","ลา (ดึงจากระบบเช็คชื่อ/ใบลา)"],["ขาด","FFFFC7CE","FF9C0006","ขาดงาน"],["หยุด","FFEDE4F7","FF5B2C8F","วันหยุด (อาทิตย์/นักขัตฤกษ์)"],["","FFD9D9D9","FF000000","ไม่มีวันที่นี้ในเดือน"]].forEach(function(x,i){var c=ws.getCell(r+i,2);c.value=x[0];c.fill={type:"pattern",pattern:"solid",fgColor:{argb:x[1]}};c.font={color:{argb:x[2]},bold:true};c.alignment={horizontal:"center"};c.border=box;ws.getCell(r+i,3).value=x[3]});
+    ws.getCell(r+6,2).value="สรุป: ลา/ขาด/หยุด "+nOff+" วัน·คน · ไม่ลงยอด "+nMiss+" วัน·คน";ws.getCell(r+6,2).font={bold:true,color:{argb:"FF9C0006"}};
   });
   return wb;
 }
 /* รูปพนักงานใน Excel: ครอปวงกลมพื้นขาว → JPEG (ExcelJS รองรับแค่ png/jpeg) */
 var KPIPIC={};
 function kpiPic(src){if(KPIPIC[src])return KPIPIC[src];return KPIPIC[src]=new Promise(function(ok,no){var im=new Image();im.onload=function(){try{var N=160,cv=document.createElement("canvas");cv.width=cv.height=N;var g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,N,N);g.save();g.beginPath();g.arc(N/2,N/2,N/2-2,0,Math.PI*2);g.clip();var sz=Math.min(im.naturalWidth,im.naturalHeight)||1;g.drawImage(im,(im.naturalWidth-sz)/2,(im.naturalHeight-sz)/2,sz,sz,0,0,N,N);g.restore();g.strokeStyle="#cbd5e1";g.lineWidth=3;g.beginPath();g.arc(N/2,N/2,N/2-2,0,Math.PI*2);g.stroke();ok(cv.toDataURL("image/jpeg",0.85).split(",")[1])}catch(e){no(e)}};im.onerror=no;im.src=src})}
-function kpiSheets(m,dept,rows){
+function kpiSheets(m,dept,rows,att){att=att||{};var tdk=today(),td=m<tdk.slice(0,7)?31:m===tdk.slice(0,7)?+tdk.slice(8):0;
   var list=dept?S.depts.filter(function(d){return d.id===dept}):S.myDepts;
   return list.map(function(d){
     var lg=rows.filter(function(x){return x.department_id===d.id}),by={};
@@ -3510,16 +3534,17 @@ function kpiSheets(m,dept,rows){
       a.out[dd]=(a.out[dd]||0)+(+x.output||0);
       if(n&&String(a.note[dd]||"").split("\n").indexOf(n)<0)a.note[dd]=(a.note[dd]?a.note[dd]+"\n":"")+n;
     });
-    var emps=Object.keys(by).map(function(id){var e=empOf(id)||{},a=by[id];return {no:e.employee_no||"",name:e.display_name||"",av:okAvatar(e.avatar),out:a.out,note:a.note}})
+    var emps=Object.keys(by).map(function(id){var e=empOf(id)||{},a=by[id],at={};Object.keys(att[id]||{}).forEach(function(k){if(k.slice(0,7)===m)at[+k.slice(8)]=att[id][k]});return {no:e.employee_no||"",name:e.display_name||"",av:okAvatar(e.avatar),out:a.out,note:a.note,att:at}})
       .sort(function(x,y){return x.no<y.no?-1:x.no>y.no?1:0});
-    return {dept:d.name,emps:emps};
+    return {dept:d.name,emps:emps,td:td};
   }).filter(function(sh){return sh.emps.length||dept});
 }
 $("m-kpix").addEventListener("click",async function(){
   var btn=this;btn.disabled=true;
   try{
     var m=$("m-month").value||today().slice(0,7),dept=$("m-dept").value;
-    var sheets=kpiSheets(m,dept,prodRows(await month(m)));
+    var att={};try{(await attRange(m+"-01",mEnd(m))).forEach(function(r){(att[r.employee_id]||(att[r.employee_id]={}))[r.work_date]=r.status})}catch(e){}
+    var sheets=kpiSheets(m,dept,prodRows(await month(m)),att);
     if(!sheets.length){toast("ไม่มีพนักงานในแผนกที่เลือก");return}
     if(!window.ExcelJS)await loadJs(EXCELJS_URL);
     toast("กำลังเตรียมรูปพนักงาน…");
@@ -5934,7 +5959,7 @@ async function tkDot(){try{if(!S.me||S.guest)return;var a=await db.from("tasks")
 async function renderTask(){var mgr=tkMgr();if(!TK.tab)TK.tab=mgr?"manage":"mine";if(!mgr&&["manage","review","trash"].indexOf(TK.tab)>=0)TK.tab="mine";
   var tabs=[["mine","🙋 งานของฉัน"]].concat(mgr?[["manage","📋 งานทั้งหมด"],["review","🔍 ตรวจงานที่ส่ง"]]:[]).concat([["sum","📊 สรุป · 🏆 อันดับ"]]).concat(mgr?[["trash","🗑️ ประวัติที่ลบ"]]:[]);
   $("tk-tabs").innerHTML=tabs.map(function(t){return '<button type="button" class="chipsel'+(TK.tab===t[0]?" on":"")+'" data-tktab="'+t[0]+'">'+t[1]+(t[0]==="review"?' <b id="tk-rvn"></b>':'')+'</button>'}).join("");
-  $("tk-acts").innerHTML=mgr?'<button type="button" class="primary slim" data-tknew>＋ สร้างงานใหม่</button><button type="button" class="sm" data-tkimp>📥 นำเข้า Excel</button><button type="button" class="sm" data-tkexp>📊 ส่งออก Excel</button><input type="file" id="tk-impf" accept=".xlsx,.xls,.csv" hidden>':'';
+  $("tk-acts").innerHTML=mgr?'<button type="button" class="primary slim" data-tknew>＋ สร้างงานใหม่</button><button type="button" class="sm" data-tkimp>📥 นำเข้า Excel</button><button type="button" class="sm" data-tkexp>📊 ส่งออก Excel</button><button type="button" class="sm" data-tkprint="sum">🖨️ พิมพ์สรุปงาน</button><input type="file" id="tk-impf" accept=".xlsx,.xls,.csv" hidden>':'';
   $("tk-body").innerHTML=emptyRow("กำลังโหลด...");
   try{var mineQ=q(db.from("tasks").select("*").eq("assignee",S.me.id).is("deleted_at",null).order("created_at",{ascending:false}).limit(300));
     var allQ=mgr?fetchAll(function(){return db.from("tasks").select("*").is("deleted_at",null).order("created_at",{ascending:false})}):Promise.resolve([]);
@@ -6020,8 +6045,8 @@ function tkEdit(id){var t=TK.list.filter(function(x){return x.id===+id})[0];if(!
   '<div class="inline" style="justify-content:flex-end"><button type="button" data-close="m-tk">ยกเลิก</button><button type="submit" class="primary slim">บันทึก</button></div></form>');tkPickFilter()}
 async function tkView(id){var t=(TK.list.concat(TK.mine||[],TK.trash||[])).filter(function(x){return x.id===+id})[0];if(!t)return;tkModal("รายละเอียดงาน",emptyRow("กำลังโหลด..."));
   var subs=[];try{subs=await q(db.from("task_subs").select("*").eq("task_id",t.id).order("created_at",{ascending:false}));var all=[];subs.forEach(function(s){(s.files||[]).forEach(function(f){all.push(f.path)})});await tkSign(all)}catch(e){}
-  var e=empOf(t.assignee)||{display_name:"—"};
-  $("tk-mb").innerHTML='<div class="tkhd"><code>'+esc(t.job_no)+'</code>'+tkSt(t)+tkPr(t.priority)+'</div><h3 style="margin:6px 0">'+esc(t.title)+'</h3>'+(t.detail?'<p class="tkde" style="-webkit-line-clamp:unset;white-space:pre-wrap">'+esc(t.detail)+'</p>':'')+
+  var e=empOf(t.assignee)||{display_name:"—"};TK.cur={t:t,subs:subs};
+  $("tk-mb").innerHTML='<div class="tkpbar"><button type="button" class="sm" data-tkprint="job">🖨️ พิมพ์ใบงาน</button></div><div class="tkhd"><code>'+esc(t.job_no)+'</code>'+tkSt(t)+tkPr(t.priority)+'</div><h3 style="margin:6px 0">'+esc(t.title)+'</h3>'+(t.detail?'<p class="tkde" style="-webkit-line-clamp:unset;white-space:pre-wrap">'+esc(t.detail)+'</p>':'')+
     '<div class="tkinfo"><div><small>มอบหมายให้</small><b>'+esc(e.display_name)+'</b><small>'+esc([e.employee_no,e.position].filter(Boolean).join(" · "))+'</small></div><div><small>สั่งโดย</small><b>'+esc(tkName(t.created_by))+'</b></div><div><small>สร้างเมื่อ</small><b>'+tkDT(t.created_at)+'</b></div><div><small>กำหนดส่ง</small><b>'+tkDT(t.due_at)+'</b></div>'+(t.started_at?'<div><small>เริ่มงาน</small><b>'+tkDT(t.started_at)+'</b></div>':'')+(t.done_at?'<div><small>เสร็จเมื่อ</small><b>'+tkDT(t.done_at)+'</b><small>+'+t.points+' คะแนน · '+fmc()+' +'+num(t.coins)+'</small></div>':'')+'</div>'+
     '<h4>ประวัติการส่งงาน ('+subs.length+')</h4>'+(subs.length?subs.map(function(s){var cl={pending:["⏳ รอตรวจ","#d97706"],approved:["✅ อนุมัติแล้ว","#16a34a"],rejected:["↩️ ตีกลับ","#dc2626"]}[s.status];return '<div class="tksub"><div class="tkhd"><small>'+tkDT(s.created_at)+'</small><span class="tkst" style="--c:'+cl[1]+'">'+cl[0]+'</span></div>'+(s.note?'<p>'+esc(s.note)+'</p>':'')+tkFiles(s.files)+(s.comment?'<p class="sub">💬 '+esc(tkName(s.reviewer))+': '+esc(s.comment)+'</p>':'')+
       (s.status==="pending"&&tkMgr()?'<input type="text" class="tkcm" id="tk-cm-'+s.id+'" maxlength="200" placeholder="ความเห็น (ไม่บังคับ)"><div class="acts"><button type="button" class="sm good" data-tkrv="'+s.id+'" data-ok="1">✅ อนุมัติ</button><button type="button" class="sm danger" data-tkrv="'+s.id+'" data-ok="0">↩️ ตีกลับ</button></div>':'')+'</div>'}).join(""):emptyRow("ยังไม่มีการส่งงาน"))+
@@ -6038,8 +6063,39 @@ async function tkImport(file){if(!window.XLSX){toast("โหลดตัวอ�
     if(!ids.length){bad.push("แถว "+(i+2)+": ไม่พบรหัส "+no);continue}var dv=r["กำหนดส่ง"],due=null;if(dv instanceof Date)due=dv.toISOString();else if(String(dv).trim()){var dd=new Date(String(dv).trim().replace(" ","T"));if(!isNaN(dd))due=dd.toISOString()}
     try{await q(db.rpc("task_create",{p_title:ti,p_detail:String(r["รายละเอียด"]||""),p_priority:pm[String(r["ความสำคัญ"]||"").trim()]||"mid",p_due:due,p_emps:ids}));ok++}catch(e){bad.push("แถว "+(i+2)+": "+thErr(e))}}
   toast("นำเข้าแล้ว "+ok+" งาน"+(bad.length?" · ไม่สำเร็จ "+bad.length+" แถว":""));if(bad.length)setTimeout(function(){alert("แถวที่นำเข้าไม่สำเร็จ\n"+bad.slice(0,20).join("\n"))},300);refresh()}
+
+/* อัปเดต 387: พิมพ์ใบงาน (รายงาน) และพิมพ์สรุปงาน — ใช้หน้าเดิมพิมพ์ (มือถือพิมพ์/บันทึก PDF ได้) */
+function tkPrintGo(h){var el=$("tkprint");if(!el){el=document.createElement("div");el.id="tkprint";document.body.appendChild(el)}el.innerHTML=h;
+  var im=[].slice.call(el.querySelectorAll("img")),go=function(){document.body.classList.add("printtk");var done=function(){document.body.classList.remove("printtk");window.removeEventListener("afterprint",done)};window.addEventListener("afterprint",done);setTimeout(function(){window.print();setTimeout(done,1500)},80)};
+  if(!im.length)return go();toast("กำลังเตรียมรูปสำหรับพิมพ์…");Promise.race([Promise.all(im.map(function(i){return i.complete?1:new Promise(function(r){i.onload=i.onerror=r})})),new Promise(function(r){setTimeout(r,6000)})]).then(go)}
+function tkPHead(t1,t2){return '<div class="kp-h"><div><h1>'+t1+'</h1><p>'+t2+'</p></div><div class="kp-d">พิมพ์เมื่อ '+tkDT(new Date().toISOString())+'<br>โดย '+esc(S.me.display_name||"")+'</div></div>'}
+function tkPStat(k){var v=TKS[k]||["-","#555"];return '<b class="kp-st" style="--c:'+v[1]+'">'+v[0]+'</b>'}
+function tkPrintJob(){var c=TK.cur;if(!c)return;var t=c.t,e=empOf(t.assignee)||{display_name:"—"},late=tkLate(t),P=TKP[t.priority]||TKP.mid;
+  var row=function(k,v){return '<tr><th>'+k+'</th><td>'+v+'</td></tr>'};
+  var h='<div class="kp">'+tkPHead("ใบงาน (Job Order)","AOI KPI · "+esc(deptName(t.dept_id)||""))+
+    '<div class="kp-job"><code>'+esc(t.job_no)+'</code>'+tkPStat(late?"late":t.status)+'<b class="kp-st" style="--c:'+P[1]+'">ความสำคัญ: '+P[0]+'</b></div><h2>'+esc(t.title)+'</h2>'+(t.detail?'<div class="kp-de">'+esc(t.detail)+'</div>':'')+
+    '<table class="kp-t2">'+row("มอบหมายให้",'<b>'+esc(e.display_name)+'</b> '+esc([e.employee_no,e.position].filter(Boolean).join(" · ")))+row("สั่งโดย",esc(tkName(t.created_by)))+row("สร้างเมื่อ",tkDT(t.created_at))+row("กำหนดส่ง",tkDT(t.due_at)+(late?' <b style="color:#b91c1c">(เลยกำหนด)</b>':''))+row("เริ่มงาน",tkDT(t.started_at))+row("เสร็จเมื่อ",tkDT(t.done_at)+(t.done_at?' · +'+(t.points||0)+' คะแนน · เหรียญ +'+num(t.coins||0):''))+'</table>'+
+    '<h3>ประวัติการส่งงาน ('+c.subs.length+')</h3>'+(c.subs.length?c.subs.map(function(s,i){var st={pending:"⏳ รอตรวจ",approved:"✅ อนุมัติแล้ว",rejected:"↩️ ตีกลับ"}[s.status]||s.status;
+      var imgs=(s.files||[]).filter(function(f){return /\.(jpe?g|png|webp|gif)$/i.test(f.path)&&TK.urls[f.path]}),oth=(s.files||[]).filter(function(f){return !/\.(jpe?g|png|webp|gif)$/i.test(f.path)});
+      return '<div class="kp-sub"><div class="kp-sh"><b>ครั้งที่ '+(c.subs.length-i)+'</b> · '+tkDT(s.created_at)+' · '+st+'</div>'+(s.note?'<p>'+esc(s.note)+'</p>':'')+(imgs.length?'<div class="kp-imgs">'+imgs.map(function(f){return '<img alt="" src="'+esc(TK.urls[f.path])+'">'}).join("")+'</div>':'')+(oth.length?'<p class="kp-mu">ไฟล์แนบ: '+oth.map(function(f){return esc(f.name||String(f.path).split("/").pop())}).join(", ")+'</p>':'')+(s.comment?'<p class="kp-mu">💬 '+esc(tkName(s.reviewer))+': '+esc(s.comment)+'</p>':'')+'</div>'}).join(""):'<p class="kp-mu">ยังไม่มีการส่งงาน</p>')+
+    '<div class="kp-sign"><div><span></span>ผู้มอบหมายงาน<br>('+esc(tkName(t.created_by))+')</div><div><span></span>ผู้รับงาน<br>('+esc(e.display_name)+')</div><div><span></span>ผู้ตรวจรับงาน<br>(......................................)</div></div></div>';
+  tkPrintGo(h)}
+function tkPrintSum(){var L=TK.list||[];if(!L.length){toast("ยังไม่มีงานในระบบ");return}var f=TK.f,J=tkJFilter(tkJobs(L)),c=tkJStats(J),T=[];J.forEach(function(j){j.tasks.forEach(function(t){if(!f.emp||t.assignee===f.emp)T.push({t:t,j:j})})});
+  var fl=[f.dept?"แผนก: "+deptName(f.dept):"ทุกแผนก",f.st?"สถานะ: "+(TKS[f.st]||[f.st])[0]:"",f.emp?"พนักงาน: "+tkName(f.emp):"",f.q?"ค้นหา: "+f.q:""].filter(Boolean).join(" · ");
+  var by={};T.forEach(function(o){var t=o.t;if(!t.assignee||t.status==="cancel")return;var b=by[t.assignee]=by[t.assignee]||{n:0,todo:0,doing:0,review:0,done:0,late:0,pts:0,coins:0};b.n++;b[t.status]++;if(tkLate(t))b.late++;if(t.status==="done"){b.pts+=+t.points||0;b.coins+=+t.coins||0}});
+  var ppl=Object.keys(by).sort(function(a,b){return by[b].done-by[a].done||by[b].n-by[a].n});
+  var dn=J.filter(function(j){return j.status==="done"}).length,act=J.filter(function(j){return j.status!=="cancel"}).length;
+  var h='<div class="kp">'+tkPHead("รายงานสรุปงาน (Job Summary)","AOI KPI · "+esc(fl))+
+    '<div class="kp-kpi">'+[["JOB ทั้งหมด",J.length],["รอดำเนินการ",c.todo],["กำลังทำ",c.doing],["รอตรวจ",c.review],["เสร็จสิ้น",c.done],["ดีเลย์",c.late],["อัตราสำเร็จ",(act?Math.round(dn*100/act):0)+"%"]].map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join("")+'</div>'+
+    '<h3>👥 สรุปรายบุคคล</h3><table class="kp-t"><thead><tr><th>#</th><th>ชื่อ</th><th>งาน</th><th>รอ</th><th>กำลังทำ</th><th>รอตรวจ</th><th>เสร็จ</th><th>ดีเลย์</th><th>% เสร็จ</th><th>คะแนน</th><th>เหรียญ</th></tr></thead><tbody>'+
+    (ppl.length?ppl.map(function(id,i){var b=by[id],e=empOf(id)||{display_name:"—"};return '<tr><td>'+(i+1)+'</td><td class="l">'+esc(e.display_name)+'<small> '+esc(e.employee_no||"")+'</small></td><td>'+b.n+'</td><td>'+b.todo+'</td><td>'+b.doing+'</td><td>'+b.review+'</td><td><b>'+b.done+'</b></td><td'+(b.late?' class="bad"':'')+'>'+b.late+'</td><td>'+Math.round(b.done*100/b.n)+'%</td><td>'+b.pts+'</td><td>'+num(b.coins)+'</td></tr>'}).join(""):'<tr><td colspan="11">—</td></tr>')+'</tbody></table>'+
+    '<h3>📋 รายการงาน ('+T.length+')</h3><table class="kp-t"><thead><tr><th>JOB</th><th>ชื่องาน</th><th>ผู้รับงาน</th><th>สำคัญ</th><th>สถานะ</th><th>สร้าง</th><th>กำหนดส่ง</th><th>เสร็จ</th></tr></thead><tbody>'+
+    T.map(function(o){var t=o.t,P=TKP[t.priority]||TKP.mid;return '<tr><td class="nw">'+esc(t.job_no)+'</td><td class="l">'+esc(t.title)+'</td><td class="l">'+esc(tkName(t.assignee))+'</td><td>'+P[0]+'</td><td>'+tkPStat(tkLate(t)?"late":t.status)+'</td><td class="nw">'+tkDT(t.created_at)+'</td><td class="nw">'+tkDT(t.due_at)+'</td><td class="nw">'+tkDT(t.done_at)+'</td></tr>'}).join("")+'</tbody></table>'+
+    '<div class="kp-sign"><div><span></span>ผู้จัดทำรายงาน<br>('+esc(S.me.display_name||"")+')</div><div><span></span>หัวหน้างาน<br>(......................................)</div><div><span></span>ผู้จัดการ<br>(......................................)</div></div></div>';
+  tkPrintGo(h)}
 /* ---------- Events ---------- */
-document.addEventListener("click",async function(ev){var b=ev.target.closest&&ev.target.closest("[data-tktab],[data-tknew],[data-tkimp],[data-tkexp],[data-tkstart],[data-tksub],[data-tkview],[data-tkedit],[data-tkact],[data-tkrv],[data-tkper],[data-tkfemp],[data-tkfst],[data-tkpall],[data-tklead]");if(!b)return;var d=b.dataset;
+document.addEventListener("click",async function(ev){var b=ev.target.closest&&ev.target.closest("[data-tktab],[data-tknew],[data-tkimp],[data-tkexp],[data-tkstart],[data-tksub],[data-tkview],[data-tkedit],[data-tkact],[data-tkrv],[data-tkper],[data-tkfemp],[data-tkfst],[data-tkpall],[data-tklead],[data-tkprint]");if(!b)return;var d=b.dataset;
+  if(d.tkprint){if(d.tkprint==="job")tkPrintJob();else tkPrintSum();return}
   if(d.tktab){TK.tab=d.tktab;refresh();return}
   if("tknew" in d){tkNew();return}
   if("tkimp" in d){$("tk-impf").click();return}
@@ -7261,7 +7317,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="386";
+var APPV="388";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
