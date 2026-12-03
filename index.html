@@ -452,7 +452,14 @@ details.trlink>summary{cursor:pointer}
 .trgc.g-due{background:#f5f3ff;border-color:#c4b5fd;color:#5b21b6}.trgrp.g-due{border-color:#c4b5fd;background:#fbfaff}.trb.due{background:#ede9fe;color:#5b21b6}
 .trdtag{display:block;margin:2px 0;font-size:13px;color:#1d4ed8}
 .trgchips{grid-template-columns:repeat(auto-fit,minmax(70px,1fr))!important}
-#trprint{display:none}#stkprint{display:none}.stkbadges{display:flex;flex-direction:column;gap:3px;align-items:flex-end}.stkst.r2wait{background:#f1f5f9;color:#64748b}.stkst.r2same{background:#dcfce7;color:#166534}.stkst.r2diff{background:#fee2e2;color:#b91c1c}
+#trprint{display:none}#stkprint{display:none}.stkrings{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media (max-width:700px){.stkrings{grid-template-columns:repeat(2,1fr)}}
+.stkring{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center}.stkring svg{width:120px;height:120px;transform:rotate(-90deg)}.stkring circle{fill:none;stroke-width:10}.stkring .bg{stroke:#e5e7eb}.stkring .fg{stroke-linecap:round;transition:stroke-dasharray .6s}
+.stkring b{position:absolute;top:42px;font-size:22px}.stkring span{font-weight:700;font-size:13.5px;margin-top:4px}.stkring small{color:var(--muted);font-size:12px}
+.stkkpi2{margin:12px 0 0}.stkgrid2{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}@media (max-width:800px){.stkgrid2{grid-template-columns:1fr}}
+.stkprow{display:grid;grid-template-columns:1.3fr 1fr auto;gap:10px;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 2px;text-align:left;cursor:pointer;font:inherit;color:inherit}.stkprow.on{background:#eff6ff}.stkprow small{display:block;color:var(--muted);font-size:12px}.stkprow em{font-style:normal;font-weight:800;min-width:42px;text-align:right}
+.stkbar{display:block;height:10px;background:#e5e7eb;border-radius:99px;overflow:hidden}.stkbar>i{display:block;height:100%;border-radius:99px}
+.stkmk{margin:6px 0}.stkmk small{opacity:.7}.stkmor{cursor:pointer}.stkmor:hover td{background:#f8fafc}.stkmot td small{color:var(--muted)}
+.stkbadges{display:flex;flex-direction:column;gap:3px;align-items:flex-end}.stkst.r2wait{background:#f1f5f9;color:#64748b}.stkst.r2same{background:#dcfce7;color:#166534}.stkst.r2diff{background:#fee2e2;color:#b91c1c}
 .stkwide{grid-column:1/-1}.stkwide textarea{width:100%;font-family:inherit}
 
 .stkscan .stkbig{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:12px}.stkscan .stkbig button{font-size:20px;padding:16px 26px;border-radius:16px;width:100%;max-width:460px}.stkscan .stkbig small{color:var(--muted);text-align:center}
@@ -6173,13 +6180,14 @@ function stkDraw(soft){
   $("stk-acts").innerHTML=(STK.ses.length?'<select id="stk-sel" aria-label="รอบนับ">'+STK.ses.map(function(x){return '<option value="'+x.id+'"'+(x.id===STK.sid?" selected":"")+'>'+esc(x.name)+(x.status==="closed"?" (ปิดแล้ว)":"")+'</option>'}).join("")+'</select>':'')+
     (s?'<button type="button" class="sm" data-stkprint>🖨️ พิมพ์</button><button type="button" class="sm" data-stkxls>📊 Excel</button>':'')+(adm?'<button type="button" class="sm primary" data-stknew>➕ รอบนับใหม่</button>':'');
   var A=stkAgg(),nd=Object.keys(A.M).map(function(k){return A.M[k]}).filter(function(a){var k=stkStat(a).k;return k==="short"||k==="over"}).length;
-  $("stk-tabs").innerHTML=s?[["scan","📷 นับรอบ 1"],["r2","🔁 นับรอบ 2"+(function(){var me=S.me&&S.me.id,n=STK.tags.filter(function(t){return t.counted!=null&&t.audited==null&&stkOwner(t)!==me}).length;return n?' <b class="stkbad">'+n+'</b>':''})()],["tags","📋 TAG ("+STK.tags.length+")"],["sum","📊 สรุป Diff"+(nd?' <b class="stkbad">'+nd+'</b>':'')]].concat(adm?[["set","⚙️ รอบนับ / WIP"]]:[]).map(function(t){return '<button type="button" class="chipsel'+(STK.view===t[0]?" on":"")+'" data-stkv="'+t[0]+'">'+t[1]+'</button>'}).join(""):"";
+  $("stk-tabs").innerHTML=s?[["dash","📈 แดชบอร์ด"],["scan","📷 นับรอบ 1"],["r2","🔁 นับรอบ 2"+(function(){var me=S.me&&S.me.id,n=STK.tags.filter(function(t){return t.counted!=null&&t.audited==null&&stkOwner(t)!==me}).length;return n?' <b class="stkbad">'+n+'</b>':''})()],["tags","📋 TAG ("+STK.tags.length+")"],["sum","📊 สรุป Diff"+(nd?' <b class="stkbad">'+nd+'</b>':'')]].concat(adm?[["set","⚙️ รอบนับ / WIP"]]:[]).map(function(t){return '<button type="button" class="chipsel'+(STK.view===t[0]?" on":"")+'" data-stkv="'+t[0]+'">'+t[1]+'</button>'}).join(""):"";
   var b=$("stk-body");
   if(!s){b.innerHTML='<div class="panel">'+emptyRow(adm?'ยังไม่มีรอบนับ — กด "➕ รอบนับใหม่" เพื่อเริ่ม':'ยังไม่มีรอบนับสต็อก — รอผู้ดูแลสร้างรอบนับ')+'</div>';return}
   if(soft&&STK.view==="scan"){stkMineDraw();return}
   if(STK.view==="scan")b.innerHTML=stkScanHtml(s);
   else if(STK.view==="tags")b.innerHTML=stkTagsHtml(A);
   else if(STK.view==="r2")b.innerHTML=stkR2Html();
+  else if(STK.view==="dash")b.innerHTML=stkDashHtml(A);
   else if(STK.view==="sum")b.innerHTML=stkSumHtml(A);
   else b.innerHTML=stkSetHtml(s);
   if(STK.view==="scan"){stkMineDraw();var mi=$("stk-mo");if(mi&&!("ontouchstart" in window))mi.focus()}
@@ -6275,6 +6283,33 @@ async function stkR2Save(ev){ev.preventDefault();var f=ev.target,t=STK.tags.find
     if(+r.audited===+r.counted)toast("✅ TAG #"+r.tag_no+" รอบ 2 ตรงกับรอบ 1 ("+num(r.audited)+")");else toast("⚠️ TAG #"+r.tag_no+" รอบ 2 = "+num(r.audited)+" แต่รอบ 1 = "+num(r.counted)+" — แจ้งหัวหน้าตรวจสอบ");
     stkDraw();
   }catch(e){toast(thErr(e))}finally{sb.disabled=false}}
+/* ---------- อัปเดต 393: แดชบอร์ดความคืบหน้า + รายการ by MO (นับแล้ว/ยังไม่นับ) ---------- */
+function stkRing(p,c,lab,sub){var r=42,C=2*Math.PI*r,v=Math.max(0,Math.min(100,p));return '<div class="stkring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="'+r+'" class="bg"/><circle cx="50" cy="50" r="'+r+'" class="fg" style="stroke:'+c+';stroke-dasharray:'+(C*v/100).toFixed(1)+' '+C.toFixed(1)+'"/></svg><b>'+(Math.round(v*10)/10)+'%</b><span>'+lab+'</span><small>'+sub+'</small></div>'}
+function stkBar(p,c){return '<i class="stkbar"><i style="width:'+Math.max(0,Math.min(100,p))+'%;background:'+c+'"></i></i>'}
+function stkMoRows(A){var R=[];STK.wip.forEach(function(w){var k=stkMo(w.mo),a=A.M[k];R.push({mo:w.mo,fpn:w.fpn,process:w.process,wip:+w.qty||0,unit:w.unit,a:a||null})});
+  Object.keys(A.M).forEach(function(k){if(!A.W[k]){var a=A.M[k];R.push({mo:a.mo,fpn:a.fpn,process:"",wip:null,unit:a.unit,a:a})}});
+  R.forEach(function(r){var a=r.a;r.cnt=a&&a.has?a.cnt:null;r.st=!a?{k:"none",t:"ยังไม่นับ"}:stkStat(a);r.tags=a?a.tags:[];r.r2=r.tags.length&&r.tags.every(function(t){return t.audited!=null});r.r2d=r.tags.some(function(t){return stkR2(t).k==="diff"})});return R}
+function stkDashHtml(A){var R=stkMoRows(A),W=R.filter(function(r){return r.wip!=null}),nW=W.length,done=W.filter(function(r){return r.cnt!=null}),wq=W.reduce(function(s,r){return s+r.wip},0),dq=done.reduce(function(s,r){return s+r.wip},0),cq=R.reduce(function(s,r){return s+(r.cnt||0)},0);
+  var T=STK.tags.filter(function(t){return t.counted!=null}),r2=T.filter(function(t){return t.audited!=null}).length,ok=done.filter(function(r){return r.st.k==="ok"}).length;
+  var pMo=nW?done.length*100/nW:0,pQ=wq?dq*100/wq:0,pR2=T.length?r2*100/T.length:0,pOk=done.length?ok*100/done.length:0;
+  /* ตาม Process */
+  var P={};W.forEach(function(r){var k=r.process||"(ไม่ระบุ)",o=P[k]||(P[k]={n:0,d:0,w:0,c:0});o.n++;o.w+=r.wip;if(r.cnt!=null){o.d++;o.c+=r.cnt}});
+  /* ตามคนนับ */
+  var U={};STK.tags.forEach(function(t){var a=stkOwner(t);if(a&&t.counted!=null){(U[a]||(U[a]={r1:0,r2:0}))}if(a&&t.counted!=null)U[a].r1++;if(t.audited_by){(U[t.audited_by]||(U[t.audited_by]={r1:0,r2:0})).r2++}});
+  var ul=Object.keys(U).sort(function(a,b){return (U[b].r1+U[b].r2)-(U[a].r1+U[a].r2)});
+  var f=STK.f,fk=f.mk||"all",q2=String(f.mq||"").toUpperCase(),cnt={all:R.length,none:R.filter(function(r){return !r.a}).length,done:R.filter(function(r){return r.a}).length,diff:R.filter(function(r){return r.st.k==="short"||r.st.k==="over"}).length,nowip:R.filter(function(r){return r.st.k==="nowip"}).length,r2w:R.filter(function(r){return r.a&&!r.r2}).length};
+  var L=R.filter(function(r){if(fk==="none"&&r.a)return false;if(fk==="done"&&!r.a)return false;if(fk==="diff"&&r.st.k!=="short"&&r.st.k!=="over")return false;if(fk==="nowip"&&r.st.k!=="nowip")return false;if(fk==="r2w"&&!(r.a&&!r.r2))return false;if(f.mp&&(r.process||"")!==f.mp)return false;return !q2||[r.mo,r.fpn,r.process].join(" ").toUpperCase().indexOf(q2)>=0});
+  L.sort(function(a,b){var o={short:0,over:1,nowip:2,wait:3,none:4,ok:5};return (o[a.st.k]-o[b.st.k])||String(a.mo).localeCompare(String(b.mo))});
+  var lim=f.mlim||100;
+  return '<div class="panel"><div class="stkrings">'+stkRing(pMo,"#2563eb","นับแล้ว (MO)",done.length+" / "+nW+" MO")+stkRing(pQ,"#0d9488","นับแล้ว (จำนวน)",num(dq)+" / "+num(wq))+stkRing(pR2,"#7c3aed","นับรอบ 2 แล้ว",r2+" / "+T.length+" TAG")+stkRing(pOk,"#16a34a","ตรงยอด WIP",ok+" / "+done.length+" MO")+'</div>'+
+    '<div class="stkkpi stkkpi2"><div><small>⏳ ยังไม่นับ</small><b>'+(nW-done.length)+' MO</b><i>'+num(wq-dq)+' ชิ้น</i></div><div><small>นับได้รวม</small><b>'+num(cq)+'</b><i>'+STK.tags.length+' TAG</i></div><div><small>🔻🔺 มี Diff</small><b style="color:#b91c1c">'+cnt.diff+' MO</b><i>ขาด/เกิน</i></div><div><small>❓ ไม่มีใน WIP</small><b>'+cnt.nowip+'</b><i>MO</i></div></div></div>'+
+    '<div class="stkgrid2"><div class="panel"><h3>⚙️ ความคืบหน้าตาม Process</h3>'+Object.keys(P).sort(function(a,b){return P[b].n-P[a].n}).map(function(k){var o=P[k],pc=o.n?o.d*100/o.n:0;return '<button type="button" class="stkprow'+(f.mp===k?" on":"")+'" data-stkmp="'+esc(k)+'"><span><b>'+esc(k)+'</b><small>'+o.d+' / '+o.n+' MO · '+num(o.c)+' / '+num(o.w)+'</small></span>'+stkBar(pc,pc>=100?"#16a34a":"#2563eb")+'<em>'+Math.round(pc)+'%</em></button>'}).join("")+(f.mp?'<button type="button" class="sm" data-stkmp="">ล้างตัวกรอง Process</button>':'')+'</div>'+
+    '<div class="panel"><h3>👥 ผลงานคนนับ</h3>'+(ul.length?'<table class="stkt"><thead><tr><th>ชื่อ</th><th>รอบ 1</th><th>รอบ 2</th></tr></thead><tbody>'+ul.map(function(id){return '<tr><td class="l">'+esc((empOf(id)||{}).display_name||"-")+'</td><td>'+U[id].r1+'</td><td>'+U[id].r2+'</td></tr>'}).join("")+'</tbody></table>':emptyRow("ยังไม่มีคนนับ"))+'</div></div>'+
+    '<div class="panel"><h3>📋 รายการ by MO</h3><div class="chips stkmk">'+[["all","ทั้งหมด"],["none","⏳ ยังไม่นับ"],["done","✅ นับแล้ว"],["diff","⚠️ มี Diff"],["r2w","🔁 รอนับรอบ 2"],["nowip","❓ ไม่มีใน WIP"]].map(function(c){return '<button type="button" class="chipsel'+(fk===c[0]?" on":"")+'" data-stkmk="'+c[0]+'">'+c[1]+' <small>'+cnt[c[0]]+'</small></button>'}).join("")+'</div>'+
+    '<div class="stkfil" style="grid-template-columns:1fr"><input id="stk-mq" placeholder="ค้นหา MO / F/PN / Process" value="'+esc(f.mq||"")+'"></div>'+(f.mp?'<p class="sub">Process: <b>'+esc(f.mp)+'</b></p>':'')+
+    '<div class="tblwrap"><table class="stkt stkmot"><thead><tr><th>MO</th><th>F/PN</th><th>Process</th><th>WIP</th><th>นับได้</th><th>Diff</th><th>TAG</th><th>สถานะ</th></tr></thead><tbody>'+
+    (L.length?L.slice(0,lim).map(function(r){var d=r.cnt!=null&&r.wip!=null?r.cnt-r.wip:null;return '<tr class="stkmor" data-stkmo="'+esc(r.mo)+'"><td class="l"><b>'+esc(r.mo)+'</b></td><td class="l">'+esc(r.fpn||"-")+'</td><td class="l"><small>'+esc(r.process||"")+'</small></td><td>'+(r.wip==null?"–":num(r.wip))+'</td><td>'+(r.cnt==null?"–":num(r.cnt))+'</td><td class="'+(d<0?"short":d>0?"over":d===0?"ok":"")+'">'+(d==null?"":num(d))+'</td><td>'+(r.tags.length?r.tags.map(function(t){return '#'+t.tag_no}).join(" "):"")+'</td><td><span class="stkst '+r.st.k+'">'+esc(r.st.t)+'</span>'+(r.r2d?' <span class="stkst r2diff">R2≠</span>':r.a&&r.r2?' <span class="stkst r2same">R2✓</span>':'')+'</td></tr>'}).join(""):'<tr><td colspan="8">'+emptyRow("ไม่พบ MO")+'</td></tr>')+'</tbody></table></div>'+
+    (L.length>lim?'<div class="acts"><button type="button" class="sm" data-stkmore>แสดงเพิ่ม ('+(L.length-lim)+' รายการ)</button></div>':'')+'<p class="sub">แตะแถว MO: ถ้ายังไม่นับ → เปิดหน้านับรอบ 1 พร้อมกรอก MO ให้ · ถ้านับแล้ว → เปิด TAG</p></div>'}
 /* ---------- รายการ TAG ---------- */
 function stkTagsHtml(A){var f=STK.f,q2=f.q.trim().toUpperCase(),L=STK.tags.filter(function(t){if(f.loc&&t.location!==f.loc)return false;var st=stkTagStat(t,A).k;if(f.st==="diff"&&st!=="short"&&st!=="over")return false;if(f.st&&f.st!=="diff"&&st!==f.st)return false;if(f.st==="noaud"&&t.audited!=null)return false;
     return !q2||[t.mo,t.fpn,"#"+t.tag_no,t.location,t.area_code,t.cart_no].join(" ").toUpperCase().indexOf(q2)>=0});
@@ -6368,7 +6403,11 @@ async function stkExcel(){var s=stkS();if(!s)return;try{if(!window.ExcelJS)await
 }catch(e){toast(thErr(e))}}
 /* ---------- Events ---------- */
 try{STK.last=JSON.parse(localStorage.getItem("aoi-stk-last")||"null")||STK.last}catch(e){}
-document.addEventListener("click",async function(ev){var b=ev.target.closest&&ev.target.closest("[data-stkv],[data-stkcam],[data-stkscclose],[data-stkedit],[data-stkclear],[data-stknew],[data-stkprint],[data-stkp],[data-stkxls],[data-stkclose],[data-stkdelses],[data-stkr2]");if(!b)return;var d=b.dataset;
+document.addEventListener("click",async function(ev){var b=ev.target.closest&&ev.target.closest("[data-stkv],[data-stkcam],[data-stkscclose],[data-stkedit],[data-stkclear],[data-stknew],[data-stkprint],[data-stkp],[data-stkxls],[data-stkclose],[data-stkdelses],[data-stkr2],[data-stkmk],[data-stkmp],[data-stkmo],[data-stkmore]");if(!b)return;var d=b.dataset;
+  if(d.stkmk){STK.f.mk=d.stkmk;STK.f.mlim=100;stkDraw();return}
+  if(d.stkmp!==undefined){STK.f.mp=d.stkmp;STK.f.mlim=100;stkDraw();return}
+  if("stkmore" in d){STK.f.mlim=(STK.f.mlim||100)+200;stkDraw();return}
+  if(d.stkmo){var mo=stkMo(d.stkmo),tg=STK.tags.filter(function(t){return stkMo(t.mo)===mo});if(tg.length===1){stkEdit(tg[0].id);return}if(tg.length>1){STK.f.q=d.stkmo;STK.f.loc="";STK.f.st="";STK.view="tags";stkDraw();return}STK.view="scan";stkDraw();stkFill(null);$("stk-mo").value=d.stkmo;stkLook();setTimeout(function(){var x=$("stk-cnt");if(x)x.focus()},200);return}
   if(d.stkr2){var tt=STK.tags.find(function(x){return String(x.id)===d.stkr2});if(tt)stkR2Open(tt);return}
   if(d.stkv){STK.view=d.stkv;stkDraw();return}
   if("stkcam" in d){stkScanModal();return}
@@ -6399,6 +6438,7 @@ document.addEventListener("change",function(ev){var t=ev.target;
 document.addEventListener("input",function(ev){var t=ev.target;
   if(t.id==="stk-mo"){clearTimeout(STK.lt);STK.lt=setTimeout(stkLook,250);return}
   if(t.id==="stk-cnt"||t.id==="stk-aud"){stkDiffShow();return}
+  if(t.id==="stk-mq"){STK.f.mq=t.value;clearTimeout(STK.qt);STK.qt=setTimeout(function(){var p=t.selectionStart;stkDraw();var n=$("stk-mq");if(n){n.focus();try{n.setSelectionRange(p,p)}catch(e){}}},300);return}
   if(t.id==="stk-r2q"){STK.f.r2q=t.value;clearTimeout(STK.qt);STK.qt=setTimeout(function(){var p=t.selectionStart;stkDraw();var n=$("stk-r2q");if(n){n.focus();try{n.setSelectionRange(p,p)}catch(e){}}},300);return}
   if(t.id==="stk-q"){STK.f.q=t.value;clearTimeout(STK.qt);STK.qt=setTimeout(function(){var p=t.selectionStart;stkDraw();var n=$("stk-q");if(n){n.focus();try{n.setSelectionRange(p,p)}catch(e){}}},300);return}
 });
@@ -7628,7 +7668,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="392";
+var APPV="393";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
