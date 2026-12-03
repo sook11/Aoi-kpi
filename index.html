@@ -6174,7 +6174,7 @@ async function stkLoad(){
 async function stkLoadTags(noDraw){STK.allTags=await fetchAll(function(){return db.from("stk_tags").select("*").eq("session_id",STK.sid).order("tag_no")});stkApplyF();if(!noDraw)stkDraw(true);return STK.tags}
 /* อัปเดต 396: แยกตามแผนก (Process → แผนก ตั้งในรอบนับ) */
 function stkProcDept(s,pr){var m={};(s&&s.proc_map||[]).forEach(function(x){var p=String(x).split("=");if(p.length>1)m[p[0].trim().toUpperCase()]=p.slice(1).join("=").trim()});var k=String(pr||"").split(" + ")[0].trim().toUpperCase();return m[k]||null}
-function stkDepts(){var m={};STK.allWip.forEach(function(w){if(w.dept)m[w.dept]=1});return Object.keys(m).sort()}
+function stkDepts(){var m={},se=stkS();(se&&se.proc_map||[]).forEach(function(x){var p=String(x).split("=");if(p.length>1&&p.slice(1).join("=").trim())m[p.slice(1).join("=").trim()]=1});STK.allWip.forEach(function(w){if(w.dept)m[w.dept]=1});return Object.keys(m).sort()}
 function stkWipAll(){var m={};STK.allWip.forEach(function(w){m[stkMo(w.mo)]=w});return m}
 function stkApplyF(){var d=STK.f.dept;if(d&&stkDepts().indexOf(d)<0)d=STK.f.dept="";var wm=stkWipAll();STK.wip=d?STK.allWip.filter(function(w){return (w.dept||"")===d}):STK.allWip.slice();
   STK.tags=d?STK.allTags.filter(function(t){var w=wm[stkMo(t.mo)];return !w||(w.dept||"")===d}):STK.allTags.slice()}
@@ -7686,7 +7686,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="396";
+var APPV="397";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
