@@ -7721,7 +7721,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="400";
+var APPV="401";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
@@ -10336,7 +10336,7 @@ var AVEC=[0x1f1a17,0x6b4226,0x2563eb,0x16a34a,0x7c3aed,0xdc2626];
 var AVRI={r_gold:["🪙","เหรียญทองโบราณ"],r_crystal:["💎","เศษคริสตัล"],r_seed:["🌱","เมล็ดวิเศษ"],r_krathong:["🪷","กระทง"],r_dew:["💧","น้ำค้างวิเศษ"],r_firefly:["✨","หิ่งห้อย"],r_goldcarrot:["🥕","แครอททอง"],r_antler:["🦌","เขากวางวิเศษ"],r_star:["🌟","ดาวคริสตัล"],r_mango:["🥭","มะม่วงทอง"],
   f_goby:["🐟","ปลาบู่"],f_golden:["🐠","ปลาทองคำนำโชค"],f_giantsnake:["🐍","ปลาชะโด"],f_goldday:["🐡","ปลาทองประจำวัน"],f_arowana:["🐉","ปลาอะโรวาน่า"]};
 var AVLK={hat_crown:["👑","มงกุฎทองคำ"],hat_wizard:["🧙","หมวกพ่อมด"],hat_lotus:["🪷","มงกุฎดอกบัว"],hat_cat:["🐱","หูแมวเหมียว"],hat_bunny:["🐰","หูกระต่าย"],hat_antler:["🦌","เขากวางวิเศษ"],hat_halo:["😇","วงแหวนนางฟ้า"],
-  back_angel:["🪽","ปีกนางฟ้า (บินได้)"],back_bat:["🦇","ปีกค้างคาว (บินได้)"],back_cape:["🦸","ผ้าคลุมฮีโร่"],hand_wand:["🪄","คทาดวงดาว"],hand_fish:["🐠","ตุ๊กตาปลาทอง"],aura_firefly:["✨","ออร่าหิ่งห้อย"],aura_gold:["🌟","ออร่าทองคำ"],top_royal:["🤴","ชุดราชสำนักทอง"]};
+  back_angel:["👼","ปีกนางฟ้า (บินได้)"],back_bat:["🦇","ปีกค้างคาว (บินได้)"],back_cape:["🦸","ผ้าคลุมฮีโร่"],hand_wand:["🪄","คทาดวงดาว"],hand_fish:["🐠","ตุ๊กตาปลาทอง"],aura_firefly:["✨","ออร่าหิ่งห้อย"],aura_gold:["🌟","ออร่าทองคำ"],top_royal:["🤴","ชุดราชสำนักทอง"]};
 var AVO={g:[["m","👦 ชาย"],["f","👧 หญิง"]],
   hs:[["short","สั้น"],["spiky","ตั้งชี้"],["side","แสกข้าง"],["buzz","เกรียน"],["curly","หยิก"],["bob","บ็อบ"],["long","ยาว"],["pony","หางม้า"],["pig","แกละ"],["bun","มวย"]],
   eye:[["round","กลมโต"],["star","ตาวิ้ง"],["happy","ยิ้มตา"],["sleepy","ง่วง ๆ"]],
@@ -10526,7 +10526,7 @@ function avSpr(id){if(!id)return null;if(AVT.spr[id])return AVT.spr[id];if(AVT.s
 /* ---------- หน้า 🧑‍🎨 สร้างอวตาร์ ---------- */
 var AVTABS=[["body","👤 ร่าง"],["hair","💇 ผม"],["face","😊 หน้า"],["wear","👕 ชุด"],["acc","🎩 เครื่องประดับ"],["rare","💎 ของหายาก"]];
 function avLk(k){return typeof k==="string"&&!!AVLK[k]}
-function avOwn(k){return !avLk(k)||!!(AVT.me&&(AVT.me.unlocked||[]).indexOf(k)>=0)}
+function avOwn(k){return !avLk(k)||!!S.admin||!!(AVT.me&&(AVT.me.unlocked||[]).indexOf(k)>=0)}
 function avOpt(key,lab){var L=AVO[key],cur=AVT.cfg[key];return '<div class="avrow"><b>'+lab+'</b><div class="avopts">'+L.map(function(o){var k=typeof o==="string"?o:o[0],n=typeof o==="string"?AVLK[o][0]+" "+AVLK[o][1]:o[1],lk=avLk(k)&&!avOwn(k);
   return '<button type="button" class="avopt'+(cur===k?" on":"")+(lk?" lk":"")+(avLk(k)?" rare":"")+'" data-avset="'+key+'" data-avv="'+k+'">'+esc(n)+(lk?' 🔒':'')+'</button>'}).join("")+'</div></div>'}
 function avSw(key,arr,lab){var cur=+AVT.cfg[key]||0;return '<div class="avrow"><b>'+lab+'</b><div class="avsws">'+arr.map(function(c,i){return '<button type="button" class="avsw'+(cur===i?" on":"")+'" style="background:#'+("00000"+c.toString(16)).slice(-6)+'" data-avset="'+key+'" data-avv="'+i+'" aria-label="สี '+(i+1)+'"></button>'}).join("")+'</div></div>'}
@@ -10541,7 +10541,7 @@ function avBody(){var c=AVT.cfg,f=AVT.f,h="";
   if(f==="acc")h=avOpt("hat","หมวก / ของบนหัว")+avSw("htc",AVCOL,"สีหมวก / โบว์ / ยางรัดผม")+avOpt("gl","แว่นตา")+avOpt("back","ของบนหลัง")+avOpt("hand","ของในมือ")+avOpt("aura","ออร่า");
   if(f==="rare"){var it=(AVT.me&&AVT.me.items)||{},have=Object.keys(AVRI).filter(function(r){return +it[r]>0});
     h='<div class="avbag"><b>🎒 ของหายากที่มี</b><div>'+(have.length?have.map(function(r){return '<span class="avcost ok">'+AVRI[r][0]+' '+esc(AVRI[r][1])+' <b>×'+it[r]+'</b></span>'}).join(""):'<span class="sub">ยังไม่มีของหายาก — หาได้จากการเก็บเกี่ยว/กิจกรรมในฟาร์ม และตกปลาหายากที่ทะเลสาบ</span>')+'</div></div>'+
-      '<div class="avrare">'+Object.keys(AVLK).map(function(k){var own=avOwn(k),on=c[avSlot(k)]===k;return '<div class="avrc'+(own?" own":"")+'"><div class="avre">'+AVLK[k][0]+'</div><div class="avrn"><b>'+esc(AVLK[k][1])+'</b>'+(own?'<small>✅ ปลดล็อกแล้ว</small>':'<div class="avcs">'+avCostHtml(k)+'</div>')+'</div>'+
+      '<div class="avrare">'+Object.keys(AVLK).map(function(k){var own=avOwn(k),on=c[avSlot(k)]===k;return '<div class="avrc'+(own?" own":"")+'"><div class="avre">'+AVLK[k][0]+'</div><div class="avrn"><b>'+esc(AVLK[k][1])+'</b>'+(own?'<small>'+(S.admin&&!(AVT.me&&(AVT.me.unlocked||[]).indexOf(k)>=0)?'👑 Admin ใช้ได้ฟรี':'✅ ปลดล็อกแล้ว')+'</small>':'<div class="avcs">'+avCostHtml(k)+'</div>')+'</div>'+
         (own?'<button type="button" class="sm'+(on?" ghost":"")+'" data-avwear="'+k+'">'+(on?"ถอด":"ใส่")+'</button>':'<button type="button" class="sm" data-avtry="'+k+'">👀 ลอง</button><button type="button" class="sm'+(avCan(k)?"":" ghost")+'" data-avunlock="'+k+'"'+(avCan(k)?'':' disabled')+'>💎 แลก</button>')+'</div>'}).join("")+'</div>'}
   $("av-body").innerHTML=h;$("av-tabs").innerHTML=AVTABS.map(function(t){return '<button type="button" class="chipsel'+(AVT.f===t[0]?" on":"")+'" data-avtab="'+t[0]+'">'+t[1]+'</button>'}).join("");
   var lk=avLocked();$("av-warn").innerHTML=lk.length?'🔒 กำลังลองใส่ของที่ยังไม่ได้แลก: <b>'+lk.map(function(k){return esc(AVLK[k][1])}).join(", ")+'</b> — แลกในแท็บ 💎 ของหายาก หรือถอดออกก่อนบันทึก':'';$("av-warn").hidden=!lk.length}
