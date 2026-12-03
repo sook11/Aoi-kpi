@@ -6209,7 +6209,7 @@ function stkScanHtml(s){var cl=s.status!=="open";
   '<datalist id="stk-locl">'+stkLocs().map(function(x){return '<option value="'+esc(x)+'">'}).join("")+'</datalist><datalist id="stk-areal">'+stkAreas().map(function(x){return '<option value="'+esc(x)+'">'}).join("")+'</datalist>'+
   '<div class="stkrow"><label class="stkq">ยอดนับ (รอบ 1)<input id="stk-cnt" type="number" inputmode="decimal" min="0" step="any"></label></div><div id="stk-r2box"></div>'+
   '<div id="stk-diff"></div><label>หมายเหตุ<input id="stk-note" maxlength="300"></label>'+
-  '<div class="acts"><button type="button" class="sm" data-stkclear>ล้าง</button><button type="submit" class="good"'+(cl&&!stkAdm()?' disabled':'')+'>💾 บันทึก TAG</button></div></form></div>'+
+  '<div class="acts"><button type="button" class="sm bad" data-stkdel hidden>🗑️ ลบ TAG นี้</button><button type="button" class="sm" data-stkclear>ล้าง / ยกเลิกแก้ไข</button><button type="submit" class="good"'+(cl&&!stkAdm()?' disabled':'')+'>💾 บันทึก TAG</button></div></form></div>'+
   '<div class="panel"><div class="headrow"><h3>🧾 TAG ล่าสุดของฉัน</h3><small class="sub">อัปเดตอัตโนมัติเมื่อมีคนอื่นนับ</small></div><div class="rows" id="stk-mine"></div></div>'}
 function stkMineDraw(){var el=$("stk-mine");if(!el)return;var me=S.me&&S.me.id,A=stkAgg(),L=STK.tags.filter(function(t){return t.created_by===me||t.counted_by===me||t.audited_by===me}).sort(function(a,b){return String(b.updated_at).localeCompare(String(a.updated_at))}).slice(0,15);
   el.innerHTML=L.length?L.map(function(t){return stkRowHtml(t,A)}).join(""):emptyRow("ยังไม่ได้นับ — สแกน MO แล้วกรอกยอดนับ");
@@ -6226,12 +6226,13 @@ function stkDiffShow(){var el=$("stk-diff");if(!el)return;var w=stkWipMap()[stkR
 function stkFill(t){$("stk-id").value=t?t.id:"";$("stk-mo").value=t?t.mo||"":"";$("stk-tagno").value=t?t.tag_no:"";$("stk-tagno").disabled=!!t;stkSetVal("stk-loc",t?t.location||"":STK.last.loc);stkSetVal("stk-area",t?t.area_code||"":STK.last.area);$("stk-cart").value=t?t.cart_no||"":"";
   $("stk-cnt").value=t&&t.counted!=null?t.counted:"";$("stk-note").value=t?t.note||"":"";stkLook();
   var rb=$("stk-r2box");if(rb){var r2=t?stkR2(t):null,nm=function(id){var e=id&&empOf(id);return e?e.display_name:""};rb.innerHTML=t?'<div class="stkinfo '+(r2.k==="diff"?"warn":r2.k==="same"?"ok":"dup")+'">🔁 รอบ 2 (Re-check): '+(t.audited==null?'<b>ยังไม่มีคนนับซ้ำ</b> — ให้พนักงานคนอื่นนับในแท็บ "🔁 นับรอบ 2"':'<b>'+num(t.audited)+'</b> โดย '+esc(nm(t.audited_by))+(r2.k==="diff"?' — <b>ไม่ตรงกับรอบ 1</b>':' ✓'))+'</div>':''}
-  var f=$("stk-form");if(f)f.classList.toggle("editing",!!t);var sb=f&&f.querySelector('[type=submit]');if(sb)sb.textContent=t?"💾 บันทึกการแก้ไข TAG #"+t.tag_no:"💾 บันทึก TAG"}
+  var f=$("stk-form");if(f)f.classList.toggle("editing",!!t);var db2=f&&f.querySelector("[data-stkdel]");if(db2){db2.hidden=!(t&&(stkAdm()||(stkOwner(t)===(S.me&&S.me.id)&&t.audited==null)));db2.textContent="🗑️ ลบ TAG #"+(t?t.tag_no:"")}var sb=f&&f.querySelector('[type=submit]');if(sb)sb.textContent=t?"💾 บันทึกการแก้ไข TAG #"+t.tag_no:"💾 บันทึก TAG"}
 function stkEdit(id){var t=STK.tags.find(function(x){return String(x.id)===String(id)});if(!t)return;if(stkOwner(t)!==(S.me&&S.me.id)&&!stkAdm()){stkR2Open(t);return}if($("m-tk")&&!$("m-tk").hidden)closeModal("m-tk");STK.view="scan";stkDraw();stkFill(t);var me=S.me&&S.me.id;
   var f=$("stk-form");if(f)f.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(function(){var x=$("stk-cnt");if(x)x.focus()},300)}
 async function stkSave(ev){ev.preventDefault();var s=stkS();if(!s)return;var id=$("stk-id").value,mo=stkResolve($("stk-mo").value),cnt=stkN($("stk-cnt").value),ot=id&&STK.tags.find(function(x){return String(x.id)===id}),aud=ot&&ot.audited!=null?+ot.audited:null,tn=$("stk-tagno").value.trim();
   if(!mo){toast("สแกนหรือกรอกเลข MO ก่อน");$("stk-mo").focus();return}if(cnt==null){toast("กรอกยอดนับก่อน");$("stk-cnt").focus();return}
   if(!id&&tn&&!/^\d{1,6}$/.test(tn)){toast("เลข TAG ต้องเป็นตัวเลข");return}
+  if(stkPlaces(s).L.length&&!$("stk-loc").value){toast("เลือกสถานที่ (Location) ก่อน");$("stk-loc").focus();return}
   var sb=$("stk-form").querySelector("[type=submit]");sb.disabled=true;
   try{var r=await q(db.rpc("stk_tag_save",{p_session:s.id,p_id:id?+id:null,p_mo:mo,p_location:$("stk-loc").value,p_area:$("stk-area").value,p_cart:$("stk-cart").value,p_counted:cnt,p_audited:aud,p_note:$("stk-note").value,p_tag_no:id||!tn?null:+tn}));
     STK.last.loc=$("stk-loc").value.trim();STK.last.area=$("stk-area").value.trim();try{localStorage.setItem("aoi-stk-last",JSON.stringify(STK.last))}catch(e){}
@@ -6407,7 +6408,7 @@ async function stkExcel(){var s=stkS();if(!s)return;try{if(!window.ExcelJS)await
 }catch(e){toast(thErr(e))}}
 /* ---------- Events ---------- */
 try{STK.last=JSON.parse(localStorage.getItem("aoi-stk-last")||"null")||STK.last}catch(e){}
-document.addEventListener("click",async function(ev){var b=ev.target.closest&&ev.target.closest("[data-stkv],[data-stkcam],[data-stkscclose],[data-stkedit],[data-stkclear],[data-stknew],[data-stkprint],[data-stkp],[data-stkxls],[data-stkclose],[data-stkdelses],[data-stkr2],[data-stkmk],[data-stkmp],[data-stkmo],[data-stkmore]");if(!b)return;var d=b.dataset;
+document.addEventListener("click",async function(ev){var b=ev.target.closest&&ev.target.closest("[data-stkv],[data-stkcam],[data-stkscclose],[data-stkedit],[data-stkclear],[data-stknew],[data-stkprint],[data-stkp],[data-stkxls],[data-stkclose],[data-stkdelses],[data-stkdel],[data-stkr2],[data-stkmk],[data-stkmp],[data-stkmo],[data-stkmore]");if(!b)return;var d=b.dataset;
   if(d.stkmk){STK.f.mk=d.stkmk;STK.f.mlim=100;stkDraw();return}
   if(d.stkmp!==undefined){STK.f.mp=d.stkmp;STK.f.mlim=100;stkDraw();return}
   if("stkmore" in d){STK.f.mlim=(STK.f.mlim||100)+200;stkDraw();return}
@@ -6418,6 +6419,7 @@ document.addEventListener("click",async function(ev){var b=ev.target.closest&&ev
   if("stkscclose" in d){stkScStop();closeModal("m-stksc");return}
   if(d.stkedit){stkEdit(d.stkedit);return}
   if("stkclear" in d){stkFill(null);return}
+  if("stkdel" in d){var did=$("stk-id").value,dt=STK.tags.find(function(x){return String(x.id)===did});if(!dt||!armed(b,"กดอีกครั้งเพื่อลบ TAG #"+dt.tag_no))return;try{await q(db.rpc("stk_tag_del",{p_id:dt.id}));STK.tags=STK.tags.filter(function(x){return x.id!==dt.id});toast("ลบ TAG #"+dt.tag_no+" แล้ว");stkFill(null);stkDraw()}catch(e){toast(thErr(e))}return}
   if("stknew" in d){stkNewSes();return}
   if("stkprint" in d){stkPrintMenu();return}
   if(d.stkp){stkPrint(d.stkp);return}
@@ -7672,7 +7674,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="394";
+var APPV="395";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
