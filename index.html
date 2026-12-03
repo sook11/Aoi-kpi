@@ -2215,6 +2215,7 @@ body.guest nav.tabs,body.guest header.top,body.guest .fkpi2{display:none!importa
       <button data-tab="ot">⏱️ OT (ล่วงเวลา)</button>
       <button data-tab="train">📚 การอบรม</button>
       <button data-tab="stock">📦 นับสต็อก</button>
+      <button data-ext="https://pmc.apexcircuit.com/">🏭 APEX-PMC ↗</button>
       <button data-tab="staff" class="mgr">พนักงาน</button>
       <button data-tab="top" class="mgr">Top 5 ยอดผลิต</button>
       <button data-tab="missan" class="mgr">📉 วิเคราะห์ไม่ถึงเป้า</button>
@@ -2658,6 +2659,7 @@ body.guest nav.tabs,body.guest header.top,body.guest .fkpi2{display:none!importa
   <button data-tab="ot" class="navx">⏱️ OT (ล่วงเวลา)</button>
   <button data-tab="train" class="navx">📚 การอบรม</button>
   <button data-tab="stock" class="navx">📦 นับสต็อก</button>
+  <button data-ext="https://pmc.apexcircuit.com/" class="navx">🏭 APEX-PMC ↗</button>
   <button data-tab="tt" class="navx">ติ่งต๊อง</button>
   <button data-tab="chat" class="navx">แชต<i class="navdot" id="chat-dot" hidden></i></button>
   <button data-tab="ideas" class="navx">ไอเดียปรับปรุงงาน</button>
@@ -7722,7 +7724,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="405";
+var APPV="406";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
@@ -10331,6 +10333,8 @@ function fm3StatChar(V,file,node,scl){fm3File(file).then(function(G){if(!V.g.par
     if(K.fly&&WU){var f=Math.min(1,dt*3);K.wp=(K.wp||0)+dt*(K.mv?8:5.5);WU.uWT.value=K.wp;WU.uWA.value+=(.62-WU.uWA.value)*f;K.ph=(K.ph||0)+dt*(K.mv?3.4:2.2);WU.uPh.value=K.ph;WU.uAmp.value+=((K.mv?.32:.22)-WU.uAmp.value)*f;
       WU.uLegB.value+=((K.mv?.5:.18)-WU.uLegB.value)*f;WU.uArmF.value+=(.42-WU.uArmF.value)*f;b.rotation.z+=((K.mv?-.38:-.06)-b.rotation.z)*f;b.rotation.x=Math.sin(K.t*1.3)*.06;b.position.y=-Math.sin(K.wp)*.07;return}
     if(WU){WU.uLegB.value*=1-Math.min(1,dt*4);WU.uArmF.value*=1-Math.min(1,dt*4);if(b.rotation.z<-.05)b.rotation.z*=1-Math.min(1,dt*4);WU.uWT.value=K.t*(K.walk?6:3.2);WU.uAmp.value+=((K.walk?.46:.07)-WU.uAmp.value)*Math.min(1,dt*6);K.ph=(K.ph||0)+dt*(K.walk?9:1.7);WU.uPh.value=K.ph}if(K.walk){var ph=K.t*9;b.position.y=Math.abs(Math.sin(ph))*(WU?.03:.045);b.rotation.x=WU?0:Math.sin(ph)*.09;b.rotation.z=WU?Math.sin(ph)*.04:0}else{b.position.y+=(Math.sin(K.t*2)*.006-b.position.y)*k;b.rotation.x*=1-k;b.rotation.z=Math.sin(K.t*1.3)*.025}}};V.kk=K},function(){})}
+/* อัปเดต 406: ลิงก์เมนูไปเว็บภายนอก (เปิดแท็บใหม่) */
+document.addEventListener("click",function(ev){var t=ev.target.closest&&ev.target.closest("[data-ext]");if(!t)return;ev.preventDefault();ev.stopPropagation();var u=t.getAttribute("data-ext");if(!/^https:\/\//.test(u))return;window.open(u,"_blank","noopener")},true);
 /* ---------- อัปเดต 398: สร้างอวตาร์ของพนักงานเอง (เพศ สีผิว ทรงผม หน้าตา ชุด เครื่องประดับ) + ของประดับพิเศษแลกด้วยของหายาก ---------- */
 var AVT={me:null,mep:null,cache:{},pend:{},spr:{},sprq:{},cat:null,f:"body",cfg:null,use:true};
 var AVSKIN=[0xffe9d6,0xffdcc0,0xf6c9a3,0xe8b48a,0xd9a074,0xbb8156,0x96603a,0x6b4226];
