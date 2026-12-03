@@ -7721,7 +7721,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="401";
+var APPV="402";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
@@ -10574,7 +10574,7 @@ document.addEventListener("click",async function(ev){var t=ev.target.closest&&ev
   if("avrand" in D){AVT.cfg=avRand();sfx("tap");avBody();avRebuild();return}
   if(D.avunlock){var k=D.avunlock;if(!armed(t,"แตะอีกครั้ง เพื่อแลก"))return;t.disabled=true;try{AVT.me=await q(db.rpc("avatar_unlock",{p_key:k}));AVT.cfg[avSlot(k)]=k;sfx("coin");toast("🎉 ปลดล็อก "+AVLK[k][1]+" แล้ว! กด 💾 บันทึก เพื่อใช้งาน");avBody();avRebuild();if(AVT.st)AVT.st.K.wave=2}catch(e){toast(thErr(e));t.disabled=false}return}
   if("avsave" in D){var lk=avLocked();if(lk.length){toast("🔒 ยังไม่ได้แลก "+lk.map(function(k){return AVLK[k][1]}).join(", ")+" — แลกก่อนหรือถอดออก");AVT.f="rare";avBody();return}
-    t.disabled=true;var use=!!($("av-use")&&$("av-use").checked);try{AVT.me=await q(db.rpc("avatar_save",{p_cfg:AVT.cfg,p_use:use}));AVT.cache[S.me.id]=use?AVT.cfg:{};delete AVT.spr[S.me.id];AVT.sprq={};sfx("coin");toast(use?"💾 บันทึกแล้ว — เข้าฟาร์ม/ทะเลสาบ จะเห็นตัวละครนี้":"💾 บันทึกแล้ว (ยังไม่ใช้ในเกม)");if(AVT.st)AVT.st.K.wave=2}catch(e){toast(thErr(e))}t.disabled=false;return}});
+    t.disabled=true;var use=!!($("av-use")&&$("av-use").checked);try{AVT.me=await q(db.rpc("avatar_save",{p_cfg:AVT.cfg,p_use:use}));try{if(use)localStorage.setItem("aoi-farm-ava","av");else if(localStorage.getItem("aoi-farm-ava")==="av")localStorage.setItem("aoi-farm-ava","auto")}catch(e){}AVT.cache[S.me.id]=use?AVT.cfg:{};delete AVT.spr[S.me.id];AVT.sprq={};sfx("coin");toast(use?"💾 บันทึกแล้ว — เข้าฟาร์ม/ทะเลสาบ จะเห็นตัวละครนี้":"💾 บันทึกแล้ว (ยังไม่ใช้ในเกม)");if(AVT.st)AVT.st.K.wave=2}catch(e){toast(thErr(e))}t.disabled=false;return}});
 /* ร่างที่ใช้เดิน: เลือกได้ เก็บไว้ในเครื่อง */
 function fmAvaList(){return [["auto","อัตโนมัติ"]].concat(avHas(AVT.me&&AVT.me.cfg)?[["av","🧑‍🎨 อวตาร์ของฉัน"]]:[],[["nathan","👨 Nathan"],["baker","👩‍🍳 สาวเบเกอร์"]],FKK.map(function(k,i){return ["kk"+i,"🧝 "+FKKN[i]]}),FCH.map(function(k,i){return ["ch"+i,"👑 "+FCHN[i]]}))}
 var FKF=["baker","kk2","kk4","kk5","ch0","ch1","ch3","ch4"];/* ร่างผู้หญิง สำหรับผู้เล่นทั่วไป (สุ่มตามรหัสพนักงาน) */
