@@ -7721,7 +7721,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="398";
+var APPV="399";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
@@ -10521,15 +10521,15 @@ function avRand(){var r=function(a){return a[Math.floor(Math.random()*a.length)]
   var g=Math.random()<.5?"m":"f",c=avDef(g);c.sk=Math.floor(Math.random()*AVSKIN.length);c.hc=Math.floor(Math.random()*AVHC.length);c.ec=Math.floor(Math.random()*AVEC.length);["tc","bc","shc","htc"].forEach(function(k){c[k]=Math.floor(Math.random()*AVCOL.length)});
   ["hs","eye","mo","fx","top","bot","hat","gl","back","hand","aura"].forEach(function(k){c[k]=fr(k)});if(g==="f"&&(c.fx==="must"||c.fx==="beard"))c.fx="blush";return c}
 document.addEventListener("click",async function(ev){var t=ev.target.closest&&ev.target.closest("[data-avtab],[data-avset],[data-avsave],[data-avrand],[data-avpose],[data-avunlock],[data-avtry],[data-avwear],[data-avgo]");if(!t)return;var D=t.dataset;
-  if(D.avgo){show("avatar");return}
+  if("avgo" in D){show("avatar");return}
   if(D.avtab){AVT.f=D.avtab;avBody();return}
   if(D.avset){var v=D.avv;if(/^(sk|hc|ec|tc|bc|shc|htc)$/.test(D.avset))v=+v;if(D.avset==="g"&&AVT.cfg.g!==v){var keep={sk:AVT.cfg.sk};AVT.cfg=Object.assign(avDef(v),keep)}else AVT.cfg[D.avset]=v;sfx("tap");avBody();avRebuild();return}
   if(D.avtry){AVT.cfg[avSlot(D.avtry)]=D.avtry;avBody();avRebuild();if(AVT.st)AVT.st.K.wave=1.6;return}
   if(D.avwear){var sl=avSlot(D.avwear);AVT.cfg[sl]=AVT.cfg[sl]===D.avwear?(sl==="top"?"uniform":"none"):D.avwear;avBody();avRebuild();return}
   if(D.avpose){var K=AVT.st&&AVT.st.K;if(!K)return;if(D.avpose==="wave"){K.wave=2.2;K.walk=0;K.fly=0}else{K.walk=D.avpose==="walk"?1:0;K.fly=D.avpose==="fly"?1:0}avRebuild();return}
-  if(D.avrand){AVT.cfg=avRand();sfx("tap");avBody();avRebuild();return}
+  if("avrand" in D){AVT.cfg=avRand();sfx("tap");avBody();avRebuild();return}
   if(D.avunlock){var k=D.avunlock;if(!armed(t,"แตะอีกครั้ง เพื่อแลก"))return;t.disabled=true;try{AVT.me=await q(db.rpc("avatar_unlock",{p_key:k}));AVT.cfg[avSlot(k)]=k;sfx("coin");toast("🎉 ปลดล็อก "+AVLK[k][1]+" แล้ว! กด 💾 บันทึก เพื่อใช้งาน");avBody();avRebuild();if(AVT.st)AVT.st.K.wave=2}catch(e){toast(thErr(e));t.disabled=false}return}
-  if(D.avsave){var lk=avLocked();if(lk.length){toast("🔒 ยังไม่ได้แลก "+lk.map(function(k){return AVLK[k][1]}).join(", ")+" — แลกก่อนหรือถอดออก");AVT.f="rare";avBody();return}
+  if("avsave" in D){var lk=avLocked();if(lk.length){toast("🔒 ยังไม่ได้แลก "+lk.map(function(k){return AVLK[k][1]}).join(", ")+" — แลกก่อนหรือถอดออก");AVT.f="rare";avBody();return}
     t.disabled=true;var use=!!($("av-use")&&$("av-use").checked);try{AVT.me=await q(db.rpc("avatar_save",{p_cfg:AVT.cfg,p_use:use}));AVT.cache[S.me.id]=use?AVT.cfg:{};delete AVT.spr[S.me.id];AVT.sprq={};sfx("coin");toast(use?"💾 บันทึกแล้ว — เข้าฟาร์ม/ทะเลสาบ จะเห็นตัวละครนี้":"💾 บันทึกแล้ว (ยังไม่ใช้ในเกม)");if(AVT.st)AVT.st.K.wave=2}catch(e){toast(thErr(e))}t.disabled=false;return}});
 /* ร่างที่ใช้เดิน: เลือกได้ เก็บไว้ในเครื่อง */
 function fmAvaList(){return [["auto","อัตโนมัติ"]].concat(avHas(AVT.me&&AVT.me.cfg)?[["av","🧑‍🎨 อวตาร์ของฉัน"]]:[],[["nathan","👨 Nathan"],["baker","👩‍🍳 สาวเบเกอร์"]],FKK.map(function(k,i){return ["kk"+i,"🧝 "+FKKN[i]]}),FCH.map(function(k,i){return ["ch"+i,"👑 "+FCHN[i]]}))}
