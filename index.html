@@ -7721,7 +7721,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="402";
+var APPV="403";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
@@ -8429,10 +8429,13 @@ function fk3CastBody(V,e){var g=V.g,cs=FK3.cs||0,ry=V.ry0!=null?V.ry0:g.rotation
   else if(cs===2){if(e<.55){tw=Math.PI*2*fk3E(e/.55);hop=Math.sin(e/.55*Math.PI)*.18}else lean=-.28*Math.sin(Math.min(1,(e-.55)/.65)*Math.PI)}
   else{if(e<.25){sc=1-.12*fk3E(e/.25);lean=.12*e/.25}else if(e<.75){var k=(e-.25)/.5;sc=.88+.2*Math.sin(k*Math.PI)+.12*k;hop=Math.sin(k*Math.PI)*.75;lean=.12-.5*k}else{var k2=fk3E(Math.min(1,(e-.75)/.45));sc=1+(1-k2)*.0;lean=-.38*(1-k2)}}
   g.rotation.y=ry+tw;g.position.y=y0+hop;g.rotation.z=lean;g.scale.set(1,sc<1?sc:1,1);g.scale.y=sc;V.rod.rotation.y=ry2}
-function fk3Hold(V){var K=V.kk,U=K&&K.wu,H=K&&K.hand;if(!U)return;if(!H||!V.rod.visible){U.uHold.value=0;return}
+function fk3Hold(V){var K=V.kk,U=K&&K.wu,H=K&&K.hand;if(K&&K.av){fk3AvHold(V,K);return}if(!U)return;if(!H||!V.rod.visible){U.uHold.value=0;return}
   var r=V.rod,th=H.fx?0:Math.max(.35,Math.min(2.6,1.05+(r.rotation.z+.95)*.85));U.uHold.value=th;U.uHs.value=-1;
   var p=H.p,hy=p.y-U.uHp.value,hz=p.z-U.uCz.value,q=new THREE.Vector3(p.x,U.uHp.value+hy*Math.cos(th)+hz*Math.sin(th),U.uCz.value+hz*Math.cos(th)-hy*Math.sin(th));
   H.m.updateWorldMatrix(true,false);V.g.updateWorldMatrix(true,false);var w=V.g.worldToLocal(H.m.localToWorld(q));var up=new THREE.Vector3(0,.32,0).applyEuler(r.rotation);r.position.copy(w.sub(up))}
+/* อัปเดต 403: อวตาร์ — ยกแขนข้างคันเบ็ด แล้ววางด้ามเบ็ดไว้ในมือ */
+function fk3AvHold(V,K){var A=K.o.userData.arms[0];if(!A)return;if(!V.rod.visible)return;var r=V.rod,th=Math.max(.35,Math.min(2.4,1.05+(r.rotation.z+.95)*.85));A.rotation.z=th;A.rotation.x=-.12;
+  var hp=A.userData.hp;V.g.updateWorldMatrix(true,true);var w=V.g.worldToLocal(hp.getWorldPosition(new THREE.Vector3())),up=new THREE.Vector3(0,.3,0).applyEuler(r.rotation);r.position.copy(w.sub(up))}
 function fk3RodPose(V,t){var r=V.rod,b=V.bend,z=-.95,bd=0,w=FK3.wind,e=w?t-w:9,st=FK.st,cs=FK3.cs||0;fk3CastBody(V,e);
   if(e<1.05){if(cs===1){var a1=e<.42?fk3E(e/.42):e<.62?1-(e-.42)/.2*1.4:-.4+.4*fk3E(Math.min(1,(e-.62)/.43));z=-.95+.35*a1;bd=.3*a1}
    else if(cs===2&&e<.55){z=-.6;bd=.15*Math.sin(e*20)}
