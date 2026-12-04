@@ -7724,7 +7724,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="406";
+var APPV="407";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
@@ -10515,7 +10515,7 @@ function avAnim(m,dt,K){var u=m.userData,t=K.t,k=Math.min(1,dt*8),fly=!!K.fly,wa
   var A=u.aura;if(A){if(A.k==="ff")A.p.forEach(function(p){var a=t*.8+p.userData.ph,r=p.userData.r;p.position.set(Math.cos(a)*r,.7+Math.sin(t*1.3+p.userData.ph)*.5,Math.sin(a)*r);p.scale.setScalar(.7+.5*Math.abs(Math.sin(t*3+p.userData.ph)))});
     else{A.ring.rotation.z=t*.6;A.ring.scale.setScalar(1+Math.sin(t*2)*.04);A.p.forEach(function(p){var q=(t*.35+p.userData.ph)%1,a=p.userData.ph*Math.PI*2+t*.3;p.position.set(Math.cos(a)*.55,q*1.8,Math.sin(a)*.55);p.scale.setScalar(1-q*.8)})}}}
 /* โหลด / แคชอวตาร์ */
-function avLoadMe(){if(!S.me||S.offline)return Promise.resolve(null);AVT.mep=q(db.rpc("avatar_me")).then(function(d){AVT.me=d;var nd=!!(d&&!avHas(d.cfg)&&!S.guest&&!S.offline);if(nd&&!AVT.need){AVT.need=window.AVT_need=true;setTimeout(function(){if(AVT.need&&S.tab==="farm")show("farm")},0)}else if(!nd)AVT.need=window.AVT_need=false;if(d&&S.me){AVT.cache[S.me.id]=avHas(d.cfg)?d.cfg:{};delete AVT.spr[S.me.id]}return d}).catch(function(){return null});return AVT.mep}
+function avLoadMe(){if(!S.me||S.offline)return Promise.resolve(null);AVT.mep=q(db.rpc("avatar_me")).then(function(d){AVT.me=d;if(d&&avHas(d.cfg)&&d.use_game!==false){try{var hh=JSON.stringify(d.cfg);if(localStorage.getItem("aoi-farm-ava-h")!==hh){localStorage.setItem("aoi-farm-ava-h",hh);localStorage.setItem("aoi-farm-ava","av")}}catch(e){}}var nd=!!(d&&!avHas(d.cfg)&&!S.guest&&!S.offline);if(nd&&!AVT.need){AVT.need=window.AVT_need=true;setTimeout(function(){if(AVT.need&&S.tab==="farm")show("farm")},0)}else if(!nd)AVT.need=window.AVT_need=false;if(d&&S.me){AVT.cache[S.me.id]=avHas(d.cfg)?d.cfg:{};delete AVT.spr[S.me.id]}return d}).catch(function(){return null});return AVT.mep}
 function avOn(){return !!(AVT.me&&AVT.me.use_game!==false&&avHas(AVT.me.cfg))}
 function avGet(id,cb){if(!id){cb(null);return}if(AVT.cache[id]!==undefined){cb(AVT.cache[id]);return}(AVT.pend[id]=AVT.pend[id]||[]).push(cb);clearTimeout(AVT.pt);AVT.pt=setTimeout(function(){var ids=Object.keys(AVT.pend),P=AVT.pend;AVT.pend={};
   q(db.from("emp_avatar").select("employee_id,cfg,use_game").in("employee_id",ids)).then(function(L){(L||[]).forEach(function(r){AVT.cache[r.employee_id]=r.use_game===false?{}:(r.cfg||{})});ids.forEach(function(i){if(AVT.cache[i]===undefined)AVT.cache[i]={};P[i].forEach(function(f){try{f(AVT.cache[i])}catch(e){}})})},function(){ids.forEach(function(i){P[i].forEach(function(f){try{f(null)}catch(e){}})})})},60)}
