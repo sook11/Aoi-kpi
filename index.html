@@ -7734,7 +7734,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="410";
+var APPV="411";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
@@ -7774,7 +7774,7 @@ function fm3Loop(){FM3.raf=requestAnimationFrame(fm3Loop);if(!FM3.on||FK.on||S.t
     (P.m.userData.wings||[]).forEach(function(wg,i){wg.rotation.x=(w.fly&&w.mv)?Math.sin(t*28)*(i?1:-1)*.9:0});
     var uo=P.m.userData.uaObj;if(uo){uo.position.y=(w.lift||0)*.8+Math.abs(Math.sin(w.ph||0))*.035*kk;uo.rotation.z=Math.sin(w.ph||0)*.07*kk;uo.rotation.x=kk<.05?Math.sin(t*1.3+w.y*3)*.04:0;if(P.m.userData.legU){var LW=P.m.userData.legU;LW.uPh.value=w.ph||0;var fl=w.fly||(w.h||0)>.12||(w.lift||0)>.05;LW.uK.value=fl?0:kk;if(LW.uW){LW.uW.value+=((fl?1:0)-LW.uW.value)*Math.min(1,dt*6);LW.uWp.value=t*17+(w.x||0)}}}})}
   try{if(nyOn()){if(!FM3.ny||FM3.ny.sc!==FM3.scene){FM3.ny=nyInit(FM3.scene,{c:[0,0],r0:12,r1:50,h:22,nl:16,ls:1.1,D:60,W:34,y0:24,yr:16,k:1.7,gy:0});nyGreet()}nyStep(FM3.ny,t,dt,FM3.cam)}else if(FM3.ny){FM3.scene.remove(FM3.ny.g);FM3.ny=null}}catch(e){window.__nyErr=String(e&&e.stack||e)}
-  try{if(xmOn()){if(!FM3.xm||FM3.xm.sc!==FM3.scene){var XF=FM3.F||58,XD=(XF+6)/Math.pow(2,1/8);FM3.xm=xmInit(FM3.scene,{c:[0,0],trees:(function(){var L=[];for(var i=0;i<16;i++){var a=i/16*Math.PI*2+.2,r=(XF+5)/fm3SqR(Math.cos(a),Math.sin(a));L.push([Math.cos(a)*r,Math.sin(a)*r,i%4===0?2.8:2])}return L})(),hy:function(x,z){try{return fm3TerrH(x,z)}catch(e){return 0}},sr:40,sh:34,sv:.12,ss:2.2,ns:2400,sb:60,sh2:45,fs:.9})}xmStep(FM3.xm,t,dt,FM3.cam)}else if(FM3.xm){FM3.scene.remove(FM3.xm.g);FM3.xm=null}}catch(e){window.__xmErr=String(e&&e.stack||e)}
+  try{if(xmOn()){if(!FM3.xm||FM3.xm.sc!==FM3.scene){var XF=FM3.F||58,XD=(XF+6)/Math.pow(2,1/8);FM3.xm=xmInit(FM3.scene,{c:[0,0],trees:[],auto:{R:Math.min(44,XF-6),step:4,cl:2.4,gap:11,max:8,sz:1.35,skip:function(x,z){return x>-3&&x<5&&z>10}},hy:function(x,z){try{return fm3TerrH(x,z)}catch(e){return 0}},sr:40,sh:34,sv:.12,ss:2.2,ns:2400,sb:60,sh2:45,fs:.9})}xmStep(FM3.xm,t,dt,FM3.cam)}else if(FM3.xm){FM3.scene.remove(FM3.xm.g);FM3.xm=null}}catch(e){window.__xmErr=String(e&&e.stack||e)}
   FM3.renderer.render(FM3.scene,FM3.cam)}
 /* ---------- แตะ/ลาก ในฉาก 3D → ใช้ตัวจัดการเดิมของเกม ---------- */
 function fm3Pick(cx,cy){if(!FM3.renderer)return null;var cv=FM3.renderer.domElement,r=cv.getBoundingClientRect();var v=new THREE.Vector2((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);
@@ -10440,7 +10440,15 @@ function xmInit(sc,o){var S={sc:sc,o:o,g:new THREE.Group(),trees:[],spark:[]};S.
   var sl=S.sleigh=xmSleigh();sl.scale.setScalar(o.ss||1);S.g.add(sl);
   var n=o.ns,geo=new THREE.BufferGeometry(),pos=new Float32Array(n*3);S.sv=new Float32Array(n);for(var i=0;i<n;i++){pos[i*3]=(Math.random()*2-1)*o.sb;pos[i*3+1]=Math.random()*o.sh2;pos[i*3+2]=(Math.random()*2-1)*o.sb;S.sv[i]=.6+Math.random()*.8}
   geo.setAttribute("position",new THREE.BufferAttribute(pos,3));var sn=S.snow=new THREE.Points(geo,new THREE.PointsMaterial({size:o.fs,map:nyTex(),color:0xffffff,transparent:true,opacity:.95,depthWrite:false,sizeAttenuation:true}));sn.frustumCulled=false;S.g.add(sn);return S}
-function xmStep(S,t,dt,cam){if(!S||!cam)return;var o=S.o,night=false;try{night=fmIsNight()}catch(e){}
+/* วางต้นคริสต์มาสอัตโนมัติ ในลานหญ้าว่างภายในฟาร์ม — ยิงรังสีลงพื้น ถ้าทุกจุดรอบ ๆ ชนแค่พื้นหญ้า (ไม่ชนแปลงผัก บ้าน ของแต่ง ต้นไม้) ถึงจะวาง */
+function xmScanFree(S,cam){var o=S.o.auto,sc=S.sc;if(!S.cand){S.cand=[];for(var x=-o.R;x<=o.R;x+=o.step)for(var z=-o.R;z<=o.R;z+=o.step){if(o.skip&&o.skip(x,z))continue;S.cand.push([x+(Math.random()-.5)*o.step*.4,z+(Math.random()-.5)*o.step*.4])}
+    S.cand.sort(function(a,b){return (a[0]*a[0]+a[1]*a[1])-(b[0]*b[0]+b[1]*b[1])});S.ci=0;S.ok=[];S.rc=new THREE.Raycaster();S.rc.far=80}
+  var rc=S.rc;rc.camera=cam;var dn=new THREE.Vector3(0,-1,0),mine=function(ob){while(ob){if(ob===S.g||(ob.userData&&(ob.userData.ny||ob.userData.xm)))return true;ob=ob.parent}return false};
+  var free=function(x,z){var P=[[0,0],[o.cl,0],[-o.cl,0],[0,o.cl],[0,-o.cl],[o.cl*.7,o.cl*.7],[-o.cl*.7,-o.cl*.7],[o.cl*.7,-o.cl*.7],[-o.cl*.7,o.cl*.7]];
+    for(var i=0;i<P.length;i++){rc.set(new THREE.Vector3(x+P[i][0],60,z+P[i][1]),dn);var H=rc.intersectObjects(sc.children,true);for(var k=0;k<H.length;k++){var ob=H[k].object;if(ob.isPoints||ob.isSprite||ob.isLine||mine(ob))continue;if(H[k].point.y>.12)return false;break}}return true};
+  var n=0;while(S.ci<S.cand.length&&n<3&&S.ok.length<o.max){var c=S.cand[S.ci++];n++;if(S.ok.some(function(q){return Math.hypot(q[0]-c[0],q[1]-c[1])<o.gap}))continue;if(free(c[0],c[1])){S.ok.push(c);var tr=xmTree(o.sz*(S.ok.length%3===1?1.25:1));tr.position.set(c[0],0,c[1]);tr.rotation.y=Math.random()*6;S.g.add(tr);S.trees.push(tr)}}
+  if(S.ci>=S.cand.length||S.ok.length>=o.max)S.scanDone=1}
+function xmStep(S,t,dt,cam){if(!S||!cam)return;var o=S.o,night=false;try{night=fmIsNight()}catch(e){}if(o.auto&&!S.scanDone&&(S.wait=(S.wait||0)+dt)>1.2)xmScanFree(S,cam);
   /* หิมะตามกล้อง */
   var A=S.snow.geometry.attributes.position,a=A.array,n=a.length/3,fall=o.sh2*.05;S.snow.position.set(cam.position.x,0,cam.position.z);
   for(var i=0;i<n;i++){a[i*3+1]-=S.sv[i]*fall*dt;a[i*3]+=Math.sin(t*.8+i)*.2*dt*o.fs*4;if(a[i*3+1]<0){a[i*3+1]=o.sh2;a[i*3]=(Math.random()*2-1)*o.sb;a[i*3+2]=(Math.random()*2-1)*o.sb}}A.needsUpdate=true;
