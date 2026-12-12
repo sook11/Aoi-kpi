@@ -472,7 +472,7 @@ details.trlink>summary{cursor:pointer}
 .cl-all{font-size:16px;padding:12px 22px}
 .cl-lock{background:#fffbeb;color:#3b1d0e;border:3px solid #b45309;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;text-align:center;width:100%;box-sizing:border-box}
 .cl-lock b{font-size:18px}.cl-lock small{color:#7c4a21}
-.cl-sheet{bottom:84px}
+.cl-sheet{bottom:84px}.cl-tabs{position:absolute;left:50%;transform:translateX(-50%);top:62px;display:flex;gap:4px;background:rgba(20,12,6,.78);border:1px solid #a16207;border-radius:999px;padding:4px;z-index:2}.cl-tabs button{border:0;background:transparent;color:#fde68a;font:inherit;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}.cl-tabs button.on{background:#fbbf24;color:#422006}@media(max-width:640px){.cl-tabs{top:98px}.cl-tabs button{padding:6px 10px}}.cl-bot .cl-all.ghost{background:rgba(20,12,6,.85);color:#fde68a;border:1px solid #a16207}
 .cl-kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:10px;max-height:46vh;overflow:auto}
 .cl-k{display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid #d6a35c;background:#fff7e6;border-radius:14px;padding:8px 6px;font:inherit;cursor:pointer;color:#3b1d0e}
 .cl-k span{font-size:30px}.cl-k b{font-size:14px}.cl-k small{font-size:11.5px;color:#7c4a21;text-align:center}.cl-k i{font-style:normal;font-weight:700;color:#92400e;font-size:13px}
@@ -7767,7 +7767,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="416";
+var APPV="417";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
@@ -10492,15 +10492,15 @@ function xmStep(S,t,dt,cam){if(!S||!cam)return;var o=S.o,night=false;try{night=f
   var V=nyView(cam,0),cx=cam.position.x+V.f.x*V.g,cz=cam.position.z+V.f.z*V.g;S.cc=S.cc||[cx,cz];S.cc[0]+=(cx-S.cc[0])*Math.min(1,dt*.8);S.cc[1]+=(cz-S.cc[1])*Math.min(1,dt*.8);var sl=S.sleigh,ang=t*(o.sv||.08),R=Math.min(o.sr,V.g*.4);sl.scale.setScalar(Math.max(.6,Math.min(o.ss,V.g*.026)));sl.position.set(S.cc[0]+Math.cos(ang)*R,V.h*.5+Math.sin(t*.7)*1.5,S.cc[1]+Math.sin(ang)*R);sl.rotation.y=-(ang+Math.PI/2);sl.rotation.z=Math.sin(t*.7)*.06;
   sl.userData.deer.forEach(function(d,k){d.position.y=.55+Math.sin(t*6+k)*.08;d.userData.legs.forEach(function(lp){lp.rotation.z=Math.sin(t*10+k+lp.userData.o)*.7})})}
 /* ---------- อัปเดต 414: ⛏️ ห้องใต้ดิน — บันไดในฟาร์ม ลงไปเลี้ยงสัตว์ใต้ดิน (ไส้เดือน ตุ่น หอยทาก หนอนเรืองแสง ด้วงคริสตัล ค้างคาว) ---------- */
-var CL={on:false,st:null,cat:null,pens:[]};
+var CL={on:false,st:null,cat:null,pens:[],veins:[],beds:[],zone:"pet"};
 var CLOUT={coins:["🪙","เหรียญ"],m_stone:["🪨","หิน"],m_brick:["🧱","อิฐ"],r_firefly:["✨","หิ่งห้อย"],r_crystal:["💎","เศษคริสตัล"],r_star:["🌟","ดาวคริสตัล"]};
 function clFmt(ms){var s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+":"+("0"+m).slice(-2):m)+":"+("0"+x).slice(-2)}
 function clOutTxt(o){return Object.keys(o||{}).map(function(k){var r=CLOUT[k]||["🎁",k];return r[0]+" "+o[k]}).join(" · ")}
 function clOpen(){var box=document.querySelector("#v-farm .fgame");if(!box||CL.on||FK.on||WV.on)return;CL.on=true;CL.cw=CL.ch=0;CL.port=undefined;CL.emp=FM.v?FM.v.emp:null;CL.vname=FM.v?(nick(FM.v.name)||FM.v.name):"";try{if(FM3.tp)fm3TPToggle(false)}catch(e){}
-  var el=document.createElement("div");el.id="cl-root";el.innerHTML='<canvas id="cl-cv"></canvas><div class="cl-top"><button type="button" class="wv-back" data-clclose="1">⬆️ ขึ้นฟาร์ม</button><div class="wv-title"><b id="cl-ttl">⛏️ ห้องใต้ดิน</b><small id="cl-sub">กำลังลงบันได…</small></div><span class="cl-coin" id="cl-coin"></span></div><div class="cl-bot" id="cl-bot"></div><div class="wv-card cl-sheet" id="cl-sheet" hidden></div>';
+  var el=document.createElement("div");el.id="cl-root";el.innerHTML='<canvas id="cl-cv"></canvas><div class="cl-top"><button type="button" class="wv-back" data-clclose="1">⬆️ ขึ้นฟาร์ม</button><div class="wv-title"><b id="cl-ttl">⛏️ ห้องใต้ดิน</b><small id="cl-sub">กำลังลงบันได…</small></div><span class="cl-coin" id="cl-coin"></span></div><div class="cl-tabs" id="cl-tabs" hidden><button type="button" data-cltab="pet" class="on">🐾 คอกสัตว์</button><button type="button" data-cltab="mine">⛏️ เหมืองแร่</button><button type="button" data-cltab="mush">🍄 แปลงเห็ด</button></div><div class="cl-bot" id="cl-bot"></div><div class="wv-card cl-sheet" id="cl-sheet" hidden></div>';
   box.appendChild(el);sfx("open");
-  Promise.all([fm3Load(),CL.cat?Promise.resolve(CL.cat):q(db.rpc("cellar_cat")),q(db.rpc("cellar_get",CL.emp?{p_emp:CL.emp}:{}))]).then(function(r){if(!CL.on)return;if(CL.emp)$("cl-ttl").textContent="⛏️ ห้องใต้ดินของ"+CL.vname;CL.cat=r[1];CL.st=r[2];CL.off=new Date(r[2].now).getTime()-Date.now();clBuild();clSync()},function(e){toast(thErr(e));clClose()})}
-function clClose(){if(!CL.on)return;CL.on=false;cancelAnimationFrame(CL.raf);var el=$("cl-root");if(el)el.remove();if(CL.sc)CL.sc.traverse(function(o){if(o.geometry)o.geometry.dispose()});try{if(CL.r)CL.r.dispose()}catch(e){}CL.r=CL.sc=null;CL.pens=[];
+  Promise.all([fm3Load(),CL.cat?Promise.resolve(CL.cat):q(db.rpc("cellar_cat")),q(db.rpc("cellar_get",CL.emp?{p_emp:CL.emp}:{})),CL.cat2?Promise.resolve(CL.cat2):q(db.rpc("cellar_cat2"))]).then(function(r){if(!CL.on)return;CL.cat2=r[3];CL.zone="pet";if(CL.emp)$("cl-ttl").textContent="⛏️ ห้องใต้ดินของ"+CL.vname;CL.cat=r[1];CL.st=r[2];CL.off=new Date(r[2].now).getTime()-Date.now();clBuild();clSync()},function(e){toast(thErr(e));clClose()})}
+function clClose(){if(!CL.on)return;CL.on=false;cancelAnimationFrame(CL.raf);var el=$("cl-root");if(el)el.remove();if(CL.sc)CL.sc.traverse(function(o){if(o.geometry)o.geometry.dispose()});try{if(CL.r)CL.r.dispose()}catch(e){}CL.r=CL.sc=null;CL.pens=[];CL.veins=[];CL.beds=[];CL.anims=[];
   if(CL.emp){CL.emp=null;return}fmLoad().then(function(d){FM.d=d;FM.keep=true;drawFarm()},function(){})}
 function clNow(){return Date.now()+(CL.off||0)}
 function clM(c,o){return fm3Mat(c,o)}
@@ -10523,6 +10523,7 @@ function clBuild(){var cv=$("cl-cv"),mob=Math.min(screen.width,screen.height)<82
     if(i<2||!mob){var L=new THREE.PointLight(0xffa04a,1.1,30,1.6);L.position.set(0,3.8,0);g.add(L);CL.fl.push({f:f,L:L,ph:i*2})}else CL.fl.push({f:f,ph:i*2})});
   /* บันไดที่ลงมา */
   for(var q2=0;q2<6;q2++)clMesh(new THREE.BoxGeometry(4,.4,1.1),0x6b5a4a,0,.2+q2*.42,-15-q2*1.05);
+  CL.Z={};["pet","mine","mush"].forEach(function(k){var z=new THREE.Group();z.visible=k==="pet";sc.add(z);CL.Z[k]=z});var ml=new THREE.PointLight(0xffe2b0,.9,40,1.4);ml.position.set(0,9,4);CL.Z.mine.add(ml);var ml2=new THREE.PointLight(0xd9f99d,.7,40,1.4);ml2.position.set(0,9,4);CL.Z.mush.add(ml2);
   var ctl=CL.ctl=new THREE.OrbitControls(cam,cv);ctl.target.set(0,1,-1);ctl.enablePan=false;ctl.minDistance=12;ctl.maxDistance=36;ctl.maxPolarAngle=Math.PI*.42;ctl.minPolarAngle=.3;ctl.minAzimuthAngle=-.9;ctl.maxAzimuthAngle=.9;ctl.enableDamping=true;ctl.update();
   cv.addEventListener("pointerdown",function(e){CL.pd=[e.clientX,e.clientY,Date.now()]});cv.addEventListener("pointerup",function(e){var p=CL.pd;if(!p||Math.hypot(e.clientX-p[0],e.clientY-p[1])>8||Date.now()-p[2]>500)return;clPick(e)});
   CL.lt=performance.now();clLoop()}
@@ -10552,34 +10553,36 @@ function clAnim(g,t){var u=g.userData,k=u.k,ph=g.position.x;
 function clTag(txt,good){var c=document.createElement("canvas"),x=c.getContext("2d");x.font="bold 40px Sarabun,Tahoma,sans-serif";var w=Math.ceil(x.measureText(txt).width)+44;c.width=w;c.height=66;x=c.getContext("2d");
   x.fillStyle=good?"#dcfce7":"rgba(30,20,12,.82)";x.strokeStyle=good?"#16a34a":"#a16207";x.lineWidth=5;var r=28;x.beginPath();x.moveTo(r,3);x.arcTo(w-3,3,w-3,63,r);x.arcTo(w-3,63,3,63,r);x.arcTo(3,63,3,3,r);x.arcTo(3,3,w-3,3,r);x.fill();x.stroke();
   x.fillStyle=good?"#14532d":"#fde68a";x.font="bold 40px Sarabun,Tahoma,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(txt,w/2,35);return c}
-function clSetTag(P,txt,good){if(P.tt===txt)return;P.tt=txt;var c=clTag(txt,good);if(!P.tag){P.tag=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthTest:false}));P.tag.renderOrder=9;P.g.add(P.tag)}if(P.tag.material.map)P.tag.material.map.dispose();P.tag.material.map=new THREE.CanvasTexture(c);P.tag.material.needsUpdate=true;var tz=CL.port?.7:.85;P.tag.scale.set(c.width/c.height*tz,tz,1);P.tag.position.set(0,P.kind==="bat"?4.6:2.9,0)}
+function clSetTag(P,txt,good){if(P.tt===txt)return;P.tt=txt;var c=clTag(txt,good);if(!P.tag){P.tag=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthTest:false}));P.tag.renderOrder=9;P.g.add(P.tag)}if(P.tag.material.map)P.tag.material.map.dispose();P.tag.material.map=new THREE.CanvasTexture(c);P.tag.material.needsUpdate=true;var tz=CL.port?.7:.85;P.tag.scale.set(c.width/c.height*tz,tz,1);P.tag.position.set(0,P.ty||(P.kind==="bat"?4.6:2.9),0)}
 /* วาดคอกตามข้อมูล */
-function clSync(){var S2=CL.st,cat=CL.cat;if(!CL.sc||!S2)return;CL.pens.forEach(function(P){CL.sc.remove(P.g)});CL.pens=[];
+function clSync(){var S2=CL.st,cat=CL.cat;if(!CL.sc||!S2)return;CL.pens.forEach(function(P){if(P.g.parent)P.g.parent.remove(P.g)});CL.pens=[];
   $("cl-coin").textContent=S2.coins!=null?"🪙 "+num(S2.coins):"";
+  $("cl-tabs").hidden=!S2.open;if(!S2.open){clClear(CL.veins);CL.veins=[];clClear(CL.beds);CL.beds=[]}
   if(CL.emp&&!S2.open){$("cl-sub").textContent="เพื่อนยังไม่ได้เปิดห้องใต้ดิน";$("cl-bot").innerHTML="";return}
   if(!S2.open){$("cl-sub").textContent="ยังไม่ได้เปิด";var o=cat.open;$("cl-bot").innerHTML='<div class="cl-lock"><b>🔒 ห้องใต้ดินยังปิดอยู่</b><small>ต้องเลเวล '+o.lv+' · ใช้ '+num(o.cost)+' เหรียญ · เลี้ยงสัตว์ใต้ดินได้ผลผลิตหายาก (หิ่งห้อย เศษคริสตัล ดาวคริสตัล)</small><button type="button" class="primary" data-clopen="1"'+(S2.lv<o.lv&&!S2.admin?' disabled':'')+'>⛏️ เปิดห้องใต้ดิน · 🪙 '+num(o.cost)+'</button>'+(S2.lv<o.lv&&!S2.admin?'<small>ตอนนี้เลเวล '+S2.lv+'</small>':'')+'</div>';return}
   var by={};(S2.pets||[]).forEach(function(p){by[p.slot]=p});
-  for(var i=0;i<Math.min(cat.max_slots,S2.slots+1);i++){var xz=clSlotPos(i),g=new THREE.Group();g.position.set(xz[0],0,xz[1]);CL.sc.add(g);var lock=i>=S2.slots,p=by[i];
+  for(var i=0;i<Math.min(cat.max_slots,S2.slots+1);i++){var xz=clSlotPos(i),g=new THREE.Group();g.position.set(xz[0],0,xz[1]);CL.Z.pet.add(g);var lock=i>=S2.slots,p=by[i];
     var pit=clMesh(new THREE.CylinderGeometry(2.1,2.2,.25,24),lock?0x2a1d14:0x6b4423,0,.12,0,g);pit.userData.cl={slot:i};
     for(var k=0;k<12;k++){var a=k/12*Math.PI*2;var post=clMesh(new THREE.CylinderGeometry(.09,.1,.8,5),0x8a5a32,Math.cos(a)*2.15,.5,Math.sin(a)*2.15,g);post.userData.cl={slot:i}}
     var rail=clMesh(new THREE.TorusGeometry(2.15,.06,5,32),0xa0703f,0,.85,0,g);rail.rotation.x=Math.PI/2;
     var hit=clMesh(new THREE.CylinderGeometry(2.3,2.3,3,12),new THREE.MeshBasicMaterial({visible:false}),0,1.5,0,g);hit.userData.cl={slot:i};
     var P={g:g,slot:i,lock:lock,p:p,kind:p&&p.kind};CL.pens.push(P);
-    if(lock){if(CL.emp){CL.sc.remove(g);CL.pens.pop();continue}clSetTag(P,"➕ ขยาย 🪙"+num(cat.slot_cost[i]||0),false);continue}
+    if(lock){if(CL.emp){CL.Z.pet.remove(g);CL.pens.pop();continue}clSetTag(P,"➕ ขยาย 🪙"+num(cat.slot_cost[i]||0),false);continue}
     if(p){var cr=clCreature(p.kind);cr.position.y=.25;g.add(cr);P.cr=cr}else clSetTag(P,CL.emp?"คอกว่าง":"＋ ว่าง · แตะเพื่อซื้อสัตว์",false)}
-  clTags();clBar()}
-function clTags(){var now=clNow(),cat=CL.cat;CL.pens.forEach(function(P){if(!P.p)return;var k=cat.kinds[P.p.kind]||{},ms=new Date(P.p.ready_at).getTime()-now;if(ms<=0)clSetTag(P,"✅ พร้อมเก็บ "+clOutTxt(k.out),true);else clSetTag(P,(k.e||"")+" ⏳ "+clFmt(ms),false)})}
-function clBar(){var S2=CL.st;if(!S2||!S2.open)return;if(CL.emp){$("cl-sub").textContent=(S2.pets||[]).length+"/"+S2.slots+" คอก · ชมอย่างเดียว";$("cl-bot").innerHTML="";CL.rd=0;return}var now=clNow(),rd=(S2.pets||[]).filter(function(p){return new Date(p.ready_at).getTime()<=now}).length;
+  clSyncMine();clSyncMush();clZone(CL.zone||"pet");clTags()}
+function clTags(){clTags2();var now=clNow(),cat=CL.cat;CL.pens.forEach(function(P){if(!P.p)return;var k=cat.kinds[P.p.kind]||{},ms=new Date(P.p.ready_at).getTime()-now;if(ms<=0)clSetTag(P,"✅ พร้อมเก็บ "+clOutTxt(k.out),true);else clSetTag(P,(k.e||"")+" ⏳ "+clFmt(ms),false)})}
+function clBarPet(){var S2=CL.st;if(!S2||!S2.open)return;if(CL.emp){$("cl-sub").textContent=(S2.pets||[]).length+"/"+S2.slots+" คอก · ชมอย่างเดียว";$("cl-bot").innerHTML="";CL.rd=0;return}var now=clNow(),rd=(S2.pets||[]).filter(function(p){return new Date(p.ready_at).getTime()<=now}).length;
   $("cl-sub").textContent=(S2.pets||[]).length+"/"+S2.slots+" คอก · แตะคอกเพื่อซื้อ/เก็บ/ดู";
   $("cl-bot").innerHTML='<button type="button" class="primary cl-all" data-clall="1"'+(rd?'':' disabled')+'>🧺 เก็บทั้งหมด'+(rd?' ('+rd+')':'')+'</button>';CL.rd=rd}
 function clLoop(){CL.raf=requestAnimationFrame(clLoop);if(!CL.on||!CL.r||document.hidden)return;var cv=$("cl-cv"),w=cv.clientWidth,h=cv.clientHeight;
   if(w&&h&&(CL.cw!==w||CL.ch!==h)){CL.cw=w;CL.ch=h;CL.r.setSize(w,h,false);var asp=w/h,pt=asp<.9;if(pt!==CL.port){CL.port=pt;clSync()}var hv=2*Math.atan(Math.tan((pt?21:34)*Math.PI/180)/asp)*180/Math.PI,fv=Math.max(40,Math.min(70,hv)),dd=22*Math.max(1,Math.tan(hv*Math.PI/360)/Math.tan(fv*Math.PI/360));CL.cam.aspect=asp;CL.cam.fov=fv;CL.ctl.target.set(0,1,pt?-4:-1);CL.cam.updateProjectionMatrix();var dv=pt?new THREE.Vector3(0,.86,.51):CL.cam.position.clone().sub(CL.ctl.target).normalize();CL.cam.position.copy(CL.ctl.target).addScaledVector(dv,dd);CL.ctl.maxDistance=dd*1.4}
   var t=performance.now()/1000;CL.ctl.update();CL.fl.forEach(function(F){var k=.8+.2*Math.sin(t*9+F.ph)+.1*Math.sin(t*23+F.ph);F.f.scale.set(1.5*k,2.1*k,1);if(F.L)F.L.intensity=1.1*k});
   CL.pens.forEach(function(P){if(P.cr)clAnim(P.cr,t);if(P.tag&&P.p&&new Date(P.p.ready_at).getTime()<=clNow())P.tag.position.y=2.9+(P.kind==="bat"?1.7:0)+Math.abs(Math.sin(t*3))*.25});
-  if(!CL.tt||t-CL.tt>1){CL.tt=t;clTags();var rd=(CL.st&&CL.st.pets||[]).filter(function(p){return new Date(p.ready_at).getTime()<=clNow()}).length;if(rd!==CL.rd)clBar()}
+  if(!CL.tt||t-CL.tt>1){CL.tt=t;clTags();var rd=(CL.st&&CL.st.pets||[]).filter(function(p){return new Date(p.ready_at).getTime()<=clNow()}).length;if(rd!==CL.rd||(CL.zone==="mine"&&(CL.veins||[]).filter(function(V){return V.vein>=0&&clVeinMs(V.vein)<=0}).length!==CL.rd2)||(CL.zone==="mush"&&(CL.beds||[]).filter(function(B){return B.p&&new Date(B.p.ready_at).getTime()<=clNow()}).length!==CL.rd3))clBar()}
+  clAnim2(t);
   CL.r.render(CL.sc,CL.cam)}
 function clPick(e){var cv=$("cl-cv"),r=cv.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),rc=new THREE.Raycaster();rc.setFromCamera(v,CL.cam);
-  var ms=[];CL.pens.forEach(function(P){P.g.traverse(function(o){if(o.userData.cl)ms.push(o)})});var H=rc.intersectObjects(ms,false);if(!H.length){$("cl-sheet").hidden=true;return}var P=CL.pens.filter(function(x){return x.slot===H[0].object.userData.cl.slot})[0];if(P)clTap(P)}
+  var z=CL.zone||"pet",L=z==="mine"?CL.veins:z==="mush"?CL.beds:CL.pens,ms=[];L.forEach(function(P){P.g.traverse(function(o){if(o.userData.cl)ms.push(o)})});var H=rc.intersectObjects(ms,false);if(!H.length){$("cl-sheet").hidden=true;return}var U=H[0].object.userData.cl;if(z==="mine"){var V=CL.veins.filter(function(x){return x.vein===U.vein})[0];if(V)clTapVein(V);return}if(z==="mush"){var B=CL.beds.filter(function(x){return x.bed===U.bed})[0];if(B)clTapBed(B);return}var P=CL.pens.filter(function(x){return x.slot===H[0].object.userData.cl.slot})[0];if(P)clTap(P)}
 function clTap(P){var cat=CL.cat,sh=$("cl-sheet");sfx("tap");if(CL.emp){if(!P.p)return;var kk=cat.kinds[P.p.kind]||{},m2=new Date(P.p.ready_at).getTime()-clNow();sh.innerHTML='<div class="wv-ch"><span class="wv-av0">'+kk.e+'</span><div><b>'+esc(kk.n)+'</b><small>ของ'+esc(CL.vname)+' · ให้ '+clOutTxt(kk.out)+'</small><small>'+(m2<=0?'✅ พร้อมเก็บแล้ว':'⏳ อีก '+clFmt(m2))+'</small></div><button type="button" class="wv-x" data-clsheet="0">✕</button></div>';sh.hidden=false;return}
   if(P.lock){sh.innerHTML='<div class="wv-ch"><span class="wv-av0">⛏️</span><div><b>ขยายห้องใต้ดิน</b><small>เพิ่มคอกอีก 1 คอก · ใช้ 🪙 '+num(cat.slot_cost[P.slot]||0)+'</small></div><button type="button" class="wv-x" data-clsheet="0">✕</button></div><div class="wv-cb"><button type="button" class="primary" data-clexp="1">➕ ขยาย 🪙 '+num(cat.slot_cost[P.slot]||0)+'</button></div>';sh.hidden=false;return}
   if(!P.p){var lv=CL.st.lv,adm=CL.st.admin;sh.innerHTML='<div class="wv-ch"><span class="wv-av0">🕳️</span><div><b>คอกว่าง · เลือกสัตว์ใต้ดิน</b><small>ซื้อครั้งเดียว เก็บผลผลิตได้เรื่อย ๆ ตามเวลา</small></div><button type="button" class="wv-x" data-clsheet="0">✕</button></div><div class="cl-kinds">'+
@@ -10598,6 +10601,89 @@ document.addEventListener("click",async function(ev){var t=ev.target.closest&&ev
   if("clexp" in D){if(!armed(t,"แตะอีกครั้งเพื่อขยาย"))return;t.disabled=true;try{clApply(await q(db.rpc("cellar_expand")));sfx("buy");toast("➕ ขยายห้องใต้ดินแล้ว");$("cl-sheet").hidden=true}catch(e){sfx("error");toast(thErr(e));t.disabled=false}return}
   if("clbuy" in D){if(!armed(t,"แตะอีกครั้งเพื่อซื้อ"))return;t.disabled=true;try{clApply(await q(db.rpc("cellar_buy",{p_kind:D.clbuy,p_slot:+D.clslot})));sfx("buy");toast("🎉 ได้"+CL.cat.kinds[D.clbuy].n+"แล้ว!");$("cl-sheet").hidden=true}catch(e){sfx("error");toast(thErr(e));t.disabled=false}return}
   if("clrel" in D){if(!armed(t,"แตะอีกครั้งเพื่อปล่อย"))return;try{clApply(await q(db.rpc("cellar_release",{p_id:D.clrel})));toast("🕊️ ปล่อยสัตว์แล้ว");$("cl-sheet").hidden=true}catch(e){toast(thErr(e))}return}});
+/* ---- 417: ⛏️ เหมืองแร่ + 🍄 แปลงเห็ดใต้ดิน ---- */
+var CLITEM={m_stone:["🪨","หิน"],m_bolt:["🔩","น็อตเกลียว"],m_chain:["⛓️","โซ่"],m_deed:["📜","โฉนดที่ดิน"],r_crystal:["💎","เศษคริสตัล"],r_gold:["🪙","เหรียญทองโบราณ"],r_firefly:["✨","หิ่งห้อย"],r_dew:["💧","น้ำค้างวิเศษ"],r_goldcarrot:["🥕","แครอททอง"]};
+for(var _k in CLITEM)if(!CLOUT[_k])CLOUT[_k]=CLITEM[_k];
+function clMinTxt(m){return m>=60?(m/60)+" ชม.":m+" นาที"}
+function clZone(z){CL.zone=z;["pet","mine","mush"].forEach(function(k){if(CL.Z&&CL.Z[k])CL.Z[k].visible=k===z});document.querySelectorAll("#cl-root [data-cltab]").forEach(function(b){b.classList.toggle("on",b.dataset.cltab===z)});var sh=$("cl-sheet");if(sh)sh.hidden=true;clBar()}
+function clClear(arr){(arr||[]).forEach(function(P){if(P.g.parent)P.g.parent.remove(P.g);if(P.tag&&P.tag.material.map)P.tag.material.map.dispose()})}
+/* สายแร่: ก้อนหินมีแร่ฝัง */
+var CLORE=[0xfbbf24,0x93c5fd,0xe5e7eb,0xc084fc,0xf87171];
+function clVein(i){var g=new THREE.Group(),u={rocks:[],ores:[]};g.userData=u;
+  for(var k=0;k<5;k++){var a=k/5*Math.PI*2+i,rr=k?1.1:0,rk=clMesh(new THREE.DodecahedronGeometry(k?.8+((i*7+k*3)%5)*.08:1.25,0),new THREE.MeshLambertMaterial({color:k%2?0x8a7f74:0xa39686,flatShading:true}),Math.cos(a)*rr,k?.5:.9,Math.sin(a)*rr,g);rk.rotation.set(k+i,k*2,i);rk.scale.y=k?.8:1.1;u.rocks.push(rk)}
+  for(var o=0;o<6;o++){var b=o/6*Math.PI*2+i*.7,col=CLORE[(i+o)%CLORE.length],or=clMesh(new THREE.OctahedronGeometry(.28,0),new THREE.MeshLambertMaterial({color:col,emissive:col,emissiveIntensity:.7,flatShading:true}),Math.cos(b)*1.05,.7+(o%3)*.35,Math.sin(b)*.95,g);or.scale.y=1.5;or.rotation.set(b,b*2,.4);u.ores.push(or)}
+  var gl=new THREE.Sprite(new THREE.SpriteMaterial({map:nyTex(),color:0xfde68a,transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending}));gl.scale.set(4,3,1);gl.position.y=1.2;g.add(gl);u.gl=gl;
+  var hit=clMesh(new THREE.CylinderGeometry(2,2,3,10),new THREE.MeshBasicMaterial({visible:false}),0,1.5,0,g);hit.userData.cl={vein:i};
+  return g}
+/* แปลงเห็ด: กระบะไม้ + ดิน + พืชตามชนิด */
+function clBedMesh(i,lock){var g=new THREE.Group();clMesh(new THREE.BoxGeometry(3.8,.55,2.6),lock?0x3a2a1c:0x8a5a32,0,.28,0,g);clMesh(new THREE.BoxGeometry(3.4,.1,2.2),lock?0x1c140e:0x2e1d12,0,.58,0,g);
+  for(var r=0;r<3;r++)clMesh(new THREE.BoxGeometry(3.2,.08,.25),lock?0x241a12:0x3d2817,0,.64,-.7+r*.7,g);
+  var hit=clMesh(new THREE.BoxGeometry(4,2.4,2.8),new THREE.MeshBasicMaterial({visible:false}),0,1.2,0,g);hit.userData.cl={bed:i};return g}
+function clPlant(kind){var g=new THREE.Group(),u={k:kind,parts:[]};g.userData=u;var P=[[-1.1,-.6],[0,-.65],[1.1,-.6],[-.6,.1],[.6,.1],[-1.1,.7],[0,.7],[1.1,.7]];
+  P.forEach(function(p,j){var s=new THREE.Group();s.position.set(p[0],.62,p[1]);g.add(s);var sz=1.15+((j*5)%3)*.18;
+    if(kind==="hom"||kind==="glow"){var cm=kind==="glow"?new THREE.MeshLambertMaterial({color:0x67e8f9,emissive:0x0891b2,emissiveIntensity:.8}):clM(0x92400e);clMesh(new THREE.CylinderGeometry(.08,.11,.45,8),kind==="glow"?new THREE.MeshLambertMaterial({color:0xcffafe,emissive:0x155e75}):clM(0xf5e6c8),0,.22,0,s);var cap=clMesh(new THREE.SphereGeometry(.3,14,8,0,Math.PI*2,0,Math.PI/2),cm,0,.42,0,s);cap.scale.y=.7;if(kind==="hom"){for(var d=0;d<3;d++)clMesh(new THREE.SphereGeometry(.05,6,4),0xfef3c7,Math.cos(d*2.1)*.15,.6,Math.sin(d*2.1)*.15,s)}}
+    else if(kind==="moss"){for(var m=0;m<3;m++)clMesh(new THREE.IcosahedronGeometry(.22+m*.04,0),new THREE.MeshLambertMaterial({color:m%2?0x4ade80:0x16a34a,flatShading:true}),(m-1)*.18,.15,(m%2)*.12,s);clMesh(new THREE.SphereGeometry(.07,8,6),new THREE.MeshLambertMaterial({color:0xbae6fd,emissive:0x38bdf8,emissiveIntensity:.6}),0,.38,0,s)}
+    else{var cr=clMesh(new THREE.ConeGeometry(.16,.5,8),new THREE.MeshLambertMaterial({color:0xfbbf24,emissive:0xb45309,emissiveIntensity:.35}),0,.1,0,s);cr.rotation.x=Math.PI;for(var l=0;l<3;l++){var lf=clMesh(new THREE.ConeGeometry(.06,.45,5),0x22c55e,Math.cos(l*2.1)*.06,.55,Math.sin(l*2.1)*.06,s);lf.rotation.z=(l-1)*.35}}
+    s.scale.setScalar(sz);u.parts.push(s)});
+  if(kind==="glow"){var gl=new THREE.Sprite(new THREE.SpriteMaterial({map:nyTex(),color:0x67e8f9,transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending}));gl.scale.set(5,3,1);gl.position.y=1.2;g.add(gl);u.gl=gl}
+  return g}
+function clSyncMine(){var S2=CL.st,c2=CL.cat2;clClear(CL.veins);CL.veins=[];if(!S2||!S2.open||!c2)return;var pk=c2.picks[S2.pick]||c2.picks[1];
+  for(var i=0;i<pk.veins;i++){var xz=clSlotPos(i),g=clVein(i);g.position.set(xz[0],0,xz[1]);CL.Z.mine.add(g);CL.veins.push({g:g,vein:i,ty:3.2})}
+  var nx=c2.picks[(S2.pick||1)+1];if(nx&&!CL.emp&&pk.veins<10){var xz2=clSlotPos(pk.veins),lg=new THREE.Group();lg.position.set(xz2[0],0,xz2[1]);CL.Z.mine.add(lg);var rk=clMesh(new THREE.DodecahedronGeometry(1,0),new THREE.MeshLambertMaterial({color:0x2a211a,flatShading:true}),0,.7,0,lg);var ht=clMesh(new THREE.CylinderGeometry(2,2,3,10),new THREE.MeshBasicMaterial({visible:false}),0,1.5,0,lg);ht.userData.cl={vein:-1};var L={g:lg,vein:-1,ty:2.6};CL.veins.push(L);clSetTag(L,"🔒 อีเต้อ Lv"+(S2.pick+1)+" เปิดสายแร่",false)}}
+function clSyncMush(){var S2=CL.st,c2=CL.cat2;clClear(CL.beds);CL.beds=[];if(!S2||!S2.open||!c2)return;var by={};(S2.plots||[]).forEach(function(p){by[p.bed]=p});
+  for(var i=0;i<Math.min(c2.max_beds,S2.beds+(CL.emp?0:1));i++){var lock=i>=S2.beds,xz=clSlotPos(i),g=clBedMesh(i,lock);g.position.set(xz[0],0,xz[1]);CL.Z.mush.add(g);var B={g:g,bed:i,lock:lock,p:by[i],ty:2.6};CL.beds.push(B);
+    if(lock){clSetTag(B,"➕ ขยายแปลง 🪙"+num(c2.bed_cost[i]||0),false);continue}
+    if(B.p){B.pl=clPlant(B.p.kind);g.add(B.pl)}else clSetTag(B,CL.emp?"แปลงว่าง":"＋ ว่าง · แตะเพื่อปลูก",false)}}
+function clVeinMs(i){var v=CL.st&&CL.st.veins&&CL.st.veins[i];return v?new Date(v).getTime()-clNow():0}
+function clTags2(){var now=clNow(),c2=CL.cat2;if(!c2)return;
+  (CL.veins||[]).forEach(function(V){if(V.vein<0)return;var ms=clVeinMs(V.vein),u=V.g.userData,rd=ms<=0,pr=rd?1:1-ms/(c2.regrow*60000);V.rd=rd;u.ores.forEach(function(o,j){o.visible=rd||j/u.ores.length<pr*.8;o.scale.set(rd?1.35:.6,rd?2:.9,rd?1.35:.6)});u.gl.visible=rd;clSetTag(V,rd?"⛏️ ขุดได้!":"🪨 งอกใหม่ ⏳ "+clFmt(ms),rd)});
+  (CL.beds||[]).forEach(function(B){if(!B.p)return;var k=c2.shrooms[B.p.kind]||{},ms=new Date(B.p.ready_at).getTime()-now,pr=Math.max(.15,Math.min(1,1-ms/(k.min*60000)));B.rd=ms<=0;if(B.pl)B.pl.userData.parts.forEach(function(s,j){s.scale.setScalar((1.15+((j*5)%3)*.18)*(B.rd?1:.25+.6*pr))});clSetTag(B,B.rd?"✅ เก็บได้ "+clOutTxt(k.out):k.e+" ⏳ "+clFmt(ms),B.rd)})}
+function clBar(){var S2=CL.st;if(!S2||!S2.open)return;var z=CL.zone||"pet";if(z==="pet")return clBarPet();var c2=CL.cat2;if(!c2)return;
+  if(z==="mine"){var pk=c2.picks[S2.pick]||c2.picks[1],rd=(CL.veins||[]).filter(function(V){return V.vein>=0&&clVeinMs(V.vein)<=0}).length;CL.rd2=rd;
+    if(CL.emp){$("cl-sub").textContent=pk.e+" "+pk.n+" · "+pk.veins+" สายแร่ · ชมอย่างเดียว";$("cl-bot").innerHTML="";return}
+    $("cl-sub").textContent=pk.e+" "+pk.n+" (Lv"+S2.pick+") · แตะหินที่มีแร่เพื่อขุด";
+    $("cl-bot").innerHTML='<button type="button" class="primary cl-all" data-clmine="all"'+(rd?'':' disabled')+'>⛏️ ขุดทั้งหมด'+(rd?' ('+rd+')':'')+'</button>'+(c2.picks[S2.pick+1]?'<button type="button" class="cl-all ghost" data-clpick="1">⬆️ อัปเกรดอีเต้อ</button>':'')}
+  else{var rd2=(CL.beds||[]).filter(function(B){return B.p&&new Date(B.p.ready_at).getTime()<=clNow()}).length;CL.rd3=rd2;
+    if(CL.emp){$("cl-sub").textContent=(S2.plots||[]).length+"/"+S2.beds+" แปลง · ชมอย่างเดียว";$("cl-bot").innerHTML="";return}
+    $("cl-sub").textContent=(S2.plots||[]).length+"/"+S2.beds+" แปลง · ปลูกเห็ดใต้ดิน เก็บแล้วต้องปลูกใหม่";
+    $("cl-bot").innerHTML='<button type="button" class="primary cl-all" data-clharv="1"'+(rd2?'':' disabled')+'>🧺 เก็บทั้งหมด'+(rd2?' ('+rd2+')':'')+'</button>'}}
+function clPickSheet(){var S2=CL.st,c2=CL.cat2,cur=c2.picks[S2.pick],nx=c2.picks[S2.pick+1],it=S2.items||{},sh=$("cl-sheet");if(!nx)return;var ok=true;
+  var need=Object.keys(nx.items||{}).map(function(k){var h=it[k]||0,g=h>=nx.items[k];if(!g)ok=false;var r=CLITEM[k]||["🎁",k];return '<span class="fmat'+(g?' ok':'')+'">'+r[0]+' '+r[1]+' '+h+'/'+nx.items[k]+'</span>'}).join("");
+  var lk=S2.lv<nx.lv&&!S2.admin,cn=(S2.coins||0)>=nx.coins;
+  var odds=function(w){var t=0,k;for(k in w)t+=w[k];return Object.keys(w).map(function(k){var r=CLITEM[k]||["",k];return r[0]+" "+Math.round(w[k]/t*100)+"%"}).join(" · ")};
+  sh.innerHTML='<div class="wv-ch"><span class="wv-av0">'+nx.e+'</span><div><b>อัปเกรดเป็น '+esc(nx.n)+'</b><small>สายแร่ '+cur.veins+' → '+nx.veins+' · ได้ของหายากบ่อยขึ้น</small><small>โอกาส: '+odds(nx.w)+'</small></div><button type="button" class="wv-x" data-clsheet="0">✕</button></div><div class="fmats">'+need+'<span class="fmat'+(cn?' ok':'')+'">🪙 '+num(nx.coins)+'</span><span class="fmat'+(lk?'':' ok')+'">⭐ เลเวล '+nx.lv+'</span></div><div class="wv-cb"><button type="button" class="primary" data-clpickgo="1"'+(ok&&cn&&!lk?'':' disabled')+'>⬆️ อัปเกรด</button></div>';sh.hidden=false}
+function clTapVein(V){var c2=CL.cat2,S2=CL.st,sh=$("cl-sheet");sfx("tap");
+  if(V.vein<0){if(CL.emp)return;clPickSheet();return}
+  var ms=clVeinMs(V.vein),pk=c2.picks[S2.pick]||c2.picks[1];
+  if(ms<=0&&!CL.emp){clMine(V);return}
+  var t=0,k;for(k in pk.w)t+=pk.w[k];
+  sh.innerHTML='<div class="wv-ch"><span class="wv-av0">🪨</span><div><b>สายแร่ #'+(V.vein+1)+(CL.emp?' ของ'+esc(CL.vname):'')+'</b><small>'+(ms<=0?'✅ ขุดได้แล้ว':'⏳ งอกใหม่อีก '+clFmt(ms))+' · งอกใหม่ทุก '+clMinTxt(c2.regrow)+'</small><small>'+Object.keys(pk.w).map(function(k){var r=CLITEM[k]||["",k];return r[0]+" "+r[1]+" "+Math.round(pk.w[k]/t*100)+"%"}).join(" · ")+'</small></div><button type="button" class="wv-x" data-clsheet="0">✕</button></div>';sh.hidden=false}
+function clTapBed(B){var c2=CL.cat2,S2=CL.st,sh=$("cl-sheet");sfx("tap");
+  if(CL.emp){if(!B.p)return;var kk=c2.shrooms[B.p.kind]||{},m2=new Date(B.p.ready_at).getTime()-clNow();sh.innerHTML='<div class="wv-ch"><span class="wv-av0">'+kk.e+'</span><div><b>'+esc(kk.n)+'</b><small>ของ'+esc(CL.vname)+' · ให้ '+clOutTxt(kk.out)+'</small><small>'+(m2<=0?'✅ พร้อมเก็บแล้ว':'⏳ อีก '+clFmt(m2))+'</small></div><button type="button" class="wv-x" data-clsheet="0">✕</button></div>';sh.hidden=false;return}
+  if(B.lock){var cs=c2.bed_cost[B.bed]||0;sh.innerHTML='<div class="wv-ch"><span class="wv-av0">🪴</span><div><b>ขยายแปลงเห็ด</b><small>เพิ่มแปลงอีก 1 แปลง · ใช้ 🪙 '+num(cs)+'</small></div><button type="button" class="wv-x" data-clsheet="0">✕</button></div><div class="wv-cb"><button type="button" class="primary" data-clbedexp="1">➕ ขยาย 🪙 '+num(cs)+'</button></div>';sh.hidden=false;return}
+  if(!B.p){var lv=S2.lv,adm=S2.admin;sh.innerHTML='<div class="wv-ch"><span class="wv-av0">🍄</span><div><b>แปลงว่าง · เลือกพืชใต้ดิน</b><small>ปลูก 1 ครั้งเก็บได้ 1 ครั้ง</small></div><button type="button" class="wv-x" data-clsheet="0">✕</button></div><div class="cl-kinds">'+
+      Object.keys(c2.shrooms).map(function(k){var o=c2.shrooms[k],lk=lv<o.lv&&!adm;return '<button type="button" class="cl-k'+(lk?' lk':'')+'" data-clplant="'+k+'" data-clbed="'+B.bed+'"'+(lk?' disabled':'')+'><span>'+o.e+'</span><b>'+esc(o.n)+'</b><small>'+clMinTxt(o.min)+' ได้ '+clOutTxt(o.out)+'</small><i>'+(lk?'🔒 เลเวล '+o.lv:'🪙 '+num(o.seed))+'</i></button>'}).join("")+'</div>';sh.hidden=false;return}
+  var k=c2.shrooms[B.p.kind]||{},ms=new Date(B.p.ready_at).getTime()-clNow();if(ms<=0){clHarvest(B.bed);return}
+  sh.innerHTML='<div class="wv-ch"><span class="wv-av0">'+k.e+'</span><div><b>'+esc(k.n)+'</b><small>จะได้ '+clOutTxt(k.out)+' · XP +'+k.xp+'</small><small>⏳ อีก '+clFmt(ms)+'</small></div><button type="button" class="wv-x" data-clsheet="0">✕</button></div>';sh.hidden=false}
+/* แอนิเมชันขุด: อีเต้อเหวี่ยง + เศษหินกระเด็น */
+function clSwing(V){var g=new THREE.Group();g.position.set(V.g.position.x+1.2,2.6,V.g.position.z+.6);CL.Z.mine.add(g);var h=clMesh(new THREE.CylinderGeometry(.07,.07,1.8,6),0x8a5a32,0,-.6,0,g);var hd=clMesh(new THREE.TorusGeometry(.55,.09,6,14,Math.PI),0x9ca3af,0,.3,0,g);hd.rotation.z=Math.PI/2*0;
+  var bits=[];for(var i=0;i<10;i++){var b=clMesh(new THREE.TetrahedronGeometry(.12,0),CLORE[i%5],V.g.position.x,1,V.g.position.z,CL.Z.mine);b.userData.v=[(Math.random()-.5)*6,3+Math.random()*3,(Math.random()-.5)*6];b.visible=false;bits.push(b)}
+  CL.anims=CL.anims||[];CL.anims.push({t0:performance.now(),dur:900,f:function(p){g.rotation.z=Math.sin(p*Math.PI*3)*1.1+.4;var hitp=p>.3;bits.forEach(function(b){if(!hitp)return;b.visible=true;var tt=(p-.3)*1.2;b.position.set(V.g.position.x+b.userData.v[0]*tt,1+b.userData.v[1]*tt-9*tt*tt,V.g.position.z+b.userData.v[2]*tt);b.rotation.x+=.3})},end:function(){CL.Z.mine.remove(g);bits.forEach(function(b){CL.Z.mine.remove(b)})}})}
+function clFloat(x,z,txt){var c=clTag(txt,true),s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));s.renderOrder=10;s.scale.set(c.width/c.height*.9,.9,1);s.position.set(x,3,z);CL.sc.add(s);CL.anims=CL.anims||[];CL.anims.push({t0:performance.now(),dur:1600,f:function(p){s.position.y=3+p*2.5;s.material.opacity=1-Math.max(0,p-.6)/.4},end:function(){CL.sc.remove(s);s.material.map.dispose()}})}
+async function clMine(V){if(CL.busy)return;CL.busy=true;var list=V?[V]:(CL.veins||[]).filter(function(x){return x.vein>=0&&clVeinMs(x.vein)<=0});list.forEach(clSwing);sfx("tap");
+  try{var r=await q(db.rpc("cellar_mine",V?{p_vein:V.vein}:{}));await new Promise(function(ok){setTimeout(ok,500)});sfx("coin");toast("⛏️ ขุดได้ "+clOutTxt(r.got)+" · XP +"+r.xp);if(V)clFloat(V.g.position.x,V.g.position.z,clOutTxt(r.got));$("cl-sheet").hidden=true;clApply(r.state)}catch(e){sfx("error");toast(thErr(e))}CL.busy=false}
+async function clHarvest(b){try{var r=await q(db.rpc("cellar_harvest",b!=null?{p_bed:b}:{}));sfx("coin");toast("🧺 เก็บได้ "+clOutTxt(r.got)+" · XP +"+r.xp);$("cl-sheet").hidden=true;clApply(r.state)}catch(e){sfx("error");toast(thErr(e))}}
+function clAnim2(t){(CL.veins||[]).forEach(function(V){if(V.rd&&V.g.userData.gl){V.g.userData.gl.material.opacity=.3+.3*Math.sin(t*3+V.vein);V.g.userData.ores.forEach(function(o,j){o.rotation.y=t*.8+j})}if(V.rd&&V.tag)V.tag.position.y=V.ty+Math.abs(Math.sin(t*3))*.25});
+  (CL.beds||[]).forEach(function(B){if(B.pl&&B.pl.userData.gl)B.pl.userData.gl.material.opacity=.4+.25*Math.sin(t*2+B.bed);if(B.rd&&B.tag)B.tag.position.y=B.ty+Math.abs(Math.sin(t*3))*.25});
+  if(CL.anims&&CL.anims.length){var n=performance.now();CL.anims=CL.anims.filter(function(A){var p=Math.min(1,(n-A.t0)/A.dur);A.f(p);if(p>=1){A.end();return false}return true})}}
+document.addEventListener("click",async function(ev){var t=ev.target.closest&&ev.target.closest("[data-cltab],[data-clmine],[data-clpick],[data-clpickgo],[data-clharv],[data-clplant],[data-clbedexp]");if(!t||!CL.on)return;var D=t.dataset;
+  if("cltab" in D){sfx("tap");clZone(D.cltab);return}
+  if("clmine" in D){clMine(null);return}
+  if("clpick" in D){clPickSheet();return}
+  if("clharv" in D){clHarvest(null);return}
+  if("clpickgo" in D){if(!armed(t,"แตะอีกครั้งเพื่ออัปเกรด"))return;t.disabled=true;try{clApply(await q(db.rpc("cellar_pick_up")));sfx("buy");toast("⬆️ ได้"+CL.cat2.picks[CL.st.pick].n+"แล้ว!");$("cl-sheet").hidden=true}catch(e){sfx("error");toast(thErr(e));t.disabled=false}return}
+  if("clbedexp" in D){if(!armed(t,"แตะอีกครั้งเพื่อขยาย"))return;t.disabled=true;try{clApply(await q(db.rpc("cellar_bed_expand")));sfx("buy");toast("➕ ขยายแปลงแล้ว");$("cl-sheet").hidden=true}catch(e){sfx("error");toast(thErr(e));t.disabled=false}return}
+  if("clplant" in D){t.disabled=true;try{clApply(await q(db.rpc("cellar_plant",{p_kind:D.clplant,p_bed:+D.clbed})));sfx("buy");toast("🌱 ปลูก"+CL.cat2.shrooms[D.clplant].n+"แล้ว");$("cl-sheet").hidden=true}catch(e){sfx("error");toast(thErr(e));t.disabled=false}return}});
 /* ทางลงห้องใต้ดินในฟาร์ม: หาลานว่างใกล้กลางฟาร์มแล้ววางบันไดหิน + ป้าย (เฉพาะฟาร์มตัวเอง) */
 var CLV={};
 function clVisOk(){if(!FM.v)return true;var e=FM.v.emp;if(CLV[e]===undefined){CLV[e]=null;q(db.rpc("cellar_get",{p_emp:e})).then(function(d){CLV[e]=!!(d&&d.open)},function(){CLV[e]=false})}return CLV[e]===true}
