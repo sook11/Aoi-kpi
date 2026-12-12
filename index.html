@@ -7767,7 +7767,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="414";
+var APPV="415";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
@@ -10496,7 +10496,7 @@ var CL={on:false,st:null,cat:null,pens:[]};
 var CLOUT={coins:["🪙","เหรียญ"],m_stone:["🪨","หิน"],m_brick:["🧱","อิฐ"],r_firefly:["✨","หิ่งห้อย"],r_crystal:["💎","เศษคริสตัล"],r_star:["🌟","ดาวคริสตัล"]};
 function clFmt(ms){var s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+":"+("0"+m).slice(-2):m)+":"+("0"+x).slice(-2)}
 function clOutTxt(o){return Object.keys(o||{}).map(function(k){var r=CLOUT[k]||["🎁",k];return r[0]+" "+o[k]}).join(" · ")}
-function clOpen(){var box=document.querySelector("#v-farm .fgame");if(!box||CL.on||FK.on||WV.on)return;CL.on=true;try{if(FM3.tp)fm3TPToggle(false)}catch(e){}
+function clOpen(){var box=document.querySelector("#v-farm .fgame");if(!box||CL.on||FK.on||WV.on)return;CL.on=true;CL.cw=CL.ch=0;CL.port=undefined;try{if(FM3.tp)fm3TPToggle(false)}catch(e){}
   var el=document.createElement("div");el.id="cl-root";el.innerHTML='<canvas id="cl-cv"></canvas><div class="cl-top"><button type="button" class="wv-back" data-clclose="1">⬆️ ขึ้นฟาร์ม</button><div class="wv-title"><b>⛏️ ห้องใต้ดิน</b><small id="cl-sub">กำลังลงบันได…</small></div><span class="cl-coin" id="cl-coin"></span></div><div class="cl-bot" id="cl-bot"></div><div class="wv-card cl-sheet" id="cl-sheet" hidden></div>';
   box.appendChild(el);sfx("open");
   Promise.all([fm3Load(),CL.cat?Promise.resolve(CL.cat):q(db.rpc("cellar_cat")),q(db.rpc("cellar_get"))]).then(function(r){if(!CL.on)return;CL.cat=r[1];CL.st=r[2];CL.off=new Date(r[2].now).getTime()-Date.now();clBuild();clSync()},function(e){toast(thErr(e));clClose()})}
@@ -10506,7 +10506,7 @@ function clNow(){return Date.now()+(CL.off||0)}
 function clM(c,o){return fm3Mat(c,o)}
 function clMesh(g,c,x,y,z,p){var m=new THREE.Mesh(g,typeof c==="number"?clM(c):c);m.position.set(x||0,y||0,z||0);(p||CL.sc).add(m);return m}
 /* ถ้ำ: ผนังหินขรุขระ หินย้อย คริสตัลเรืองแสง คบเพลิง */
-function clBuild(){var cv=$("cl-cv"),mob=Math.min(screen.width,screen.height)<820,R=CL.r=new THREE.WebGLRenderer({canvas:cv,antialias:!mob});R.setPixelRatio(Math.min(mob?1.25:1.75,window.devicePixelRatio||1));
+function clBuild(){var cv=$("cl-cv"),mob=Math.min(screen.width,screen.height)<820,R=CL.r=new THREE.WebGLRenderer({canvas:cv,antialias:!mob});R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
   var sc=CL.sc=new THREE.Scene();sc.background=new THREE.Color(0x0d0906);sc.fog=new THREE.Fog(0x0d0906,26,60);sc.add(new THREE.HemisphereLight(0xffd9a8,0x1a1008,.55));
   var cam=CL.cam=new THREE.PerspectiveCamera(42,1,.3,120);cam.position.set(0,13,18);cam.lookAt(0,1,-1.5);
   var floor=new THREE.Mesh(new THREE.CircleGeometry(24,48),clM(0x5b3a22));floor.rotation.x=-Math.PI/2;sc.add(floor);
@@ -10611,7 +10611,7 @@ function fm3CellarDoor(){var sc=FM3.scene;if(!sc)return;if(FM3.cd&&FM3.cd.sc===s
 /* ---------- อัปเดต 412: 🌊 หมู่บ้านริมน้ำ AOI — แผนที่รวมฟาร์มทุกคน (เกาะละคน แบ่งโซนตามแผนก) ---------- */
 var WV={on:false,data:null,isl:[],zones:[],sel:null};
 var WVP=30,WVS=24,WVPAL=[0xef6b4a,0x4a90d9,0x5cb85c,0xf2c14e,0xf5e6c8,0x9b7fd1,0x3fb8af];
-function wvOpen(){var box=document.querySelector("#v-farm .fgame");if(!box||WV.on)return;if(FK.on)return;WV.on=true;try{if(FM3.tp)fm3TPToggle(false)}catch(e){}
+function wvOpen(){var box=document.querySelector("#v-farm .fgame");if(!box||WV.on)return;if(FK.on)return;WV.on=true;WV.cw=WV.ch=0;try{if(FM3.tp)fm3TPToggle(false)}catch(e){}
   var el=document.createElement("div");el.id="wv-root";el.innerHTML='<canvas id="wv-cv"></canvas><div class="wv-top"><button type="button" class="wv-back" data-wvclose="1">← กลับฟาร์ม</button><div class="wv-title"><b>🌊 หมู่บ้านริมน้ำ AOI</b><small id="wv-sub">กำลังโหลดแผนที่…</small></div></div><div class="wv-zones" id="wv-zones"></div><div class="wv-find"><input id="wv-q" type="search" placeholder="🔍 ค้นหาเพื่อน" autocomplete="off"><div id="wv-res"></div></div><div class="wv-card" id="wv-card" hidden></div><div class="wv-load" id="wv-load">🛶 กำลังพายเรือไปหมู่บ้าน…</div>';
   box.appendChild(el);sfx("open");
   Promise.all([fm3Load(),q(db.rpc("farm_world")),FM.cat?Promise.resolve(FM.cat):q(db.rpc("farm_cat")).then(function(c){FM.cat=fmCatFix(c);return FM.cat})]).then(function(r){if(!WV.on)return;WV.data=r[1]||[];wvBuild();$("wv-load").hidden=true},function(e){toast(thErr(e));wvClose()})}
