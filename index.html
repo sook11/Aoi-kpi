@@ -463,6 +463,24 @@ details.trlink>summary{cursor:pointer}
 #ny-hny b{font-size:min(11vw,72px);color:#fde047;text-shadow:0 0 24px #f59e0b,0 5px 0 #9a3412;animation:nyPop 1.4s ease-out 1}
 #ny-hny small{color:#fff;font-size:min(5vw,24px);margin-top:6px;text-shadow:0 2px 6px #000}
 #trprint{display:none}
+#wv-root{position:absolute;inset:0;z-index:41;background:#2f9bd6;overflow:hidden;user-select:none;-webkit-user-select:none;font-family:inherit}
+#wv-cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.wv-top{position:absolute;left:10px;top:10px;right:10px;display:flex;gap:10px;align-items:center;pointer-events:none}
+.wv-back{pointer-events:auto;background:linear-gradient(#f87171,#dc2626);color:#fff;border:0;border-radius:999px;padding:9px 16px;font:inherit;font-weight:700;box-shadow:0 3px 0 #991b1b;cursor:pointer}
+.wv-title{background:rgba(15,40,70,.72);color:#fff;border-radius:14px;padding:6px 14px;max-width:60%}.wv-title b{display:block;font-size:16px}.wv-title small{opacity:.85;font-size:12px}
+.wv-zones{position:absolute;left:10px;top:72px;display:flex;flex-direction:column;gap:6px;max-width:46vw}
+.wv-zones button{background:rgba(255,255,255,.92);color:#0f172a;border:0;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;text-align:left;box-shadow:0 2px 6px rgba(0,0,0,.2);cursor:pointer}
+.wv-zones i{font-style:normal;background:#0ea5e9;color:#fff;border-radius:999px;padding:0 7px;margin-left:4px;font-size:11px}
+.wv-find{position:absolute;right:10px;top:72px;width:min(240px,44vw)}
+.wv-find input{width:100%;box-sizing:border-box;border:2px solid #fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:14px;background:rgba(255,255,255,.95)}
+#wv-res{display:flex;flex-direction:column;gap:4px;margin-top:4px}#wv-res button{background:#fff;border:0;border-radius:10px;padding:6px 10px;text-align:left;font:inherit;font-size:13px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.15)}#wv-res small{color:#64748b}
+.wv-card{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;width:min(430px,94%);box-sizing:border-box;background:#fffbeb;color:#3b1d0e;border:3px solid #b45309;border-radius:18px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.wv-ch{display:flex;gap:10px;align-items:center}.wv-ch img,.wv-av0{width:58px;height:58px;border-radius:14px;background:#e0f2fe;flex:none;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:32px}
+.wv-ch b{display:block;font-size:17px}.wv-ch small{display:block;color:#7c4a21;font-size:12.5px}.wv-x{margin-left:auto;align-self:flex-start;border:0;background:#fde68a;border-radius:999px;width:30px;height:30px;cursor:pointer}
+.wv-cb{display:flex;gap:8px;margin-top:10px}.wv-cb .primary{flex:1}
+.wv-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;background:rgba(20,80,120,.6)}
+.wv-load[hidden]{display:none}
+
 .avwrap{display:grid;grid-template-columns:minmax(280px,1fr) minmax(300px,1.15fr);gap:14px;align-items:start}
 @media(max-width:760px){.avwrap{grid-template-columns:1fr}}
 .avstage{position:sticky;top:8px;height:min(62vh,520px);min-height:320px;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#e0f2fe,#bae6fd 55%,#7dd3fc);box-shadow:inset 0 0 0 1px rgba(14,116,144,.15)}
@@ -6719,7 +6737,7 @@ function fmHud(){setTimeout(fmPost,40);setTimeout(fmDockFit,0);var d=FM.d,v=FM.v
   var nItems=0,it=d.items||{};Object.keys(it).forEach(function(k){nItems+=it[k]});
   var ci=fmCapInfo(),nOrd=fmOrdReady();
   /* อัปเดต 320: ปุ่มไม่บังวิว — แถวล่างขวาเฉพาะปุ่มหลัก ที่เหลือรวมไว้ใน ⋯ */
-  var P=(FM.ord?'<button type="button" class="fbig ford-btn" data-fmt="orders"><span>🚚</span><small>คำสั่งซื้อ</small>'+(nOrd?'<i>'+nOrd+'</i>':'')+'</button>':'')+'<button type="button" class="fbig" data-fmt="barn"><span>🏚️</span><small>ยุ้งฉาง</small>'+(ci.cap&&ci.free<1?'<i class="full">เต็ม</i>':nItems?'<i>'+nItems+'</i>':'')+'</button><button type="button" class="fbig flake-btn" data-fmlake="1"><span>🎣</span><small>ตกปลา</small></button><button type="button" class="fbig fshop-btn" data-fmshopm="1"><span>🛒</span><small>ร้านค้า</small></button>';
+  var P=(FM.ord?'<button type="button" class="fbig ford-btn" data-fmt="orders"><span>🚚</span><small>คำสั่งซื้อ</small>'+(nOrd?'<i>'+nOrd+'</i>':'')+'</button>':'')+'<button type="button" class="fbig" data-fmt="barn"><span>🏚️</span><small>ยุ้งฉาง</small>'+(ci.cap&&ci.free<1?'<i class="full">เต็ม</i>':nItems?'<i>'+nItems+'</i>':'')+'</button><button type="button" class="fbig flake-btn" data-fmlake="1"><span>🎣</span><small>ตกปลา</small></button><button type="button" class="fbig fwv-btn" data-fmwv="1"><span>🗺️</span><small>หมู่บ้าน</small></button><button type="button" class="fbig fshop-btn" data-fmshopm="1"><span>🛒</span><small>ร้านค้า</small></button>';
   var M='<button type="button" class="fbig" data-fmt="friends"><span>👫</span><small>เพื่อน</small></button><button type="button" class="fbig fvl-btn" data-fmvl="1"><span>🏰</span><small>เมืองลับ</small></button><button type="button" class="fbig fquiz-btn" data-tab="quiz"><span>🏆</span><small>แชมป์</small></button>'+(d.decor.length?'<button type="button" class="fbig" data-fmedit="on"><span>✏️</span><small>จัดฟาร์ม</small></button>':'')+(S.admin?'<button type="button" class="fbig fgift-btn" data-fmt="gift"><span>🎁</span><small>มอบของ</small></button><button type="button" class="fbig" data-fmt="glb"><span>📦</span><small>ส่งออก 3D</small></button>':'');
   h+='<div class="fdock frow">'+P+'<button type="button" class="fbig fmore-btn'+(FM.more?' on':'')+'" data-fmmore="1" aria-label="เมนูเพิ่มเติม"><span>'+(FM.more?'✕':'⋯')+'</span><small>'+(FM.more?'ปิด':'เพิ่มเติม')+'</small></button><div class="fmorepop"'+(FM.more?'':' hidden')+'>'+M+'</div></div>';
   return h}
@@ -7734,7 +7752,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="411";
+var APPV="412";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
@@ -7755,7 +7773,7 @@ function fm3Mount(){var box=$("fm-world");if(!box)return false;box.innerHTML='<d
   ctl.addEventListener("change",function(){FM3.target=ctl.target.clone();var t=ctl.target;var L=Math.max(46,(FM3.F||58)-12);t.x=Math.max(-L,Math.min(L,t.x));t.z=Math.max(-L,Math.min(L,t.z));t.y=0/* อัปเดต 261: เลื่อนกล้องไปดูที่ดินใหม่ได้ทั้งแผนที่ */});
   fm3Pointer(cv);fm3Resize();FM3.ready=true;if(!FM3.raf)fm3Loop();return true}
 function fm3Resize(){if(!FM3.renderer)return;var w=$("fm-win");if(!w)return;var W=w.clientWidth,H=w.clientHeight;if(!W||!H)return;FM3.renderer.setSize(W,H,false);FM3.cam.aspect=W/H;FM3.cam.fov=Math.min(50,32*Math.pow(Math.max(1,H/W),.5));FM3.cam.updateProjectionMatrix()}
-function fm3Loop(){FM3.raf=requestAnimationFrame(fm3Loop);if(!FM3.on||FK.on||S.tab!=="farm"||document.hidden||!FM3.renderer)return;var t=performance.now()/1000,dt=Math.min(.05,t-(FM3.lt||t));FM3.lt=t;
+function fm3Loop(){FM3.raf=requestAnimationFrame(fm3Loop);if(!FM3.on||FK.on||WV.on||S.tab!=="farm"||document.hidden||!FM3.renderer)return;var t=performance.now()/1000,dt=Math.min(.05,t-(FM3.lt||t));FM3.lt=t;
   if(FM3.tp)fm3TPStep(dt);else FM3.ctl.update();if(FM3.blades)FM3.blades.rotation.z+=dt*1.2;(FM3.ducks||[]).forEach(function(d){var a=t*.3+d.o;d.g.position.set(d.c[0]+Math.cos(a)*1.8,.05,d.c[1]+Math.sin(a)*.9);d.g.rotation.y=-(a+Math.PI/2)});
   (FM3.bubs||[]).forEach(function(b,i){b.children[0].position.y=Math.sin(t*3+i)*.08});
   if(FM3.dyn)FM3.dyn.traverse(function(o){if(o.userData.wheel)o.rotation.z+=dt*.3;if(o.userData.spin)o.scale.y=1+Math.sin(t*4)*.15;if(o.userData.ffx)fm3FountStep(o,t)});
@@ -10457,6 +10475,102 @@ function xmStep(S,t,dt,cam){if(!S||!cam)return;var o=S.o,night=false;try{night=f
   /* ซานต้าบินวน */
   var V=nyView(cam,0),cx=cam.position.x+V.f.x*V.g,cz=cam.position.z+V.f.z*V.g;S.cc=S.cc||[cx,cz];S.cc[0]+=(cx-S.cc[0])*Math.min(1,dt*.8);S.cc[1]+=(cz-S.cc[1])*Math.min(1,dt*.8);var sl=S.sleigh,ang=t*(o.sv||.08),R=Math.min(o.sr,V.g*.4);sl.scale.setScalar(Math.max(.6,Math.min(o.ss,V.g*.026)));sl.position.set(S.cc[0]+Math.cos(ang)*R,V.h*.5+Math.sin(t*.7)*1.5,S.cc[1]+Math.sin(ang)*R);sl.rotation.y=-(ang+Math.PI/2);sl.rotation.z=Math.sin(t*.7)*.06;
   sl.userData.deer.forEach(function(d,k){d.position.y=.55+Math.sin(t*6+k)*.08;d.userData.legs.forEach(function(lp){lp.rotation.z=Math.sin(t*10+k+lp.userData.o)*.7})})}
+/* ---------- อัปเดต 412: 🌊 หมู่บ้านริมน้ำ AOI — แผนที่รวมฟาร์มทุกคน (เกาะละคน แบ่งโซนตามแผนก) ---------- */
+var WV={on:false,data:null,isl:[],zones:[],sel:null};
+var WVP=30,WVS=24,WVPAL=[0xef6b4a,0x4a90d9,0x5cb85c,0xf2c14e,0xf5e6c8,0x9b7fd1,0x3fb8af];
+function wvOpen(){var box=document.querySelector("#v-farm .fgame");if(!box||WV.on)return;if(FK.on)return;WV.on=true;try{if(FM3.tp)fm3TPToggle(false)}catch(e){}
+  var el=document.createElement("div");el.id="wv-root";el.innerHTML='<canvas id="wv-cv"></canvas><div class="wv-top"><button type="button" class="wv-back" data-wvclose="1">← กลับฟาร์ม</button><div class="wv-title"><b>🌊 หมู่บ้านริมน้ำ AOI</b><small id="wv-sub">กำลังโหลดแผนที่…</small></div></div><div class="wv-zones" id="wv-zones"></div><div class="wv-find"><input id="wv-q" type="search" placeholder="🔍 ค้นหาเพื่อน" autocomplete="off"><div id="wv-res"></div></div><div class="wv-card" id="wv-card" hidden></div><div class="wv-load" id="wv-load">🛶 กำลังพายเรือไปหมู่บ้าน…</div>';
+  box.appendChild(el);sfx("open");
+  Promise.all([fm3Load(),q(db.rpc("farm_world")),FM.cat?Promise.resolve(FM.cat):q(db.rpc("farm_cat")).then(function(c){FM.cat=fmCatFix(c);return FM.cat})]).then(function(r){if(!WV.on)return;WV.data=r[1]||[];wvBuild();$("wv-load").hidden=true},function(e){toast(thErr(e));wvClose()})}
+function wvClose(){if(!WV.on)return;WV.on=false;cancelAnimationFrame(WV.raf);var el=$("wv-root");if(el)el.remove();
+  if(WV.sc){WV.sc.traverse(function(o){if(o.geometry&&!o.userData.shared)o.geometry.dispose()})}try{if(WV.r)WV.r.dispose()}catch(e){}WV.r=WV.sc=WV.cam=WV.ctl=null;WV.isl=[];WV.ny=WV.xm=null}
+/* จัดเกาะ: โซนตามแผนก (แผนกของเราอยู่ก่อน) · โซนละตารางเกาะ · ระหว่างโซนเป็นคลองใหญ่ + ทางเดินไม้ */
+function wvLayout(){var me=S.me&&S.me.id,by={};WV.data.forEach(function(f){(by[f.dn]=by[f.dn]||[]).push(f)});var myD=(WV.data.filter(function(f){return f.e===me})[0]||{}).dn;
+  var Z=Object.keys(by).sort(function(a,b){return (a===myD?-1:b===myD?1:0)||(by[b].length-by[a].length)}),x0=0,zs=[];
+  Z.forEach(function(dn,zi){var L=by[dn].sort(function(a,b){return (b.e===me)-(a.e===me)||b.xp-a.xp}),C=Math.max(2,Math.ceil(Math.sqrt(L.length*1.2))),R=Math.ceil(L.length/C);
+    L.forEach(function(f,i){f.cx=x0+(i%C)*WVP;f.cz=Math.floor(i/C)*WVP;f.ci=i%C;f.ri=Math.floor(i/C);f.zi=zi});zs.push({dn:dn,x0:x0,w:(C-1)*WVP,h:(R-1)*WVP,n:L.length,C:C,L:L,col:WVPAL[zi%WVPAL.length]});x0+=C*WVP+26});
+  var tw=x0-26,cx=tw/2,mz=Math.max.apply(null,zs.map(function(z){return z.h}))/2;WV.data.forEach(function(f){f.cx-=cx;f.cz-=mz});zs.forEach(function(z){z.x0-=cx;z.cz=-mz});WV.zones=zs;WV.W=tw;WV.H=mz*2}
+function wvMat(c,o){return fm3Mat(c,o)}
+function wvBox(w,h,d,c,x,y,z,p){return fm3Mesh(new THREE.BoxGeometry(w,h,d),c,x,y,z,p)}
+function wvSign(txt,sub,col){var c=document.createElement("canvas"),x=c.getContext("2d");x.font="bold 44px Sarabun,Tahoma,sans-serif";var w1=x.measureText(txt).width;x.font="30px Sarabun,Tahoma,sans-serif";var w=Math.ceil(Math.max(w1,x.measureText(sub||"").width))+60;c.width=w;c.height=sub?120:74;x=c.getContext("2d");
+  x.fillStyle=col||"#fff7e0";x.strokeStyle="#7c3a1d";x.lineWidth=6;var r=24,H=c.height;x.beginPath();x.moveTo(r,3);x.arcTo(w-3,3,w-3,H-3,r);x.arcTo(w-3,H-3,3,H-3,r);x.arcTo(3,H-3,3,3,r);x.arcTo(3,3,w-3,3,r);x.fill();x.stroke();
+  x.textAlign="center";x.fillStyle="#3b1d0e";x.font="bold 44px Sarabun,Tahoma,sans-serif";x.textBaseline="middle";x.fillText(txt,w/2,sub?42:38);if(sub){x.font="30px Sarabun,Tahoma,sans-serif";x.fillStyle="#7c4a21";x.fillText(sub,w/2,88)}
+  var s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:true,transparent:true}));s.scale.set(w/c.height*(sub?3.2:2.2),sub?3.2:2.2,1);s.userData.shared=0;return s}
+function wvWaterTex(){var c=document.createElement("canvas");c.width=c.height=256;var x=c.getContext("2d");x.fillStyle="#1d7fc0";x.fillRect(0,0,256,256);for(var i=0;i<140;i++){x.strokeStyle="rgba(255,255,255,"+(.08+Math.random()*.18)+")";x.lineWidth=1.5+Math.random()*2;var px=Math.random()*256,py=Math.random()*256,l=8+Math.random()*22;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+l/2,py-3,px+l,py);x.stroke()}
+  var t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
+/* สะพานไม้สีสด ยาวตามแกน (dir: "x" หรือ "z") */
+function wvBridge(p,x,z,len,dir,seed){var g=new THREE.Group();g.position.set(x,0,z);if(dir==="z")g.rotation.y=Math.PI/2;p.add(g);var n=Math.round(len/1.1);
+  for(var i=0;i<n;i++){var c=(seed+i)%5===0?WVPAL[(seed+i)%WVPAL.length]:0xb07a45+((i*37)%3)*0x0a0604;var pl=wvBox(len/n-.12,.22,3.4,c,-len/2+(i+.5)*len/n,.62,0,g);pl.rotation.x=(i%2?.02:-.02)}
+  [-1,1].forEach(function(s){for(var i=0;i<=2;i++){var px=-len/2+i*len/2;fm3Mesh(new THREE.CylinderGeometry(.16,.18,2.4,8),0x6b4226,px,.1,s*1.75,g)}wvBox(len,.14,.14,0x8a5a32,0,1.25,s*1.75,g)});return g}
+function wvBuild(){wvLayout();var cv=$("wv-cv"),R=WV.r=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));R.shadowMap.enabled=false;
+  var sc=WV.sc=new THREE.Scene(),night=fmIsNight();sc.background=fm3Sky(night);sc.fog=new THREE.Fog(night?0x1a2650:0xbfe6f5,160,520);
+  sc.add(new THREE.HemisphereLight(0xffffff,0x6aa36a,night?.55:1.0));var dl=new THREE.DirectionalLight(night?0x9db4ff:0xffffff,night?.5:.95);dl.position.set(60,120,40);sc.add(dl);
+  var cam=WV.cam=new THREE.PerspectiveCamera(40,1,.5,900);
+  var wt=WV.wt=wvWaterTex(),W=WV.W+180,H=WV.H+180;wt.repeat.set(W/22,H/22);var water=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshLambertMaterial({map:wt,color:night?0x6a8fc0:0xd8ecf7}));water.rotation.x=-Math.PI/2;water.position.y=-.3;sc.add(water);
+  /* ชายฝั่งรอบหมู่บ้าน */
+  var sand=fm3Mat(0xf1d9a4);[[0,-H/2-6,W+40,14],[0,H/2+6,W+40,14],[-W/2-6,0,14,H+40],[W/2+6,0,14,H+40]].forEach(function(b){fm3Mesh(new THREE.BoxGeometry(b[2],1,b[3]),sand,b[0],0,b[1],sc,false)});
+  var base=new THREE.Group();sc.add(base);WV.base=base;
+  WV.isl=WV.data.map(function(f){return wvIsland(f,base)});
+  /* สะพานในโซน + ทางเดินใหญ่ระหว่างโซน */
+  WV.zones.forEach(function(z,zi){z.L.forEach(function(f){var r=z.L.filter(function(o){return o.ri===f.ri&&o.ci===f.ci+1})[0],d=z.L.filter(function(o){return o.ci===f.ci&&o.ri===f.ri+1})[0];
+      if(r)wvBridge(base,f.cx+WVP/2,f.cz,WVP-WVS+1.2,"x",f.ci+f.ri*3);if(d)wvBridge(base,f.cx,f.cz+WVP/2,WVP-WVS+1.2,"z",f.ci*2+f.ri)});
+    var zs=wvSign("🏘️ "+z.dn,z.n+" ฟาร์ม",["#fde68a","#bfdbfe","#bbf7d0","#fecaca","#e9d5ff"][zi%5]);zs.scale.multiplyScalar(2.2);zs.position.set(z.x0+z.w/2,16,z.cz-WVP*.85);sc.add(zs);
+    if(zi>0){var pz=WV.zones[zi-1],a=pz.L[0],b=z.L[0];wvBridge(base,(a.cx+(pz.C-1)*WVP+b.cx)/2,b.cz,b.cx-(a.cx+(pz.C-1)*WVP)-WVS+1.2,"x",zi*7)}});
+  /* เรือ + ใบบัว ในคลอง */
+  WV.boats=[];for(var i=0;i<Math.min(14,WV.data.length/4);i++){var f=WV.data[(i*7)%WV.data.length],bt=new THREE.Group(),hull=wvBox(3.4,.7,1.3,[0xb45309,0x2563eb,0xdc2626,0x16a34a][i%4],0,0,0,bt);wvBox(3,.12,1.1,0xfde68a,0,.38,0,bt);sc.add(bt);bt.userData={x:f.cx+WVP/2,z:f.cz+(i%2?6:-6),ph:i*1.3};WV.boats.push(bt)}
+  for(var k=0;k<60;k++){var f2=WV.data[(k*5)%WV.data.length],lp=new THREE.Mesh(new THREE.CircleGeometry(.9+Math.random()*.6,12,0,Math.PI*1.75),fm3Mat(0x4caf50));lp.rotation.x=-Math.PI/2;lp.rotation.z=Math.random()*6;lp.position.set(f2.cx+(k%2?1:-1)*(WVS/2+1.5+Math.random()*2),-.2,f2.cz+(Math.random()-.5)*16);sc.add(lp)}
+  var ctl=WV.ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFactor=.12;ctl.screenSpacePanning=false;ctl.maxPolarAngle=Math.PI*.42;ctl.minPolarAngle=.35;ctl.minDistance=22;ctl.maxDistance=320;ctl.panSpeed=1.3;
+  var me=WV.data.filter(function(f){return f.e===(S.me&&S.me.id)})[0]||WV.data[0]||{cx:0,cz:0};ctl.target.set(me.cx,0,me.cz);cam.position.set(me.cx+38,52,me.cz+58);ctl.update();
+  $("wv-sub").textContent=WV.data.length+" ฟาร์ม · "+WV.zones.length+" โซน · แตะเกาะเพื่อดูฟาร์มเพื่อน";
+  $("wv-zones").innerHTML=WV.zones.map(function(z,i){return '<button type="button" data-wvzone="'+i+'">'+esc(z.dn.replace("ตรวจสอบเส้นวงจรขั้นต้น ",""))+' <i>'+z.n+'</i></button>'}).join("");
+  cv.addEventListener("pointerdown",function(e){WV.pd=[e.clientX,e.clientY,Date.now()]});cv.addEventListener("pointerup",function(e){var p=WV.pd;if(!p||Math.hypot(e.clientX-p[0],e.clientY-p[1])>8||Date.now()-p[2]>500)return;wvPick(e)});
+  try{if(nyOn())WV.ny=nyInit(sc,{c:[0,0],r0:20,r1:Math.max(60,WV.W/2),h:30,nl:20,ls:1.4,D:80,W:40,y0:20,yr:14,k:1.6,gy:0});if(xmOn())WV.xm=xmInit(sc,{c:[0,0],trees:[],sr:60,sh:40,sv:.1,ss:2.4,ns:2000,sb:90,sh2:50,fs:.8})}catch(e){}
+  WV.lt=performance.now();wvLoop()}
+/* เกาะ 1 ฟาร์ม: ฐาน + ป้ายชื่อ เสมอ · รายละเอียด (บ้าน แปลงผัก ของแต่ง) สร้างเมื่อกล้องเข้าใกล้ */
+function wvIsland(f,par){var g=new THREE.Group();g.position.set(f.cx,0,f.cz);par.add(g);var mine=f.e===(S.me&&S.me.id);
+  var top=new THREE.Mesh(new THREE.BoxGeometry(WVS,.9,WVS),[fm3Mat(0xa97142),fm3Mat(0xa97142),fm3TexMat("grass",[4,4]),fm3Mat(0xa97142),fm3Mat(0xa97142),fm3Mat(0xa97142)]);top.position.y=.15;top.userData.wv=f;g.add(top);
+  wvBox(WVS+.8,.5,WVS+.8,0xd8b27a,0,-.35,0,g);
+  for(var i=0;i<4;i++)for(var s=-1;s<=1;s+=2){fm3Mesh(new THREE.CylinderGeometry(.22,.26,1.6,8),0x6b4226,(i-1.5)*WVS/3.5,-.2,s*(WVS/2+.3),g);fm3Mesh(new THREE.CylinderGeometry(.22,.26,1.6,8),0x6b4226,s*(WVS/2+.3),-.2,(i-1.5)*WVS/3.5,g)}
+  if(mine){var ring=new THREE.Mesh(new THREE.TorusGeometry(WVS*.74,.25,6,48),fm3Mat(0xfde047,{emissive:0x8a6a00}));ring.rotation.x=Math.PI/2;ring.position.y=.7;ring.scale.set(1,1,1);g.add(ring)}
+  var lv=fmLv(f.xp).l,sg=wvSign((mine?"⭐ ":"")+nick(f.n),"Lv."+lv+" · ❤️ "+num(f.lk||0),mine?"#fde68a":"#fff7e0");sg.position.set(0,9.5,-WVS/2+2);g.add(sg);
+  return {f:f,g:g,det:null,top:top}}
+function wvDetail(I){var f=I.f,d=new THREE.Group();I.g.add(d);I.det=d;
+  var h=new THREE.Group();h.scale.setScalar(.85);h.position.set(-WVS/2+4.6,.6,-WVS/2+4.4);d.add(h);try{fm3House(h)}catch(e){}
+  /* แปลงผักแถวหลัง */
+  var P=f.pl||[];P.slice(0,12).forEach(function(p,i){var px=-1+(i%6)*2.1,pz=-WVS/2+2.6+Math.floor(i/6)*2.2,soil=wvBox(1.9,.3,1.9,0x7a4a24,px,.75,pz,d);if(p[0]&&p[1]>=1){try{var cg=fm3Crop(p[0],p[1]===2?2:1);cg.scale.setScalar(.75);cg.position.set(px,.9,pz);d.add(cg)}catch(e){}}});
+  /* ของแต่ง ตามตำแหน่งในฟาร์มจริง ย่อลงพื้นที่ด้านหน้าเกาะ */
+  (f.dc||[]).slice(0,24).forEach(function(c){try{var m=fm3Decor(c[0]);m.scale.multiplyScalar(.8);m.position.set((c[1]-6)*1.45,.6,-2+(c[2]+1)*.95);m.position.x=Math.max(-WVS/2+1,Math.min(WVS/2-1,m.position.x));m.position.z=Math.max(-3,Math.min(WVS/2-1,m.position.z));d.add(m)}catch(e){}});
+  /* สัตว์ (ไอคอน) */
+  var EM={chicken:"🐔",cow:"🐄",pig:"🐷",sheep:"🐑",goat:"🐐",duck:"🦆",rabbit:"🐰",horse:"🐴"},ks=Object.keys(f.an||{}).slice(0,4);ks.forEach(function(k,i){try{var s=fm3Emoji(EM[k]||"🐾",1.6);s.position.set(WVS/2-2.2,1.6,-4+i*2.2);d.add(s)}catch(e){}})}
+function wvLoop(){WV.raf=requestAnimationFrame(wvLoop);if(!WV.on||!WV.r)return;if(document.hidden)return;var cv=$("wv-cv"),w=cv.clientWidth,h=cv.clientHeight;
+  if(w&&h&&(WV.cw!==w||WV.ch!==h)){WV.cw=w;WV.ch=h;WV.r.setSize(w,h,false);WV.cam.aspect=w/h;WV.cam.fov=Math.min(55,40*Math.pow(Math.max(1,h/w),.5));WV.cam.updateProjectionMatrix()}
+  var n=performance.now(),dt=Math.min(.05,(n-WV.lt)/1000),t=n/1000;WV.lt=n;WV.ctl.update();WV.wt.offset.x=t*.012;WV.wt.offset.y=t*.006;
+  /* LOD: สร้างรายละเอียดเกาะใกล้กล้อง (ทีละ 2 เกาะ/เฟรม) ลบเกาะที่ไกล */
+  var tg=WV.ctl.target,dist=WV.cam.position.distanceTo(tg),near=Math.max(60,dist*1.1),built=0;
+  WV.isl.forEach(function(I){var dd=Math.hypot(I.f.cx-tg.x,I.f.cz-tg.z);if(!I.det&&dd<near&&built<2){wvDetail(I);built++}else if(I.det&&dd>near*1.6){I.g.remove(I.det);I.det.traverse(function(o){if(o.geometry&&!o.userData.shared)o.geometry.dispose()});I.det=null}});
+  (WV.boats||[]).forEach(function(b){var u=b.userData;b.position.set(u.x+Math.sin(t*.15+u.ph)*1.5,-.1+Math.sin(t*1.6+u.ph)*.08,u.z+Math.sin(t*.25+u.ph)*8);b.rotation.y=Math.PI/2+Math.cos(t*.25+u.ph)*.3;b.rotation.z=Math.sin(t*1.3+u.ph)*.05});
+  try{if(WV.ny)nyStep(WV.ny,t,dt,WV.cam);if(WV.xm)xmStep(WV.xm,t,dt,WV.cam)}catch(e){}
+  WV.r.render(WV.sc,WV.cam)}
+function wvPick(e){var cv=$("wv-cv"),r=cv.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),rc=new THREE.Raycaster();rc.setFromCamera(v,WV.cam);
+  var H=rc.intersectObjects(WV.isl.map(function(I){return I.top}),false);if(!H.length){$("wv-card").hidden=true;return}wvCard(H[0].object.userData.wv)}
+function wvFly(x,z,d){var tg=WV.ctl.target,cam=WV.cam,from=tg.clone(),off=cam.position.clone().sub(tg),dd=d||70,to=new THREE.Vector3(x,0,z),t0=performance.now();off.setLength(dd);
+  var step=function(){var k=Math.min(1,(performance.now()-t0)/700),e=1-Math.pow(1-k,3);tg.lerpVectors(from,to,e);cam.position.copy(tg).add(off);if(k<1&&WV.on)requestAnimationFrame(step)};step()}
+function wvCard(f){var mine=f.e===(S.me&&S.me.id),lv=fmLv(f.xp).l,rd=(f.pl||[]).filter(function(p){return p[1]===2}).length,gr=(f.pl||[]).filter(function(p){return p[1]===1}).length;WV.sel=f;
+  var av=AVT.spr&&AVT.spr[f.e]?'<img src="'+AVT.spr[f.e]+'" alt="">':(avHas(f.av)?'<img data-avid="'+f.e+'" src="" alt="" style="visibility:hidden">':'<span class="wv-av0">🧑‍🌾</span>');
+  $("wv-card").innerHTML='<div class="wv-ch">'+av+'<div><b>'+(mine?"⭐ ":"")+esc(nick(f.n))+'</b><small>'+esc(f.dn)+' · Lv.'+lv+' · ❤️ '+num(f.lk||0)+'</small><small>🌾 พร้อมเก็บ '+rd+' แปลง · 🌱 กำลังโต '+gr+' · 🎀 ของแต่ง '+(f.dc||[]).length+'</small></div><button type="button" class="wv-x" data-wvcard="0">✕</button></div>'+
+    '<div class="wv-cb">'+(mine?'<button type="button" class="primary" data-wvclose="1">🏡 กลับฟาร์มของฉัน</button>':'<button type="button" class="primary" data-wvv="'+f.e+'">🏡 เข้าไปเยี่ยมฟาร์ม</button>')+'<button type="button" class="sm ghost" data-wvzoom="'+f.e+'">🔍 ซูมดูเกาะ</button></div>';$("wv-card").hidden=false;
+  if(avHas(f.av)){AVT.cache[f.e]=AVT.cache[f.e]||f.av;var u=avSpr(f.e);if(u){var im=$("wv-card").querySelector("img[data-avid]");if(im){im.src=u;im.style.visibility=""}}}}
+document.addEventListener("input",function(ev){if(ev.target&&ev.target.id==="wv-q"){var qv=ev.target.value.trim().toLowerCase(),L=qv?WV.data.filter(function(f){return String(f.n).toLowerCase().indexOf(qv)>=0||nick(f.n).toLowerCase().indexOf(qv)>=0}).slice(0,6):[];
+  $("wv-res").innerHTML=L.map(function(f){return '<button type="button" data-wvfind="'+f.e+'">'+esc(nick(f.n))+' <small>'+esc(f.dn.replace("ตรวจสอบเส้นวงจรขั้นต้น ",""))+'</small></button>'}).join("")}});
+document.addEventListener("click",function(ev){var t=ev.target.closest&&ev.target.closest("[data-fmwv],[data-wvclose],[data-wvzone],[data-wvv],[data-wvzoom],[data-wvfind],[data-wvcard]");if(!t)return;var D=t.dataset;
+  if(D.fmwv){wvOpen();return}
+  if(D.wvclose){wvClose();return}
+  if(D.wvcard!=null&&D.wvcard!==undefined&&"wvcard" in D){$("wv-card").hidden=true;return}
+  if(D.wvzone){var z=WV.zones[+D.wvzone];if(z)wvFly(z.x0+z.w/2,z.cz+z.h/2,Math.max(90,z.w*.9));return}
+  var find=function(id){return WV.data.filter(function(f){return f.e===id})[0]};
+  if(D.wvfind){var f=find(D.wvfind);if(f){wvFly(f.cx,f.cz,55);wvCard(f);$("wv-res").innerHTML="";$("wv-q").value=""}return}
+  if(D.wvzoom){var f2=find(D.wvzoom);if(f2)wvFly(f2.cx,f2.cz,34);return}
+  if(D.wvv){var emp=D.wvv;wvClose();if(FM.v&&FM.v.emp!==emp)try{fmLeave(FM.v.emp)}catch(e){}FM.vhb=Date.now();q(db.rpc("farm_visit",{p_owner:emp})).catch(function(){});fmLoad(emp).then(function(v){FM.v=v;FM.t="farm";drawFarm()},function(e){toast(thErr(e))});return}});
 /* ---------- อัปเดต 398: สร้างอวตาร์ของพนักงานเอง (เพศ สีผิว ทรงผม หน้าตา ชุด เครื่องประดับ) + ของประดับพิเศษแลกด้วยของหายาก ---------- */
 var AVT={me:null,mep:null,cache:{},pend:{},spr:{},sprq:{},cat:null,f:"body",cfg:null,use:true};
 var AVSKIN=[0xffe9d6,0xffdcc0,0xf6c9a3,0xe8b48a,0xd9a074,0xbb8156,0x96603a,0x6b4226];
