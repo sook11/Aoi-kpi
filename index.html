@@ -7752,7 +7752,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="412";
+var APPV="413";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
@@ -10496,63 +10496,76 @@ function wvSign(txt,sub,col){var c=document.createElement("canvas"),x=c.getConte
   x.fillStyle=col||"#fff7e0";x.strokeStyle="#7c3a1d";x.lineWidth=6;var r=24,H=c.height;x.beginPath();x.moveTo(r,3);x.arcTo(w-3,3,w-3,H-3,r);x.arcTo(w-3,H-3,3,H-3,r);x.arcTo(3,H-3,3,3,r);x.arcTo(3,3,w-3,3,r);x.fill();x.stroke();
   x.textAlign="center";x.fillStyle="#3b1d0e";x.font="bold 44px Sarabun,Tahoma,sans-serif";x.textBaseline="middle";x.fillText(txt,w/2,sub?42:38);if(sub){x.font="30px Sarabun,Tahoma,sans-serif";x.fillStyle="#7c4a21";x.fillText(sub,w/2,88)}
   var s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:true,transparent:true}));s.scale.set(w/c.height*(sub?3.2:2.2),sub?3.2:2.2,1);s.userData.shared=0;return s}
-function wvWaterTex(){var c=document.createElement("canvas");c.width=c.height=256;var x=c.getContext("2d");x.fillStyle="#1d7fc0";x.fillRect(0,0,256,256);for(var i=0;i<140;i++){x.strokeStyle="rgba(255,255,255,"+(.08+Math.random()*.18)+")";x.lineWidth=1.5+Math.random()*2;var px=Math.random()*256,py=Math.random()*256,l=8+Math.random()*22;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+l/2,py-3,px+l,py);x.stroke()}
-  var t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
-/* สะพานไม้สีสด ยาวตามแกน (dir: "x" หรือ "z") */
-function wvBridge(p,x,z,len,dir,seed){var g=new THREE.Group();g.position.set(x,0,z);if(dir==="z")g.rotation.y=Math.PI/2;p.add(g);var n=Math.round(len/1.1);
-  for(var i=0;i<n;i++){var c=(seed+i)%5===0?WVPAL[(seed+i)%WVPAL.length]:0xb07a45+((i*37)%3)*0x0a0604;var pl=wvBox(len/n-.12,.22,3.4,c,-len/2+(i+.5)*len/n,.62,0,g);pl.rotation.x=(i%2?.02:-.02)}
-  [-1,1].forEach(function(s){for(var i=0;i<=2;i++){var px=-len/2+i*len/2;fm3Mesh(new THREE.CylinderGeometry(.16,.18,2.4,8),0x6b4226,px,.1,s*1.75,g)}wvBox(len,.14,.14,0x8a5a32,0,1.25,s*1.75,g)});return g}
-function wvBuild(){wvLayout();var cv=$("wv-cv"),R=WV.r=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));R.shadowMap.enabled=false;
-  var sc=WV.sc=new THREE.Scene(),night=fmIsNight();sc.background=fm3Sky(night);sc.fog=new THREE.Fog(night?0x1a2650:0xbfe6f5,160,520);
-  sc.add(new THREE.HemisphereLight(0xffffff,0x6aa36a,night?.55:1.0));var dl=new THREE.DirectionalLight(night?0x9db4ff:0xffffff,night?.5:.95);dl.position.set(60,120,40);sc.add(dl);
-  var cam=WV.cam=new THREE.PerspectiveCamera(40,1,.5,900);
-  var wt=WV.wt=wvWaterTex(),W=WV.W+180,H=WV.H+180;wt.repeat.set(W/22,H/22);var water=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshLambertMaterial({map:wt,color:night?0x6a8fc0:0xd8ecf7}));water.rotation.x=-Math.PI/2;water.position.y=-.3;sc.add(water);
-  /* ชายฝั่งรอบหมู่บ้าน */
+/* อัปเดต 413: เร็วขึ้นมาก — ฐานเกาะ/สะพาน/เสา/ใบบัว รวมเป็น InstancedMesh (วาดทีเดียว) · ไม่ใช้รูป texture (บางเครื่องขึ้นดำ) */
+function wvInst(geo,mat,L,par){var n=L.length;if(!n)return null;var m=new THREE.InstancedMesh(geo,mat,n),o=new THREE.Object3D(),c=new THREE.Color();
+  L.forEach(function(a,i){o.position.set(a[0],a[1],a[2]);o.rotation.set(0,a[3]||0,0);o.scale.set(a[4]||1,a[5]||1,a[6]||1);o.updateMatrix();m.setMatrixAt(i,o.matrix);if(a[7]!=null){c.setHex(a[7]);m.setColorAt(i,c)}});
+  m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;(par||WV.sc).add(m);return m}
+/* สะพาน: เก็บชิ้นส่วนลงลิสต์ (แผ่นไม้ เสา ราว) แล้วค่อยสร้างรวม */
+function wvBridgeL(B,x,z,len,dir,seed){var n=Math.round(len/1.1),rz=dir==="z",P=function(lx,lz){return rz?[x+lz,z+lx]:[x+lx,z+lz]};
+  for(var i=0;i<n;i++){var lx=-len/2+(i+.5)*len/n,p=P(lx,0),c=(seed+i)%5===0?WVPAL[(seed+i)%WVPAL.length]:[0xb07a45,0xa86f3c,0xbb8550][i%3];B.pl.push([p[0],.62,p[1],rz?Math.PI/2:0,len/n-.12,1,1,c])}
+  [-1,1].forEach(function(s){for(var k=0;k<=2;k++){var p=P(-len/2+k*len/2,s*1.75);B.po.push([p[0],.1,p[1]])}var q=P(0,s*1.75);B.ra.push([q[0],1.25,q[1],rz?Math.PI/2:0,len,1,1])})}
+function wvBuild(){wvLayout();var cv=$("wv-cv"),dpr=window.devicePixelRatio||1,mob=Math.min(screen.width,screen.height)<820,R=WV.r=new THREE.WebGLRenderer({canvas:cv,antialias:!mob,powerPreference:"high-performance"});R.setPixelRatio(Math.min(mob?1.25:1.75,dpr));
+  var sc=WV.sc=new THREE.Scene(),night=fmIsNight();sc.background=new THREE.Color(night?0x13204a:0x8fd3f5);sc.fog=new THREE.Fog(night?0x13204a:0x8fd3f5,170,480);
+  sc.add(new THREE.HemisphereLight(0xffffff,0x6aa36a,night?.55:.95));var dl=new THREE.DirectionalLight(night?0x9db4ff:0xffffff,night?.45:.8);dl.position.set(60,120,40);sc.add(dl);
+  var cam=WV.cam=new THREE.PerspectiveCamera(40,1,1,700);
+  var W=WV.W+180,H=WV.H+180,water=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshLambertMaterial({color:night?0x24467a:0x1c74b8}));water.rotation.x=-Math.PI/2;water.position.y=-.3;sc.add(water);
   var sand=fm3Mat(0xf1d9a4);[[0,-H/2-6,W+40,14],[0,H/2+6,W+40,14],[-W/2-6,0,14,H+40],[W/2+6,0,14,H+40]].forEach(function(b){fm3Mesh(new THREE.BoxGeometry(b[2],1,b[3]),sand,b[0],0,b[1],sc,false)});
-  var base=new THREE.Group();sc.add(base);WV.base=base;
-  WV.isl=WV.data.map(function(f){return wvIsland(f,base)});
-  /* สะพานในโซน + ทางเดินใหญ่ระหว่างโซน */
+  var GR=[0x5fae3a,0x68b844,0x58a535,0x6fbd4a],tops=[],bases=[],posts=[],me=S.me&&S.me.id;
+  WV.data.forEach(function(f,i){tops.push([f.cx,.15,f.cz,0,1,1,1,GR[i%4]]);bases.push([f.cx,-.35,f.cz]);for(var k=0;k<4;k++)for(var s=-1;s<=1;s+=2){posts.push([f.cx+(k-1.5)*WVS/3.5,-.2,f.cz+s*(WVS/2+.3)]);posts.push([f.cx+s*(WVS/2+.3),-.2,f.cz+(k-1.5)*WVS/3.5])}});
+  WV.tops=wvInst(new THREE.BoxGeometry(WVS,.9,WVS),new THREE.MeshLambertMaterial({color:0xffffff}),tops);
+  wvInst(new THREE.BoxGeometry(WVS+.8,.5,WVS+.8),fm3Mat(0xd8b27a),bases);wvInst(new THREE.CylinderGeometry(.22,.26,1.6,6),fm3Mat(0x6b4226),posts);
+  var B={pl:[],po:[],ra:[]};
   WV.zones.forEach(function(z,zi){z.L.forEach(function(f){var r=z.L.filter(function(o){return o.ri===f.ri&&o.ci===f.ci+1})[0],d=z.L.filter(function(o){return o.ci===f.ci&&o.ri===f.ri+1})[0];
-      if(r)wvBridge(base,f.cx+WVP/2,f.cz,WVP-WVS+1.2,"x",f.ci+f.ri*3);if(d)wvBridge(base,f.cx,f.cz+WVP/2,WVP-WVS+1.2,"z",f.ci*2+f.ri)});
+      if(r)wvBridgeL(B,f.cx+WVP/2,f.cz,WVP-WVS+1.2,"x",f.ci+f.ri*3);if(d)wvBridgeL(B,f.cx,f.cz+WVP/2,WVP-WVS+1.2,"z",f.ci*2+f.ri)});
     var zs=wvSign("🏘️ "+z.dn,z.n+" ฟาร์ม",["#fde68a","#bfdbfe","#bbf7d0","#fecaca","#e9d5ff"][zi%5]);zs.scale.multiplyScalar(2.2);zs.position.set(z.x0+z.w/2,16,z.cz-WVP*.85);sc.add(zs);
-    if(zi>0){var pz=WV.zones[zi-1],a=pz.L[0],b=z.L[0];wvBridge(base,(a.cx+(pz.C-1)*WVP+b.cx)/2,b.cz,b.cx-(a.cx+(pz.C-1)*WVP)-WVS+1.2,"x",zi*7)}});
-  /* เรือ + ใบบัว ในคลอง */
-  WV.boats=[];for(var i=0;i<Math.min(14,WV.data.length/4);i++){var f=WV.data[(i*7)%WV.data.length],bt=new THREE.Group(),hull=wvBox(3.4,.7,1.3,[0xb45309,0x2563eb,0xdc2626,0x16a34a][i%4],0,0,0,bt);wvBox(3,.12,1.1,0xfde68a,0,.38,0,bt);sc.add(bt);bt.userData={x:f.cx+WVP/2,z:f.cz+(i%2?6:-6),ph:i*1.3};WV.boats.push(bt)}
-  for(var k=0;k<60;k++){var f2=WV.data[(k*5)%WV.data.length],lp=new THREE.Mesh(new THREE.CircleGeometry(.9+Math.random()*.6,12,0,Math.PI*1.75),fm3Mat(0x4caf50));lp.rotation.x=-Math.PI/2;lp.rotation.z=Math.random()*6;lp.position.set(f2.cx+(k%2?1:-1)*(WVS/2+1.5+Math.random()*2),-.2,f2.cz+(Math.random()-.5)*16);sc.add(lp)}
-  var ctl=WV.ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFactor=.12;ctl.screenSpacePanning=false;ctl.maxPolarAngle=Math.PI*.42;ctl.minPolarAngle=.35;ctl.minDistance=22;ctl.maxDistance=320;ctl.panSpeed=1.3;
-  var me=WV.data.filter(function(f){return f.e===(S.me&&S.me.id)})[0]||WV.data[0]||{cx:0,cz:0};ctl.target.set(me.cx,0,me.cz);cam.position.set(me.cx+38,52,me.cz+58);ctl.update();
+    if(zi>0){var pz=WV.zones[zi-1],a=pz.L[0],b=z.L[0];wvBridgeL(B,(a.cx+(pz.C-1)*WVP+b.cx)/2,b.cz,b.cx-(a.cx+(pz.C-1)*WVP)-WVS+1.2,"x",zi*7)}});
+  wvInst(new THREE.BoxGeometry(1,.22,3.4),new THREE.MeshLambertMaterial({color:0xffffff}),B.pl);wvInst(new THREE.CylinderGeometry(.16,.18,2.4,6),fm3Mat(0x6b4226),B.po);wvInst(new THREE.BoxGeometry(1,.14,.14),fm3Mat(0x8a5a32),B.ra);
+  /* ใบบัว + ประกายน้ำ */
+  var lil=[];for(var k=0;k<90;k++){var f2=WV.data[(k*5)%WV.data.length];lil.push([f2.cx+(k%2?1:-1)*(WVS/2+1.5+Math.random()*2),-.18,f2.cz+(Math.random()-.5)*16,Math.random()*6,1+Math.random()*.6,1,1+Math.random()*.6])}
+  wvInst(new THREE.CylinderGeometry(.9,.9,.05,10,1,false,0,Math.PI*1.75),fm3Mat(0x4caf50),lil);
+  var sp=[];WV.spk=[];for(var k2=0;k2<160;k2++){var a2=[(Math.random()-.5)*W*.9,-.22,(Math.random()-.5)*H*.9,Math.random()*3,1,1,1];sp.push(a2);WV.spk.push({x:a2[0],z:a2[2],ph:Math.random()*6})}
+  WV.spm=wvInst(new THREE.BoxGeometry(1.6,.02,.18),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.55}),sp);
+  /* ป้ายชื่อ + วงแหวนเกาะเรา */
+  WV.isl=WV.data.map(function(f,i){var I={f:f,det:null,i:i},mine=f.e===me;var lv=fmLv(f.xp).l,sg=wvSign((mine?"⭐ ":"")+nick(f.n),"Lv."+lv+" · ❤️ "+num(f.lk||0),mine?"#fde68a":"#fff7e0");sg.position.set(f.cx,9.5,f.cz-WVS/2+2);sc.add(sg);I.sg=sg;
+    if(mine){var ring=new THREE.Mesh(new THREE.TorusGeometry(WVS*.74,.25,6,48),fm3Mat(0xfde047,{emissive:0x8a6a00}));ring.rotation.x=Math.PI/2;ring.position.set(f.cx,.7,f.cz);sc.add(ring)}return I});
+  WV.boats=[];for(var i=0;i<Math.min(12,WV.data.length/5);i++){var f=WV.data[(i*7)%WV.data.length],bt=new THREE.Group();wvBox(3.4,.7,1.3,[0xb45309,0x2563eb,0xdc2626,0x16a34a][i%4],0,0,0,bt);wvBox(3,.12,1.1,0xfde68a,0,.38,0,bt);sc.add(bt);bt.userData={x:f.cx+WVP/2,z:f.cz+(i%2?6:-6),ph:i*1.3};WV.boats.push(bt)}
+  var ctl=WV.ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFactor=.12;ctl.screenSpacePanning=false;ctl.maxPolarAngle=Math.PI*.42;ctl.minPolarAngle=.35;ctl.minDistance=22;ctl.maxDistance=300;ctl.panSpeed=1.3;
+  var mf=WV.data.filter(function(f){return f.e===me})[0]||WV.data[0]||{cx:0,cz:0};ctl.target.set(mf.cx,0,mf.cz);cam.position.set(mf.cx+30,44,mf.cz+48);ctl.update();
   $("wv-sub").textContent=WV.data.length+" ฟาร์ม · "+WV.zones.length+" โซน · แตะเกาะเพื่อดูฟาร์มเพื่อน";
   $("wv-zones").innerHTML=WV.zones.map(function(z,i){return '<button type="button" data-wvzone="'+i+'">'+esc(z.dn.replace("ตรวจสอบเส้นวงจรขั้นต้น ",""))+' <i>'+z.n+'</i></button>'}).join("");
   cv.addEventListener("pointerdown",function(e){WV.pd=[e.clientX,e.clientY,Date.now()]});cv.addEventListener("pointerup",function(e){var p=WV.pd;if(!p||Math.hypot(e.clientX-p[0],e.clientY-p[1])>8||Date.now()-p[2]>500)return;wvPick(e)});
-  try{if(nyOn())WV.ny=nyInit(sc,{c:[0,0],r0:20,r1:Math.max(60,WV.W/2),h:30,nl:20,ls:1.4,D:80,W:40,y0:20,yr:14,k:1.6,gy:0});if(xmOn())WV.xm=xmInit(sc,{c:[0,0],trees:[],sr:60,sh:40,sv:.1,ss:2.4,ns:2000,sb:90,sh2:50,fs:.8})}catch(e){}
+  try{if(nyOn())WV.ny=nyInit(sc,{c:[0,0],r0:20,r1:Math.max(60,WV.W/2),h:30,nl:12,ls:1.4,D:80,W:40,y0:20,yr:14,k:1.6,gy:0});if(xmOn())WV.xm=xmInit(sc,{c:[0,0],trees:[],sr:60,sh:40,sv:.1,ss:2.4,ns:900,sb:80,sh2:50,fs:.8})}catch(e){}
   WV.lt=performance.now();wvLoop()}
-/* เกาะ 1 ฟาร์ม: ฐาน + ป้ายชื่อ เสมอ · รายละเอียด (บ้าน แปลงผัก ของแต่ง) สร้างเมื่อกล้องเข้าใกล้ */
-function wvIsland(f,par){var g=new THREE.Group();g.position.set(f.cx,0,f.cz);par.add(g);var mine=f.e===(S.me&&S.me.id);
-  var top=new THREE.Mesh(new THREE.BoxGeometry(WVS,.9,WVS),[fm3Mat(0xa97142),fm3Mat(0xa97142),fm3TexMat("grass",[4,4]),fm3Mat(0xa97142),fm3Mat(0xa97142),fm3Mat(0xa97142)]);top.position.y=.15;top.userData.wv=f;g.add(top);
-  wvBox(WVS+.8,.5,WVS+.8,0xd8b27a,0,-.35,0,g);
-  for(var i=0;i<4;i++)for(var s=-1;s<=1;s+=2){fm3Mesh(new THREE.CylinderGeometry(.22,.26,1.6,8),0x6b4226,(i-1.5)*WVS/3.5,-.2,s*(WVS/2+.3),g);fm3Mesh(new THREE.CylinderGeometry(.22,.26,1.6,8),0x6b4226,s*(WVS/2+.3),-.2,(i-1.5)*WVS/3.5,g)}
-  if(mine){var ring=new THREE.Mesh(new THREE.TorusGeometry(WVS*.74,.25,6,48),fm3Mat(0xfde047,{emissive:0x8a6a00}));ring.rotation.x=Math.PI/2;ring.position.y=.7;ring.scale.set(1,1,1);g.add(ring)}
-  var lv=fmLv(f.xp).l,sg=wvSign((mine?"⭐ ":"")+nick(f.n),"Lv."+lv+" · ❤️ "+num(f.lk||0),mine?"#fde68a":"#fff7e0");sg.position.set(0,9.5,-WVS/2+2);g.add(sg);
-  return {f:f,g:g,det:null,top:top}}
-function wvDetail(I){var f=I.f,d=new THREE.Group();I.g.add(d);I.det=d;
+function wvDetail(I){var f=I.f,d=new THREE.Group();d.position.set(f.cx,0,f.cz);WV.sc.add(d);I.det=d;
   var h=new THREE.Group();h.scale.setScalar(.85);h.position.set(-WVS/2+4.6,.6,-WVS/2+4.4);d.add(h);try{fm3House(h)}catch(e){}
   /* แปลงผักแถวหลัง */
   var P=f.pl||[];P.slice(0,12).forEach(function(p,i){var px=-1+(i%6)*2.1,pz=-WVS/2+2.6+Math.floor(i/6)*2.2,soil=wvBox(1.9,.3,1.9,0x7a4a24,px,.75,pz,d);if(p[0]&&p[1]>=1){try{var cg=fm3Crop(p[0],p[1]===2?2:1);cg.scale.setScalar(.75);cg.position.set(px,.9,pz);d.add(cg)}catch(e){}}});
   /* ของแต่ง ตามตำแหน่งในฟาร์มจริง ย่อลงพื้นที่ด้านหน้าเกาะ */
   (f.dc||[]).slice(0,24).forEach(function(c){try{var m=fm3Decor(c[0]);m.scale.multiplyScalar(.8);m.position.set((c[1]-6)*1.45,.6,-2+(c[2]+1)*.95);m.position.x=Math.max(-WVS/2+1,Math.min(WVS/2-1,m.position.x));m.position.z=Math.max(-3,Math.min(WVS/2-1,m.position.z));d.add(m)}catch(e){}});
   /* สัตว์ (ไอคอน) */
-  var EM={chicken:"🐔",cow:"🐄",pig:"🐷",sheep:"🐑",goat:"🐐",duck:"🦆",rabbit:"🐰",horse:"🐴"},ks=Object.keys(f.an||{}).slice(0,4);ks.forEach(function(k,i){try{var s=fm3Emoji(EM[k]||"🐾",1.6);s.position.set(WVS/2-2.2,1.6,-4+i*2.2);d.add(s)}catch(e){}})}
+  var EM={chicken:"🐔",cow:"🐄",pig:"🐷",sheep:"🐑",goat:"🐐",duck:"🦆",rabbit:"🐰",horse:"🐴"},ks=Object.keys(f.an||{}).slice(0,4);ks.forEach(function(k,i){try{var s=fm3Emoji(EM[k]||"🐾",1.6);s.position.set(WVS/2-2.2,1.6,-4+i*2.2);d.add(s)}catch(e){}});try{wvMerge(d)}catch(e){}}
+/* รวมชิ้นส่วนเกาะที่ใช้วัสดุเดียวกันเป็นก้อนเดียว — ลดจำนวนการวาดจาก ~250 เหลือ ~15 ต่อเกาะ */
+function wvMerge(d){d.updateMatrixWorld(true);var inv=new THREE.Matrix4().copy(d.matrixWorld).invert(),B={},keep=[];
+  d.traverse(function(o){if(!o.isMesh||o.isInstancedMesh||Array.isArray(o.material)||o.material.transparent&&o.material.opacity<1||o.isSkinnedMesh){if(o.isSprite||o.isPoints)keep.push(o);return}
+    var g=o.geometry;if(!g||!g.attributes.position)return;g=g.index?g.toNonIndexed():g.clone();if(!g.attributes.normal)g.computeVertexNormals();var mt=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld);g.applyMatrix4(mt);
+    var hasUv=!!g.attributes.uv&&!!o.material.map,k=o.material.uuid+(hasUv?"|uv":"");(B[k]=B[k]||{m:o.material,uv:hasUv,L:[]}).L.push(g);o.userData.wvm=1});
+  var out=new THREE.Group();Object.keys(B).forEach(function(k){var b=B[k],n=0;b.L.forEach(function(g){n+=g.attributes.position.count});var P=new Float32Array(n*3),N=new Float32Array(n*3),U=b.uv?new Float32Array(n*2):null,o=0;
+    b.L.forEach(function(g){P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);if(U&&g.attributes.uv)U.set(g.attributes.uv.array,o*2);o+=g.attributes.position.count;g.dispose()});
+    var G=new THREE.BufferGeometry();G.setAttribute("position",new THREE.BufferAttribute(P,3));G.setAttribute("normal",new THREE.BufferAttribute(N,3));if(U)G.setAttribute("uv",new THREE.BufferAttribute(U,2));out.add(new THREE.Mesh(G,b.m))});
+  var rm=[];d.traverse(function(o){if(o.userData.wvm)rm.push(o)});rm.forEach(function(o){if(o.parent)o.parent.remove(o);if(o.geometry&&!o.userData.shared)o.geometry.dispose()});d.add(out)}
 function wvLoop(){WV.raf=requestAnimationFrame(wvLoop);if(!WV.on||!WV.r)return;if(document.hidden)return;var cv=$("wv-cv"),w=cv.clientWidth,h=cv.clientHeight;
   if(w&&h&&(WV.cw!==w||WV.ch!==h)){WV.cw=w;WV.ch=h;WV.r.setSize(w,h,false);WV.cam.aspect=w/h;WV.cam.fov=Math.min(55,40*Math.pow(Math.max(1,h/w),.5));WV.cam.updateProjectionMatrix()}
-  var n=performance.now(),dt=Math.min(.05,(n-WV.lt)/1000),t=n/1000;WV.lt=n;WV.ctl.update();WV.wt.offset.x=t*.012;WV.wt.offset.y=t*.006;
+  var n=performance.now(),dt=Math.min(.05,(n-WV.lt)/1000),t=n/1000;WV.lt=n;WV.ctl.update();
   /* LOD: สร้างรายละเอียดเกาะใกล้กล้อง (ทีละ 2 เกาะ/เฟรม) ลบเกาะที่ไกล */
-  var tg=WV.ctl.target,dist=WV.cam.position.distanceTo(tg),near=Math.max(60,dist*1.1),built=0;
-  WV.isl.forEach(function(I){var dd=Math.hypot(I.f.cx-tg.x,I.f.cz-tg.z);if(!I.det&&dd<near&&built<2){wvDetail(I);built++}else if(I.det&&dd>near*1.6){I.g.remove(I.det);I.det.traverse(function(o){if(o.geometry&&!o.userData.shared)o.geometry.dispose()});I.det=null}});
+  var tg=WV.ctl.target,dist=WV.cam.position.distanceTo(tg),near=Math.max(36,dist*.62),built=0,nd=0;
+  WV.isl.forEach(function(I){var dd=Math.hypot(I.f.cx-tg.x,I.f.cz-tg.z);I.dd=dd;I.sg.visible=dd<Math.max(90,dist*1.5);if(I.det)nd++});
+  WV.isl.forEach(function(I){if(!I.det&&I.dd<near&&built<1&&nd<9){wvDetail(I);built++;nd++}else if(I.det&&I.dd>near*1.5){WV.sc.remove(I.det);I.det.traverse(function(o){if(o.geometry&&!o.userData.shared)o.geometry.dispose()});I.det=null}});
+  if(WV.spm&&(WV.fr=(WV.fr||0)+1)%3===0){var o=WV.o3||(WV.o3=new THREE.Object3D());WV.spk.forEach(function(p,i){var k=.5+.5*Math.sin(t*1.7+p.ph);o.position.set(p.x+Math.sin(t*.3+p.ph)*2,-.22,p.z);o.rotation.set(0,p.ph,0);o.scale.set(.2+k,1,1);o.updateMatrix();WV.spm.setMatrixAt(i,o.matrix)});WV.spm.instanceMatrix.needsUpdate=true}
   (WV.boats||[]).forEach(function(b){var u=b.userData;b.position.set(u.x+Math.sin(t*.15+u.ph)*1.5,-.1+Math.sin(t*1.6+u.ph)*.08,u.z+Math.sin(t*.25+u.ph)*8);b.rotation.y=Math.PI/2+Math.cos(t*.25+u.ph)*.3;b.rotation.z=Math.sin(t*1.3+u.ph)*.05});
   try{if(WV.ny)nyStep(WV.ny,t,dt,WV.cam);if(WV.xm)xmStep(WV.xm,t,dt,WV.cam)}catch(e){}
   WV.r.render(WV.sc,WV.cam)}
 function wvPick(e){var cv=$("wv-cv"),r=cv.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),rc=new THREE.Raycaster();rc.setFromCamera(v,WV.cam);
-  var H=rc.intersectObjects(WV.isl.map(function(I){return I.top}),false);if(!H.length){$("wv-card").hidden=true;return}wvCard(H[0].object.userData.wv)}
+  var H=WV.tops?rc.intersectObject(WV.tops,false):[];if(!H.length||H[0].instanceId==null){$("wv-card").hidden=true;return}wvCard(WV.data[H[0].instanceId])}
 function wvFly(x,z,d){var tg=WV.ctl.target,cam=WV.cam,from=tg.clone(),off=cam.position.clone().sub(tg),dd=d||70,to=new THREE.Vector3(x,0,z),t0=performance.now();off.setLength(dd);
   var step=function(){var k=Math.min(1,(performance.now()-t0)/700),e=1-Math.pow(1-k,3);tg.lerpVectors(from,to,e);cam.position.copy(tg).add(off);if(k<1&&WV.on)requestAnimationFrame(step)};step()}
 function wvCard(f){var mine=f.e===(S.me&&S.me.id),lv=fmLv(f.xp).l,rd=(f.pl||[]).filter(function(p){return p[1]===2}).length,gr=(f.pl||[]).filter(function(p){return p[1]===1}).length;WV.sel=f;
