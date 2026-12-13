@@ -7767,7 +7767,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="425";
+var APPV="426";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
@@ -10517,7 +10517,7 @@ function twOpen(focus){var box=document.querySelector("#v-farm .fgame");if(!box|
   Promise.all([FM.cat?Promise.resolve(FM.cat):q(db.rpc("farm_cat")).then(function(c){FM.cat=fmCatFix(c);return FM.cat}),fmLoad(),q(db.rpc("farm_stall_market")).catch(function(){return []}),AVT.mep||avLoadMe(),fm3Load(),q(db.rpc("town_decor_list")).catch(function(){return []})]).then(function(r){if(!TW.on)return;FM.d=r[1];TW.market=r[2]||[];TW.td=r[5]||[];TW.edit=false;TW.sel=null;TW.place=null;twBuild();twRtOpen();
     if(TW.focus){var N=TW.npcs.filter(function(x){return x.k===TW.focus})[0];if(N)twGo(N)}},function(e){toast(thErr(e));twClose()})}
 function twClose(){if(!TW.on)return;TW.on=false;cancelAnimationFrame(TW.raf);twRtClose();var el=$("tw-root");if(el)el.remove();$("v-farm").classList.remove("tw-on");
-  if(TW.sc)TW.sc.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.isSprite&&o.material.map)o.material.map.dispose()});try{if(TW.r)TW.r.dispose()}catch(e){}TW.r=TW.sc=TW.cam=TW.ctl=null;TW.others={};TW.booths=[];TW.npcs=[];TW.pick=[];TW.col=[];TW.walkers=[];TW.wHits=[];TW.fx=[];TW.curW=null;
+  if(TW.sc)TW.sc.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.isSprite&&o.material.map)o.material.map.dispose()});try{if(TW.r)TW.r.dispose()}catch(e){}TW.r=TW.sc=TW.cam=TW.ctl=null;TW.others={};TW.booths=[];TW.npcs=[];TW.pick=[];TW.col=[];TW.walkers=[];TW.wHits=[];TW.fx=[];TW.curW=null;TW.arch=null;
   if(FM.t==="stall"||FM.t==="market"){FM.t="farm";try{fmSheet()}catch(e){}}fmLoad().then(function(d){FM.d=d;FM.keep=true;drawFarm()},function(){})}
 /* ฉาก: ลานตลาดหิน น้ำพุกลาง แผงพ่อค้า 4 แผง แผงผู้เล่นเป็นวง บ้านรอบนอก */
 function twBuild(){var cv=$("tw-cv"),mob=Math.min(screen.width,screen.height)<820,R=TW.r=new THREE.WebGLRenderer({canvas:cv,antialias:!mob});R.setPixelRatio(Math.min(mob?1.5:2,window.devicePixelRatio||1));
@@ -10622,7 +10622,7 @@ function twLoop(){TW.raf=requestAnimationFrame(twLoop);if(!TW.on||!TW.r||documen
   twSend(mv);if(!TW.ht||t-TW.ht>2){TW.ht=t;twHud();if(twSig()!==TW.bsig)twBooths()}
   TW.r.render(TW.sc,TW.cam)}
 /* ออนไลน์: ช่อง realtime ส่งตำแหน่งตัวเอง เห็นเพื่อนในตลาด */
-function twRtOpen(){twRtClose();if(!db.channel||!S.me)return;try{TW.rt=db.channel("aoi-town",{config:{broadcast:{self:false}}}).on("broadcast",{event:"d"},function(){if(!TW.on)return;q(db.rpc("town_decor_list")).then(function(L){TW.td=L||[];twDecorBuild()},function(){})}).on("broadcast",{event:"p"},function(m){var d=m&&m.payload;if(!d||!d.id||d.id===S.me.id||!TW.on)return;if(d.bye){twDrop(d.id);return}
+function twRtOpen(){twRtClose();if(!db.channel||!S.me)return;try{TW.rt=db.channel("aoi-town",{config:{broadcast:{self:false}}}).on("broadcast",{event:"w"},function(m){var d=m&&m.payload;if(!TW.on||!d)return;twArch();twConfetti(0,11,10);sfx("yay");toast("💒 "+(d.n||"เพื่อน")+" แต่งงานกับ "+(d.p||"")+" ที่ตลาด! ยินดีด้วย 🎉")}).on("broadcast",{event:"d"},function(){if(!TW.on)return;q(db.rpc("town_decor_list")).then(function(L){TW.td=L||[];twDecorBuild()},function(){})}).on("broadcast",{event:"p"},function(m){var d=m&&m.payload;if(!d||!d.id||d.id===S.me.id||!TW.on)return;if(d.bye){twDrop(d.id);return}
     var o=TW.others[d.id];if(!o){o=TW.others[d.id]={id:d.id,x:d.x,z:d.z,ry:d.r||0,K:{t:0}};twSpawn(o,d.n);twHud();if(d.hi)twSend(true,true)}o.tx=d.x;o.tz=d.z;if(!o.mvd)o.ry=d.r||o.ry;o.at=Date.now()}).subscribe(function(st){if(st==="SUBSCRIBED")twSend(true,true)})}catch(e){TW.rt=null}}
 function twRtClose(){if(TW.rt){try{TW.rt.send({type:"broadcast",event:"p",payload:{id:S.me&&S.me.id,bye:1}})}catch(e){}try{db.removeChannel(TW.rt)}catch(e){}TW.rt=null}}
 function twSend(mv,force,hi){if(!TW.rt||!S.me||!TW.p)return;var nw=Date.now();if(!force&&!(mv&&nw-(TW.st||0)>160)&&nw-(TW.st||0)<4000)return;TW.st=nw;
@@ -10704,7 +10704,7 @@ var TWNID=["ploy","ton","fah","jay","yaima","lungchom"],TWNCFG={ploy:{g:"f",sk:1
 var TWTALK=["วันนี้อากาศดีจังเลยเนอะ","ทำฟาร์มเหนื่อยไหม? พักบ้างนะ","ดีใจที่ได้คุยด้วยนะ ☺️","เมื่อวานฝันถึงทุ่งดอกไม้เลย","ชอบมาเดินตลาดตอนเย็น ๆ","เธอเป็นคนตลกดีนะ 555"];
 function twLvTxt(a,date){return a>=100?(date?"💗 คนพิเศษ (พร้อมขยับสถานะ)":"🤝 เพื่อนรักกัน"):a>=80?(date?"💓 แอบปลื้ม":"🤝 สนิทมาก"):a>=50?"😊 เพื่อนสนิท":a>=20?"🙂 เพื่อน":"👋 คนรู้จัก"}
 function twBond(id){return (TW.bonds||{})[id]||{aff:0,today:0}}
-function twWTag(w){var c=(TW.ncat&&TW.ncat.npcs||{})[w.id]||{},b=twBond(w.id);if(w.tag){w.m.remove(w.tag);w.tag.material.map.dispose()}w.tag=twTag((c.n||w.id)+(b.aff?" "+(c.date?"💗":"🤝")+b.aff:""),{sz:.38,bg:c.date?"#fce7f3":"#e0f2fe",bd:c.date?"#be185d":"#0369a1"});w.tag.position.y=2.3;w.m.add(w.tag)}
+function twWTag(w){var c=(TW.ncat&&TW.ncat.npcs||{})[w.id]||{},b=twBond(w.id);if(w.tag){w.m.remove(w.tag);w.tag.material.map.dispose()}w.tag=twTag((c.n||w.id)+(b.status==="married"?" 💍คู่ชีวิต":b.status==="partner"?" 💞แฟน":b.aff?" "+(c.date?"💗":"🤝")+b.aff:""),{sz:.38,bg:c.date?"#fce7f3":"#e0f2fe",bd:c.date?"#be185d":"#0369a1"});w.tag.position.y=2.3;w.m.add(w.tag)}
 function twHearts(par,y){for(var i=0;i<5;i++){var h=twEmo(i%2?"💗":"❤️",.45);h.position.set((Math.random()-.5)*.8,y,(Math.random()-.5)*.8);h.userData.v=[(Math.random()-.5)*.6,1.2+Math.random()*.6];par.add(h);(function(h){var t0=performance.now();TW.fx=TW.fx||[];TW.fx.push(function(){var a=(performance.now()-t0)/1000;h.position.y=y+a*h.userData.v[1];h.position.x+=h.userData.v[0]*.016;h.material.opacity=Math.max(0,1-a/1.6);if(a>1.6){par.remove(h);h.material.map.dispose();return false}return true})})(h)}}
 function twNpcSheet(w){var sh=$("tw-sheet"),c=(TW.ncat&&TW.ncat.npcs||{})[w.id]||{},b=twBond(w.id),lim=(TW.ncat||{}).limit||3,left=Math.max(0,lim-(b.today||0)),it=(FM.d&&FM.d.items)||{};TW.curW=w;
   var likes=(c.likes||[]).map(function(k){return twIt(k).e}).join(" ");
@@ -10712,9 +10712,9 @@ function twNpcSheet(w){var sh=$("tw-sheet"),c=(TW.ncat&&TW.ncat.npcs||{})[w.id]|
     sh.innerHTML='<div class="wv-ch"><span class="wv-av0">🎁</span><div><b>เลือกของขวัญให้'+esc(c.n)+'</b><small>'+(b.aff>=20?'รู้แล้วว่าชอบ: '+likes:'ยังไม่รู้ว่าชอบอะไร ลองให้ดูนะ')+' · ให้ 1 ชิ้น</small></div><button type="button" class="wv-x" data-twg="back">←</button></div><div class="tw-pal">'+
       (keys.length?keys.map(function(k){var o=twIt(k),lk=b.aff>=20&&(c.likes||[]).indexOf(k)>=0;return '<button type="button" class="tw-pi'+(lk?' on':'')+'" data-twgift="'+k+'"><span>'+o.e+'</span><small>'+esc(o.n)+' ×'+it[k]+(lk?' ❤️':'')+'</small></button>'}).join(""):'<p class="sub">ยังไม่มีของในยุ้งฉาง</p>')+'</div>';sh.hidden=false;return}
   sh.innerHTML='<div class="wv-ch"><span class="wv-av0">'+(c.date?"💕":"🤝")+'</span><div><b>'+esc(c.n)+' · '+c.age+' ปี</b><small>'+esc(c.bio||"")+'</small></div><button type="button" class="wv-x" data-twg="close">✕</button></div>'+
-    '<div class="tw-bond"><div class="tw-bar"><i style="width:'+b.aff+'%"></i></div><small>'+twLvTxt(b.aff,c.date)+' · ความสนิท '+b.aff+'/100 · วันนี้คุยได้อีก '+left+'/'+lim+' ครั้ง</small></div>'+
+    '<div class="tw-bond"><div class="tw-bar"><i style="width:'+b.aff+'%"></i></div><small>'+(b.status==="married"?"💍 คู่ชีวิตของคุณ":b.status==="partner"?"💞 แฟนของคุณ":twLvTxt(b.aff,c.date))+' · ความสนิท '+b.aff+'/100 · วันนี้คุยได้อีก '+left+'/'+lim+' ครั้ง</small></div>'+
     '<div class="tw-edrow"><button type="button" class="sm" data-twg="talk"'+(left?'':' disabled')+'>💬 คุย</button><button type="button" class="sm primary" data-twg="gift"'+(left?'':' disabled')+'>🎁 ให้ของขวัญ</button><button type="button" class="sm" data-twg="walk"'+(left&&b.aff>=30?'':' disabled')+'>🌸 ชวนเดินเล่น'+(b.aff<30?' (30❤️)':'')+'</button></div>'+
-    (c.date&&b.aff>=100?'<p class="sub" style="margin:6px 0 0">💍 สนิทกันมากแล้ว! การขอเป็นแฟนและแต่งงานกำลังจะมาในอัปเดตถัดไป</p>':'');sh.hidden=false}
+    (c.date&&b.status==="married"?'<div class="tw-edrow"><button type="button" class="sm" data-twg="party">🎉 ฉลองวันแต่งงานอีกครั้ง</button></div><p class="sub" style="margin:6px 0 0">🏡 การย้ายมาอยู่บ้านในฟาร์ม บ้านคู่ และลูก/สัตว์เลี้ยงครอบครัว กำลังจะมาในอัปเดตถัดไป</p>':c.date&&b.status==="partner"?'<div class="tw-edrow"><button type="button" class="primary" data-twg="propose">💍 ซื้อแหวนแล้วขอแต่งงาน · 🪙 5,000</button></div>':c.date&&b.aff>=100&&!twHasPartner()?'<div class="tw-edrow"><button type="button" class="primary" data-twg="confess">💌 สารภาพรัก</button></div>':c.date&&b.aff>=100?'<p class="sub" style="margin:6px 0 0">คุณมีแฟน/คู่ชีวิตแล้ว — '+esc(c.n)+'เป็นเพื่อนที่ดีของคุณนะ</p>':c.date&&b.aff>=80?'<p class="sub" style="margin:6px 0 0">💓 สนิทถึง 100 แล้วจะสารภาพรักได้</p>':'');sh.hidden=false}
 async function twNpcAct(act,item,btn){var w=TW.curW;if(!w||TW.busy)return;TW.busy=true;if(btn)btn.disabled=true;var c=(TW.ncat.npcs||{})[w.id]||{};
   try{var r=await q(db.rpc("npc_act",{p_npc:w.id,p_act:act,p_item:item||null}));TW.bonds=r.bonds||TW.bonds;if(item&&FM.d.items)FM.d.items[item]=Math.max(0,(FM.d.items[item]||0)-1);
     w.K.wave=1.6;twHearts(w.m,2);sfx("yay");var say=act==="gift"?(r.liked?"ว้าว! ชอบมากเลย ขอบคุณนะ 💗":"ขอบใจนะ น่ารักจัง"):act==="walk"?"ไปเดินเล่นกัน~ 🌸":TWTALK[Math.floor(Math.random()*TWTALK.length)];twBubble(w.m,say,2.9);toast((c.date?"💗":"🤝")+" "+c.n+" สนิทขึ้น +"+r.add+" ("+r.aff+"/100)");
@@ -10725,6 +10725,29 @@ document.addEventListener("click",function(ev){var t=ev.target.closest&&ev.targe
   var a=D.twg;if(a==="close"){$("tw-sheet").hidden=true;if(TW.curW){TW.curW.talk=false;TW.curW.wait=1}TW.curW=null;TW.gpick=false;return}
   if(a==="back"){TW.gpick=false;twNpcSheet(TW.curW);return}if(a==="gift"){TW.gpick=true;twNpcSheet(TW.curW);return}
   if(a==="talk"||a==="walk")twNpcAct(a,null,t)});
+/* ---- 426: 💌 สารภาพรัก → 💞 แฟน → 💍 ขอแต่งงาน + 💒 พิธีแต่งงานกลางตลาด (เพื่อนออนไลน์เห็นด้วย) ---- */
+function twHasPartner(){var B=TW.bonds||{};return Object.keys(B).some(function(k){return B[k].status==="partner"||B[k].status==="married"})}
+function twConfetti(cx,cz,dur){var n=140,g=new THREE.Group();TW.sc.add(g);var C=[0xf472b6,0xfacc15,0x60a5fa,0x34d399,0xf87171,0xffffff,0xc084fc];for(var i=0;i<n;i++){var p=new THREE.Mesh(new THREE.PlaneGeometry(.18,.28),new THREE.MeshBasicMaterial({color:C[i%C.length],side:THREE.DoubleSide}));p.position.set(cx+(Math.random()-.5)*12,6+Math.random()*8,cz+(Math.random()-.5)*12);p.userData.v=[(Math.random()-.5)*.6,-(1+Math.random()*1.4),Math.random()*6];g.add(p)}
+  var t0=performance.now();TW.fx=TW.fx||[];TW.fx.push(function(){var a=(performance.now()-t0)/1000;g.children.forEach(function(p){var v=p.userData.v;p.position.x+=v[0]*.016;p.position.y+=v[1]*.016;p.rotation.x+=v[2]*.016;p.rotation.y+=v[2]*.012;if(p.position.y<.05)p.position.y=6+Math.random()*6});if(a>dur){TW.sc.remove(g);g.traverse(function(o){if(o.geometry)o.geometry.dispose()});return false}return true})}
+function twArch(){if(TW.arch)return;var g=new THREE.Group();g.position.set(0,0,10.6);TW.sc.add(g);TW.arch=g;var W=twM(0xffffff),R=[0xf472b6,0xfb7185,0xfde68a,0xffffff];
+  [-2.1,2.1].forEach(function(x){twCyl(.16,.2,3.2,0xffffff,x,1.6,0,g,8)});var a=new THREE.Mesh(new THREE.TorusGeometry(2.1,.18,8,24,Math.PI),W);a.position.y=3.2;g.add(a);
+  for(var i=0;i<18;i++){var t=i/17*Math.PI,f=new THREE.Mesh(new THREE.SphereGeometry(.26,8,6),twM(R[i%4]));f.position.set(Math.cos(t)*2.1,3.2+Math.sin(t)*2.1,0);g.add(f)}for(var j=0;j<10;j++){[-2.1,2.1].forEach(function(x){var f2=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),twM(R[j%4]));f2.position.set(x+(j%2?.15:-.15),.4+j*.3,.1);g.add(f2)})}
+  var cp=new THREE.Mesh(new THREE.PlaneGeometry(1.8,7),twM(0xdc2626));cp.rotation.x=-Math.PI/2;cp.position.set(0,.14,3.6);g.add(cp);var lb=twTag("💒 งานแต่งงาน",{bg:"#fff1f2",bd:"#e11d48",fg:"#9f1239",sz:.6});lb.position.set(0,5.9,0);g.add(lb)}
+function twWedding(w){var P=TW.p,c=(TW.ncat.npcs||{})[w.id]||{};twArch();sfx("yay");
+  P.x=-.8;P.z=11.2;P.tx=null;P.ry=0;w.follow=0;TW.ctl.target.set(-.8,1.2,11.2);TW.cam.position.set(0,6.5,22.5);TW.ctl.update();w.talk=true;w.x=.8;w.z=11.2;w.ry=Math.PI;
+  (TW.walkers||[]).forEach(function(o,i){if(o===w)return;var sd=i%2?1:-1,rw=i>>1;o.tx=sd*(2.9+rw*.5);o.tz=12.4+rw*1.6;o.bd=1e9;o.bt=performance.now()/1000+30;o.wait=15;setTimeout(function(){o.K.wave=3;twBubble(o.m,["ยินดีด้วยจ้า!! 🎉","เจ้าบ่าวเจ้าสาวสวยหล่อมาก!","ขอให้รักกันนาน ๆ นะ 💗"][i%3],2.9)},2500+i*500)});
+  TW.npcs.forEach(function(N){N.K.wave=3});setTimeout(function(){twBubble(w.m,"รักนะ 💍 จากนี้ไปเราจะอยู่ด้วยกันตลอดไป",2.9);twHearts(w.m,2);twHearts(TW.me,2)},800);twConfetti(0,11,14);
+  try{TW.rt&&TW.rt.send({type:"broadcast",event:"w",payload:{n:nick(S.me&&S.me.display_name)||"",p:c.n||""}})}catch(e){}
+  setTimeout(function(){w.talk=false},9000)}
+async function twBondDo(fn,w,btn){if(TW.busy)return;TW.busy=true;if(btn)btn.disabled=true;var c=(TW.ncat.npcs||{})[w.id]||{};
+  try{TW.bonds=await q(db.rpc(fn,{p_npc:w.id}))||TW.bonds;twWTag(w);
+    if(fn==="npc_confess"){sfx("yay");twHearts(w.m,2);twHearts(w.m,2.4);w.K.wave=2;twBubble(w.m,"ฉันก็ชอบเธอเหมือนกัน... เป็นแฟนกันนะ 💞",2.9);toast("💞 "+c.n+" ตกลงเป็นแฟนกับคุณแล้ว! +50 XP")}
+    else{toast("💍 "+c.n+" ตอบตกลงแต่งงาน! เริ่มพิธีที่หน้าน้ำพุ +200 XP");$("tw-sheet").hidden=true;twWedding(w)}}catch(e){sfx("error");toast(thErr(e))}
+  TW.busy=false;if(fn==="npc_confess")twNpcSheet(w)}
+document.addEventListener("click",function(ev){var t=ev.target.closest&&ev.target.closest('[data-twg="confess"],[data-twg="propose"],[data-twg="party"]');if(!t||!TW.on||!TW.curW)return;var a=t.dataset.twg,w=TW.curW;
+  if(a==="confess"){twBondDo("npc_confess",w,t);return}
+  if(a==="propose"){if(!armed(t,"แตะอีกครั้ง ซื้อแหวน 🪙5,000 แล้วขอแต่งงาน"))return;twBondDo("npc_propose",w,t);return}
+  if(a==="party"){$("tw-sheet").hidden=true;twWedding(w)}},true);
 /* ปิดการขายในฟาร์ม: ร้านริมทาง/ตลาด/ขายปลา → พาไปตลาดหมู่บ้าน */
 document.addEventListener("click",function(ev){var t=ev.target.closest&&ev.target.closest('[data-fmt="stall"],[data-fmt="market"],[data-fk="sell"]');if(!t||TW.on)return;
   ev.stopPropagation();ev.preventDefault();var fish=t.dataset.fk==="sell";
