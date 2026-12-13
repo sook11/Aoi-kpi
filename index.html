@@ -472,7 +472,7 @@ details.trlink>summary{cursor:pointer}
 .cl-all{font-size:16px;padding:12px 22px}
 .cl-lock{background:#fffbeb;color:#3b1d0e;border:3px solid #b45309;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;text-align:center;width:100%;box-sizing:border-box}
 .cl-lock b{font-size:18px}.cl-lock small{color:#7c4a21}
-.cl-sheet{bottom:84px}.cl-tabs{position:absolute;left:50%;transform:translateX(-50%);top:62px;display:flex;gap:4px;background:rgba(20,12,6,.78);border:1px solid #a16207;border-radius:999px;padding:4px;z-index:2}.cl-tabs button{border:0;background:transparent;color:#fde68a;font:inherit;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}.cl-tabs button.on{background:#fbbf24;color:#422006}@media(max-width:640px){.cl-tabs{top:98px}.cl-tabs button{padding:6px 10px}}.cl-bot .cl-all.ghost{background:rgba(20,12,6,.85);color:#fde68a;border:1px solid #a16207}
+.cl-sheet{bottom:84px}#tw-root{position:absolute;inset:0;z-index:41;background:#9bd4f5;overflow:hidden;user-select:none;-webkit-user-select:none;font-family:inherit}#tw-cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}#tw-root .wv-top{z-index:2}.tw-hint{position:absolute;left:50%;transform:translateX(-50%);bottom:18px;background:rgba(15,23,42,.72);color:#fff;font-size:13px;font-weight:700;padding:7px 14px;border-radius:999px;pointer-events:none;white-space:nowrap}.tw-sheet{max-height:58%;overflow:auto;z-index:3}.tw-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}.tw-row{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #fcd34d;border-radius:12px;padding:6px 8px}.tw-row>div{flex:1;min-width:0}.tw-row b{display:block;font-size:14px}.tw-row small{color:#92400e;font-size:12px}.tw-row .sm{white-space:nowrap;padding:5px 9px;font-size:12px}.tw-e{font-size:24px}#v-farm.tw-on #fm-sheet{z-index:60}.fchalf,.fhalfb{display:none!important}.cl-tabs{position:absolute;left:50%;transform:translateX(-50%);top:62px;display:flex;gap:4px;background:rgba(20,12,6,.78);border:1px solid #a16207;border-radius:999px;padding:4px;z-index:2}.cl-tabs button{border:0;background:transparent;color:#fde68a;font:inherit;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}.cl-tabs button.on{background:#fbbf24;color:#422006}@media(max-width:640px){.cl-tabs{top:98px}.cl-tabs button{padding:6px 10px}}.cl-bot .cl-all.ghost{background:rgba(20,12,6,.85);color:#fde68a;border:1px solid #a16207}
 .cl-kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:10px;max-height:46vh;overflow:auto}
 .cl-k{display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid #d6a35c;background:#fff7e6;border-radius:14px;padding:8px 6px;font:inherit;cursor:pointer;color:#3b1d0e}
 .cl-k span{font-size:30px}.cl-k b{font-size:14px}.cl-k small{font-size:11.5px;color:#7c4a21;text-align:center}.cl-k i{font-style:normal;font-weight:700;color:#92400e;font-size:13px}
@@ -6752,7 +6752,7 @@ function fmHud(){setTimeout(fmPost,40);setTimeout(fmDockFit,0);var d=FM.d,v=FM.v
   var nItems=0,it=d.items||{};Object.keys(it).forEach(function(k){nItems+=it[k]});
   var ci=fmCapInfo(),nOrd=fmOrdReady();
   /* อัปเดต 320: ปุ่มไม่บังวิว — แถวล่างขวาเฉพาะปุ่มหลัก ที่เหลือรวมไว้ใน ⋯ */
-  var P=(FM.ord?'<button type="button" class="fbig ford-btn" data-fmt="orders"><span>🚚</span><small>คำสั่งซื้อ</small>'+(nOrd?'<i>'+nOrd+'</i>':'')+'</button>':'')+'<button type="button" class="fbig" data-fmt="barn"><span>🏚️</span><small>ยุ้งฉาง</small>'+(ci.cap&&ci.free<1?'<i class="full">เต็ม</i>':nItems?'<i>'+nItems+'</i>':'')+'</button><button type="button" class="fbig flake-btn" data-fmlake="1"><span>🎣</span><small>ตกปลา</small></button><button type="button" class="fbig fwv-btn" data-fmwv="1"><span>🗺️</span><small>หมู่บ้าน</small></button><button type="button" class="fbig fshop-btn" data-fmshopm="1"><span>🛒</span><small>ร้านค้า</small></button>';
+  var P=(FM.ord?'<button type="button" class="fbig ford-btn" data-fmt="orders"><span>🚚</span><small>คำสั่งซื้อ</small>'+(nOrd?'<i>'+nOrd+'</i>':'')+'</button>':'')+'<button type="button" class="fbig" data-fmt="barn"><span>🏚️</span><small>ยุ้งฉาง</small>'+(ci.cap&&ci.free<1?'<i class="full">เต็ม</i>':nItems?'<i>'+nItems+'</i>':'')+'</button><button type="button" class="fbig flake-btn" data-fmlake="1"><span>🎣</span><small>ตกปลา</small></button><button type="button" class="fbig fwv-btn" data-fmwv="1"><span>🏘️</span><small>ตลาด</small></button><button type="button" class="fbig fshop-btn" data-fmshopm="1"><span>🛒</span><small>ร้านค้า</small></button>';
   var M='<button type="button" class="fbig" data-fmt="friends"><span>👫</span><small>เพื่อน</small></button><button type="button" class="fbig fvl-btn" data-fmvl="1"><span>🏰</span><small>เมืองลับ</small></button><button type="button" class="fbig fquiz-btn" data-tab="quiz"><span>🏆</span><small>แชมป์</small></button>'+(d.decor.length?'<button type="button" class="fbig" data-fmedit="on"><span>✏️</span><small>จัดฟาร์ม</small></button>':'')+(S.admin?'<button type="button" class="fbig fgift-btn" data-fmt="gift"><span>🎁</span><small>มอบของ</small></button><button type="button" class="fbig" data-fmt="glb"><span>📦</span><small>ส่งออก 3D</small></button>':'');
   h+='<div class="fdock frow">'+P+'<button type="button" class="fbig fmore-btn'+(FM.more?' on':'')+'" data-fmmore="1" aria-label="เมนูเพิ่มเติม"><span>'+(FM.more?'✕':'⋯')+'</span><small>'+(FM.more?'ปิด':'เพิ่มเติม')+'</small></button><div class="fmorepop"'+(FM.more?'':' hidden')+'>'+M+'</div></div>';
   return h}
@@ -7767,7 +7767,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="418";
+var APPV="419";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
@@ -7788,7 +7788,7 @@ function fm3Mount(){var box=$("fm-world");if(!box)return false;box.innerHTML='<d
   ctl.addEventListener("change",function(){FM3.target=ctl.target.clone();var t=ctl.target;var L=Math.max(46,(FM3.F||58)-12);t.x=Math.max(-L,Math.min(L,t.x));t.z=Math.max(-L,Math.min(L,t.z));t.y=0/* อัปเดต 261: เลื่อนกล้องไปดูที่ดินใหม่ได้ทั้งแผนที่ */});
   fm3Pointer(cv);fm3Resize();FM3.ready=true;if(!FM3.raf)fm3Loop();return true}
 function fm3Resize(){if(!FM3.renderer)return;var w=$("fm-win");if(!w)return;var W=w.clientWidth,H=w.clientHeight;if(!W||!H)return;FM3.renderer.setSize(W,H,false);FM3.cam.aspect=W/H;FM3.cam.fov=Math.min(50,32*Math.pow(Math.max(1,H/W),.5));FM3.cam.updateProjectionMatrix()}
-function fm3Loop(){FM3.raf=requestAnimationFrame(fm3Loop);if(!FM3.on||FK.on||WV.on||CL.on||S.tab!=="farm"||document.hidden||!FM3.renderer)return;var t=performance.now()/1000,dt=Math.min(.05,t-(FM3.lt||t));FM3.lt=t;
+function fm3Loop(){FM3.raf=requestAnimationFrame(fm3Loop);if(!FM3.on||FK.on||WV.on||CL.on||TW.on||S.tab!=="farm"||document.hidden||!FM3.renderer)return;var t=performance.now()/1000,dt=Math.min(.05,t-(FM3.lt||t));FM3.lt=t;
   if(FM3.tp)fm3TPStep(dt);else FM3.ctl.update();if(FM3.blades)FM3.blades.rotation.z+=dt*1.2;(FM3.ducks||[]).forEach(function(d){var a=t*.3+d.o;d.g.position.set(d.c[0]+Math.cos(a)*1.8,.05,d.c[1]+Math.sin(a)*.9);d.g.rotation.y=-(a+Math.PI/2)});
   (FM3.bubs||[]).forEach(function(b,i){b.children[0].position.y=Math.sin(t*3+i)*.08});
   if(FM3.dyn)FM3.dyn.traverse(function(o){if(o.userData.wheel)o.rotation.z+=dt*.3;if(o.userData.spin)o.scale.y=1+Math.sin(t*4)*.15;if(o.userData.ffx)fm3FountStep(o,t)});
@@ -10491,6 +10491,146 @@ function xmStep(S,t,dt,cam){if(!S||!cam)return;var o=S.o,night=false;try{night=f
   /* ซานต้าบินวน */
   var V=nyView(cam,0),cx=cam.position.x+V.f.x*V.g,cz=cam.position.z+V.f.z*V.g;S.cc=S.cc||[cx,cz];S.cc[0]+=(cx-S.cc[0])*Math.min(1,dt*.8);S.cc[1]+=(cz-S.cc[1])*Math.min(1,dt*.8);var sl=S.sleigh,ang=t*(o.sv||.08),R=Math.min(o.sr,V.g*.4);sl.scale.setScalar(Math.max(.6,Math.min(o.ss,V.g*.026)));sl.position.set(S.cc[0]+Math.cos(ang)*R,V.h*.5+Math.sin(t*.7)*1.5,S.cc[1]+Math.sin(ang)*R);sl.rotation.y=-(ang+Math.PI/2);sl.rotation.z=Math.sin(t*.7)*.06;
   sl.userData.deer.forEach(function(d,k){d.position.y=.55+Math.sin(t*6+k)*.08;d.userData.legs.forEach(function(lp){lp.rotation.z=Math.sin(t*10+k+lp.userData.o)*.7})})}
+/* ---------- อัปเดต 419: 🏘️ ตลาดหมู่บ้านออนไลน์ — เดินอวตาร์ เห็นเพื่อนออนไลน์ ขายของกับพ่อค้าแม่ค้า (เต็มราคา) หรือตั้งแผงขายให้เพื่อน ---------- */
+var TW={on:false,others:{},booths:[],npcs:[],pick:[],col:[],mc:{}};
+var TWNPC=[
+  {k:"veg",n:"ป้าแดง",t:"แผงผักผลไม้",e:"🥬",col:0x16a34a,a:-2.36,cfg:{g:"f",sk:3,hc:1,tc:3,bc:11}},
+  {k:"fish",n:"ลุงสมปอง",t:"แผงปลาสด",e:"🐟",col:0x0284c7,a:-.79,cfg:{g:"m",sk:4,hc:6,tc:5,bc:12}},
+  {k:"food",n:"น้าแจ่ม",t:"แผงของสด·แปรรูป",e:"🥛",col:0xea580c,a:.79,cfg:{g:"f",sk:2,hc:3,tc:1,bc:11}},
+  {k:"rare",n:"เถ้าแก่ทอง",t:"รับซื้อวัสดุ·ของหายาก",e:"💎",col:0x7c3aed,a:2.36,cfg:{g:"m",sk:2,hc:0,tc:7,bc:11}}];
+var TWAWN=[0xef4444,0xf59e0b,0x22c55e,0x3b82f6,0xa855f7,0xec4899,0x14b8a6,0xf97316];
+function twM(c,o){var k=c+"|"+(o?JSON.stringify(o):"");if(!TW.mc[k]){var p={color:c};if(o)Object.assign(p,o);TW.mc[k]=new THREE.MeshLambertMaterial(p)}return TW.mc[k]}
+function twBox(w,h,d,c,x,y,z,p){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==="number"?twM(c):c);m.position.set(x,y,z);p.add(m);return m}
+function twCyl(r1,r2,h,c,x,y,z,p,seg){var m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg||10),typeof c==="number"?twM(c):c);m.position.set(x,y,z);p.add(m);return m}
+function twKind(k){var c=FM.cat||{};if((c.fish||{})[k])return "fish";if((c.crops||{})[k])return "veg";var p=(c.products||{})[k];if(!p)return null;if(p.mat||p.rare||/^(r_|m_)/.test(k))return "rare";var fr=Object.keys(c.decor||{}).some(function(d){return (c.decor[d]||{}).fruit===k});return fr?"veg":"food"}
+function twPrice(k){var c=FM.cat||{};return +((((c.crops||{})[k]||{}).sell)||(((c.products||{})[k]||{}).sell)||(((c.fish||{})[k]||{}).sell)||0)}
+function twIt(k){var c=FM.cat||{};return (c.crops||{})[k]||(c.products||{})[k]||(c.fish||{})[k]||{n:k,e:"📦"}}
+function twTag(txt,o){o=o||{};var c=document.createElement("canvas"),x=c.getContext("2d"),fs=o.fs||34;x.font="bold "+fs+"px Sarabun,Tahoma,sans-serif";var w=Math.ceil(x.measureText(txt).width)+36,h=fs+22;c.width=w;c.height=h;x=c.getContext("2d");
+  x.fillStyle=o.bg||"rgba(255,255,255,.92)";x.strokeStyle=o.bd||"#334155";x.lineWidth=4;var r=h/2-2;x.beginPath();x.moveTo(r,2);x.arcTo(w-2,2,w-2,h-2,r);x.arcTo(w-2,h-2,2,h-2,r);x.arcTo(2,h-2,2,2,r);x.arcTo(2,2,w-2,2,r);x.fill();x.stroke();
+  x.fillStyle=o.fg||"#0f172a";x.font="bold "+fs+"px Sarabun,Tahoma,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(txt,w/2,h/2+2);
+  var s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));s.renderOrder=8;var sz=o.sz||.55;s.scale.set(w/h*sz,sz,1);return s}
+function twEmo(e,sz){var c=document.createElement("canvas");c.width=c.height=96;var x=c.getContext("2d");x.font="72px serif";x.textAlign="center";x.textBaseline="middle";x.fillText(e,48,54);var s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true}));s.scale.set(sz||.8,sz||.8,1);return s}
+function twOpen(focus){var box=document.querySelector("#v-farm .fgame");if(!box||TW.on||FK.on||CL.on||WV.on)return;if(FM.v){toast("🏘️ ไปตลาดหมู่บ้านได้จากฟาร์มของคุณ");return}
+  TW.on=true;TW.cw=TW.ch=0;TW.focus=focus||null;try{if(FM3.tp)fm3TPToggle(false)}catch(e){}$("v-farm").classList.add("tw-on");
+  var el=document.createElement("div");el.id="tw-root";el.innerHTML='<canvas id="tw-cv"></canvas><div class="wv-top"><button type="button" class="wv-back" data-twclose="1">← กลับฟาร์ม</button><div class="wv-title"><b>🏘️ ตลาดหมู่บ้าน</b><small id="tw-sub">กำลังเดินเข้าตลาด…</small></div><span class="cl-coin" id="tw-coin"></span></div><div class="tw-hint" id="tw-hint">👆 แตะพื้นเพื่อเดิน · แตะแผง/พ่อค้าเพื่อซื้อขาย</div><div class="wv-card tw-sheet" id="tw-sheet" hidden></div>';
+  box.appendChild(el);sfx("open");
+  Promise.all([FM.cat?Promise.resolve(FM.cat):q(db.rpc("farm_cat")).then(function(c){FM.cat=fmCatFix(c);return FM.cat}),fmLoad(),q(db.rpc("farm_stall_market")).catch(function(){return []}),AVT.mep||avLoadMe(),fm3Load()]).then(function(r){if(!TW.on)return;FM.d=r[1];TW.market=r[2]||[];twBuild();twRtOpen();
+    if(TW.focus){var N=TW.npcs.filter(function(x){return x.k===TW.focus})[0];if(N)twGo(N)}},function(e){toast(thErr(e));twClose()})}
+function twClose(){if(!TW.on)return;TW.on=false;cancelAnimationFrame(TW.raf);twRtClose();var el=$("tw-root");if(el)el.remove();$("v-farm").classList.remove("tw-on");
+  if(TW.sc)TW.sc.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.isSprite&&o.material.map)o.material.map.dispose()});try{if(TW.r)TW.r.dispose()}catch(e){}TW.r=TW.sc=TW.cam=TW.ctl=null;TW.others={};TW.booths=[];TW.npcs=[];TW.pick=[];TW.col=[];
+  if(FM.t==="stall"||FM.t==="market"){FM.t="farm";try{fmSheet()}catch(e){}}fmLoad().then(function(d){FM.d=d;FM.keep=true;drawFarm()},function(){})}
+/* ฉาก: ลานตลาดหิน น้ำพุกลาง แผงพ่อค้า 4 แผง แผงผู้เล่นเป็นวง บ้านรอบนอก */
+function twBuild(){var cv=$("tw-cv"),mob=Math.min(screen.width,screen.height)<820,R=TW.r=new THREE.WebGLRenderer({canvas:cv,antialias:!mob});R.setPixelRatio(Math.min(mob?1.5:2,window.devicePixelRatio||1));
+  var sc=TW.sc=new THREE.Scene(),night=fmIsNight&&fmIsNight();sc.background=new THREE.Color(night?0x1e2a4a:0x9bd4f5);sc.fog=new THREE.Fog(night?0x1e2a4a:0x9bd4f5,55,110);
+  sc.add(new THREE.HemisphereLight(night?0x9db4ff:0xffffff,night?0x30304a:0x6b8f3a,night?.7:.82));var sun=new THREE.DirectionalLight(night?0x8fa8ff:0xfff1d6,night?.35:.75);sun.position.set(20,40,15);sc.add(sun);
+  var cam=TW.cam=new THREE.PerspectiveCamera(50,1,.3,200);
+  var D=new THREE.Group();sc.add(D);
+  var gr=new THREE.Mesh(new THREE.CircleGeometry(70,48),twM(0x7cc35a));gr.rotation.x=-Math.PI/2;D.add(gr);
+  var pl=new THREE.Mesh(new THREE.CircleGeometry(25,48),twM(0xc8b28c));pl.rotation.x=-Math.PI/2;pl.position.y=.02;D.add(pl);
+  var ring=new THREE.Mesh(new THREE.RingGeometry(25,26.2,48),twM(0xa8977a));ring.rotation.x=-Math.PI/2;ring.position.y=.03;D.add(ring);
+  for(var i=0;i<3;i++){var rr=new THREE.Mesh(new THREE.RingGeometry(6+i*5.5,6.4+i*5.5,40),twM(0xb39e78));rr.rotation.x=-Math.PI/2;rr.position.y=.03;D.add(rr)}
+  var road=new THREE.Mesh(new THREE.PlaneGeometry(6,30),twM(0xd6c7a8));road.rotation.x=-Math.PI/2;road.position.set(0,.025,38);D.add(road);
+  /* น้ำพุ */
+  twCyl(3.6,3.9,.8,0xb8b0a0,0,.4,0,D,24);var wt=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.2,.1,24),twM(0x38bdf8,{emissive:0x0c4a6e,emissiveIntensity:.3}));wt.position.y=.75;D.add(wt);twCyl(.45,.6,2.2,0xb8b0a0,0,1.6,0,D,12);twCyl(1.3,1.1,.3,0xb8b0a0,0,2.6,0,D,16);
+  TW.col.push([0,0,4.3]);
+  TW.jet=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({color:0xbae6fd,size:.22,transparent:true,opacity:.85}));TW.jet.geometry.setAttribute("position",new THREE.BufferAttribute(new Float32Array(60*3),3));TW.jetP=[];for(var j=0;j<60;j++)TW.jetP.push({a:Math.random()*Math.PI*2,t:Math.random()});sc.add(TW.jet);
+  /* บ้านรอบนอก */
+  var HC=[0xfde68a,0xfecaca,0xbfdbfe,0xd9f99d,0xfbcfe8,0xe9d5ff,0xfed7aa],RC=[0xb91c1c,0x1d4ed8,0x15803d,0x9a3412,0x7c2d12,0x6d28d9];
+  for(var h=0;h<14;h++){var a=h/14*Math.PI*2+.22;if(Math.abs(Math.atan2(Math.sin(a-Math.PI/2),Math.cos(a-Math.PI/2)))<.35)continue;var r=33+(h%2)*4,x=Math.cos(a)*r,z=Math.sin(a)*r,g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=Math.atan2(-x,-z);D.add(g);
+    var w=5+(h%3),hh=3.4+(h%2)*1.4;twBox(w,hh,4.4,HC[h%HC.length],0,hh/2,0,g);var rf=new THREE.Mesh(new THREE.ConeGeometry(w*.78,2.6,4),twM(RC[h%RC.length]));rf.position.y=hh+1.3;rf.rotation.y=Math.PI/4;rf.scale.z=.75;g.add(rf);
+    twBox(1.1,1.9,.1,0x7c4a1e,0,.95,2.22,g);twBox(.9,.8,.1,0xe0f2fe,-w/3.3,hh*.62,2.22,g);twBox(.9,.8,.1,0xe0f2fe,w/3.3,hh*.62,2.22,g);TW.col.push([x,z,3.6])}
+  /* ต้นไม้ร่มรื่น: แถวต้นใหญ่ในลาน · ป่ารอบหมู่บ้าน · แปลงดอกไม้รอบน้ำพุ */
+  var TRG=new THREE.Group();sc.add(TRG);var TK=["lt_oak","lt_oak2","d_oak","sakura","lt_cherry","lt_autumn","birch","lt_apple","pine3","pine2","palm","lt_oak2","tree","oak"],tree=function(k,x,z,sc2,ry,col){try{var m=fm3Decor(k);m.position.set(x,0,z);m.scale.setScalar(sc2);m.rotation.y=ry||0;TRG.add(m);fm3DecorModel(m,k);if(FM3DK[k])TPs.push(fm3File(FM3DK[k][0]).catch(function(){}));if(col)TW.col.push([x,z,col])}catch(e){}},TPs=[];
+  for(var t=0;t<8;t++){var a2=t/8*Math.PI*2;if(Math.abs(Math.atan2(Math.sin(a2-Math.PI/2),Math.cos(a2-Math.PI/2)))<.3)continue;tree(["lt_oak2","sakura","lt_oak","lt_cherry"][t%4],Math.cos(a2)*22.6,Math.sin(a2)*22.6,2.1,t,.7)}
+  for(var t2=0;t2<22;t2++){var a5=t2/22*Math.PI*2+.13,r5=28.6+(t2%3)*.9;if(Math.abs(Math.atan2(Math.sin(a5-Math.PI/2),Math.cos(a5-Math.PI/2)))<.22)continue;tree(TK[t2%TK.length],Math.cos(a5)*r5,Math.sin(a5)*r5,1.7+(t2%3)*.25,t2*1.3,.8)}
+  for(var t3=0;t3<24;t3++){var a6=t3/24*Math.PI*2+(t3%2)*.07,r6=41+(t3%4)*3.2;if(Math.abs(Math.atan2(Math.sin(a6-Math.PI/2),Math.cos(a6-Math.PI/2)))<.12)continue;tree(TK[(t3*5)%TK.length],Math.cos(a6)*r6,Math.sin(a6)*r6,2+(t3%3)*.4,t3)}
+  [[-4.5,40],[4.5,40],[-4.5,47],[4.5,47],[-4.5,54],[4.5,54]].forEach(function(p2,i){tree(i%2?"lt_cherry":"sakura",p2[0],p2[1],1.8,i)});
+  for(var fb=0;fb<6;fb++){var a7=fb/6*Math.PI*2+Math.PI/6;tree(fb%2?"flower":"bush",Math.cos(a7)*5.4,Math.sin(a7)*5.4,1.3,a7,.6)}
+  for(var bs=0;bs<16;bs++){var a8=bs/16*Math.PI*2+.2;if(Math.abs(Math.atan2(Math.sin(a8-Math.PI/2),Math.cos(a8-Math.PI/2)))<.25)continue;tree(bs%3?"bush":"flower",Math.cos(a8)*25.6,Math.sin(a8)*25.6,1.2,bs)}
+  TW.lamps=[];for(var l=0;l<8;l++){var a3=l/8*Math.PI*2+Math.PI/8,lx=Math.cos(a3)*23.5,lz=Math.sin(a3)*23.5;twCyl(.1,.14,3.6,0x334155,lx,1.8,lz,D,6);var bulb=new THREE.Mesh(new THREE.SphereGeometry(.32,10,8),twM(0xfef3c7,{emissive:night?0xfbbf24:0x857040,emissiveIntensity:night?1:.4}));bulb.position.set(lx,3.75,lz);D.add(bulb);TW.col.push([lx,lz,.4])}
+  /* ธงราว */
+  for(var f=0;f<24;f++){var a4=f/24*Math.PI*2,fl=new THREE.Mesh(new THREE.ConeGeometry(.28,.6,3),twM(TWAWN[f%TWAWN.length]));fl.position.set(Math.cos(a4)*23.5,3.3,Math.sin(a4)*23.5);fl.rotation.x=Math.PI;D.add(fl)}
+  try{wvMerge(D)}catch(e){}
+  /* ซุ้มทางเข้า */
+  var gate=new THREE.Group();gate.position.set(0,0,30);sc.add(gate);[-3.4,3.4].forEach(function(x){twCyl(.3,.35,4.6,0x92400e,x,2.3,0,gate,8);TW.col.push([x,30,.5])});twBox(7.6,.6,.6,0xb45309,0,4.7,0,gate);var gl=twTag("🏘️ ตลาดหมู่บ้าน AOI",{bg:"#fef3c7",bd:"#92400e",fg:"#7c2d12",sz:1});gl.position.set(0,5.6,0);gate.add(gl);
+  /* แผงพ่อค้า NPC */
+  TWNPC.forEach(function(N){var x=Math.cos(N.a)*11,z=Math.sin(N.a)*11,g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=Math.atan2(-x,-z);sc.add(g);twStall(g,N.col,true);
+    var av=avMesh(N.cfg);av.position.set(0,0,-.9);av.rotation.y=-Math.PI/2;g.add(av);var e=twEmo(N.e,1.1);e.position.set(-1.3,1.7,.6);g.add(e);var e2=twEmo(N.e,1.1);e2.position.set(1.3,1.7,.6);g.add(e2);
+    var lb=twTag(N.e+" "+N.t,{bg:"#fffbeb",bd:"#b45309",fg:"#7c2d12",sz:.7});lb.position.set(0,4.4,0);g.add(lb);var nl=twTag(N.n,{sz:.42});nl.position.set(0,2.7,-.9);g.add(nl);
+    var hit=new THREE.Mesh(new THREE.BoxGeometry(4.4,3.6,3.4),new THREE.MeshBasicMaterial({visible:false}));hit.position.set(0,1.8,0);g.add(hit);var o={k:N.k,npc:N,g:g,av:av,K:{t:0},x:x,z:z};hit.userData.tw=o;TW.pick.push(hit);TW.npcs.push(o);TW.col.push([x,z,2.3])});
+  twBooths();
+  /* ตัวเรา */
+  TW.p={x:0,z:21,ry:-Math.PI/2,K:{t:0}};TW.me=avMesh(avOn()?AVT.me.cfg:{});sc.add(TW.me);TW.me.position.set(TW.p.x,0,TW.p.z);TW.me.rotation.y=Math.PI/2;
+  var nm=twTag(nick(S.me&&S.me.display_name)||"ฉัน",{bg:"#fef08a",bd:"#a16207",sz:.42});nm.position.y=2.35;TW.me.add(nm);
+  TW.ring=new THREE.Mesh(new THREE.RingGeometry(.35,.5,20),new THREE.MeshBasicMaterial({color:0xfacc15,transparent:true,opacity:.9,depthWrite:false}));TW.ring.rotation.x=-Math.PI/2;TW.ring.position.y=.05;TW.ring.visible=false;sc.add(TW.ring);
+  cam.position.set(0,13.5,30.5);var ctl=TW.ctl=new THREE.OrbitControls(cam,cv);ctl.target.set(0,1.2,21);ctl.enablePan=false;ctl.minDistance=7;ctl.maxDistance=26;ctl.maxPolarAngle=Math.PI*.4;ctl.minPolarAngle=.35;ctl.enableDamping=true;ctl.update();
+  cv.addEventListener("pointerdown",function(e){TW.pd=[e.clientX,e.clientY,Date.now()]});cv.addEventListener("pointerup",function(e){var p=TW.pd;if(!p||Math.hypot(e.clientX-p[0],e.clientY-p[1])>8||Date.now()-p[2]>500)return;twTap(e)});
+  twHud();TW.lt=performance.now();twLoop()}
+function twStall(g,col,big){var W=big?4:3.2;twBox(W,.9,1.3,0x92400e,0,.45,.5,g);twBox(W+.1,.12,1.4,0xd97706,0,.95,.5,g);[-1,1].forEach(function(s){twCyl(.08,.08,2.8,0x78350f,s*(W/2-.1),1.4,1.1,g,6);twCyl(.08,.08,3.2,0x78350f,s*(W/2-.1),1.6,-.6,g,6)});
+  for(var i=0;i<6;i++){var st=new THREE.Mesh(new THREE.BoxGeometry(W/6+.02,.08,2.2),twM(i%2?0xffffff:col));st.position.set(-W/2+W/12+i*W/6,3.05,.25);st.rotation.x=.28;g.add(st)}}
+/* แผงผู้เล่น: แผงของฉัน + แผงเพื่อนที่มีของวางขาย (จัดเป็นวงรอบน้ำพุ) */
+function twBooths(){var sc=TW.sc;TW.booths.forEach(function(B){sc.remove(B.g);TW.pick=TW.pick.filter(function(h){return h.userData.tw!==B})});TW.booths=[];TW.col=TW.col.filter(function(c){return !c.b});
+  var by={},order=[];(TW.market||[]).forEach(function(x){if(!by[x.seller]){by[x.seller]={seller:x.seller,name:x.name,L:[]};order.push(x.seller)}by[x.seller].L.push(x)});
+  var list=[{own:1,seller:S.me&&S.me.id,name:nick(S.me&&S.me.display_name)||"ฉัน",L:(FM.d&&FM.d.stall||[]).filter(function(x){return !x.sold})}].concat(order.slice(0,15).map(function(k){return by[k]}));
+  var n=Math.max(8,list.length),a0=Math.PI/2+.42,span=Math.PI*2-.84;
+  list.forEach(function(S2,i){var a=a0+span*(i+.5)/n,x=Math.cos(a)*18.5,z=Math.sin(a)*18.5,g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=Math.atan2(-x,-z);sc.add(g);twStall(g,S2.own?0xfacc15:TWAWN[i%TWAWN.length],false);
+    S2.L.slice(0,3).forEach(function(it,j){var e=twEmo(twIt(it.item).e,.75);e.position.set((j-1)*.95,1.4,.55);g.add(e)});
+    var lb=twTag((S2.own?"🧺 แผงของฉัน":"🛍️ "+(nick(S2.name)||S2.name))+(S2.L.length?" · "+S2.L.length:""),{bg:S2.own?"#fef08a":"#ffffff",bd:S2.own?"#a16207":"#475569",sz:.5});lb.position.set(0,3.8,0);g.add(lb);
+    var hit=new THREE.Mesh(new THREE.BoxGeometry(3.6,3.4,3),new THREE.MeshBasicMaterial({visible:false}));hit.position.set(0,1.7,.2);g.add(hit);var B={own:!!S2.own,s:S2,g:g,x:x,z:z};hit.userData.tw=B;TW.pick.push(hit);TW.booths.push(B);var c=[x,z,1.9];c.b=1;TW.col.push(c)});
+  TW.bsig=twSig()}
+function twSig(){return (FM.d&&FM.d.stall||[]).map(function(x){return x.id+":"+(x.sold?1:0)}).join(",")+"|"+(TW.market||[]).map(function(x){return x.id}).join(",")}
+function twHud(){var n=Object.keys(TW.others).length;$("tw-sub").textContent="👥 "+(n+1)+" คนในตลาด"+(n?" · เพื่อนออนไลน์ "+n+" คน":"");var c=FM.d&&FM.d.coins;$("tw-coin").textContent=c!=null?"🪙 "+num(c):""}
+function twTap(e){var cv=$("tw-cv"),r=cv.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),rc=new THREE.Raycaster();rc.setFromCamera(v,TW.cam);
+  var H=rc.intersectObjects(TW.pick,false);if(H.length){twGo(H[0].object.userData.tw);return}
+  $("tw-sheet").hidden=true;var pt=new THREE.Vector3();if(rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),pt)){var d=Math.hypot(pt.x,pt.z);if(d>29){pt.multiplyScalar(29/d)}TW.p.tx=pt.x;TW.p.tz=pt.z;TW.p.goal=null;TW.p.bd=1e9;TW.p.bt=performance.now()/1000;TW.ring.position.set(pt.x,.05,pt.z);TW.ring.visible=true;$("tw-hint").hidden=true}}
+/* เดินไปหน้าแผง แล้วเปิดเมนู */
+function twGo(o){var fx=o.x*(1-(o.npc?3.4:3.2)/Math.hypot(o.x,o.z)),fz=o.z*(1-(o.npc?3.4:3.2)/Math.hypot(o.x,o.z));if(Math.hypot(TW.p.x-fx,TW.p.z-fz)<2.2){twOpenSheet(o);return}TW.p.tx=fx;TW.p.tz=fz;TW.p.goal=o;TW.p.bd=1e9;TW.p.bt=performance.now()/1000;TW.ring.position.set(fx,.05,fz);TW.ring.visible=true;$("tw-hint").hidden=true;sfx("tap")}
+function twOpenSheet(o){var sh=$("tw-sheet");TW.cur=o;sfx("tap");
+  if(o.npc){var N=o.npc,it=(FM.d&&FM.d.items)||{},keys=Object.keys(it).filter(function(k){return it[k]>0&&twKind(k)===N.k&&twPrice(k)>0}).sort(function(a,b){return twPrice(b)*it[b]-twPrice(a)*it[a]}),tot=keys.reduce(function(s,k){return s+twPrice(k)*it[k]},0);
+    sh.innerHTML='<div class="wv-ch"><span class="wv-av0">'+N.e+'</span><div><b>'+esc(N.n)+' · '+esc(N.t)+'</b><small>รับซื้อเต็มราคาตลาดทุกชิ้น</small></div><button type="button" class="wv-x" data-twsh="0">✕</button></div>'+
+      (keys.length?'<div class="tw-list">'+keys.map(function(k){var o2=twIt(k),p=twPrice(k);return '<div class="tw-row"><span class="tw-e">'+o2.e+'</span><div><b>'+esc(o2.n)+' × '+it[k]+'</b><small>ชิ้นละ 🪙 '+num(p)+'</small></div><button type="button" class="sm" data-twsell="'+k+':1">ขาย 1 · '+num(p)+'</button>'+(it[k]>1?'<button type="button" class="sm primary" data-twsell="'+k+':'+it[k]+'">ขายหมด · '+num(p*it[k])+'</button>':'')+'</div>'}).join("")+'</div><div class="wv-cb"><button type="button" class="primary" data-twsellall="'+N.k+'">💰 ขายทั้งหมดในแผงนี้ · 🪙 '+num(tot)+'</button></div>'
+      :'<p class="sub" style="margin:8px 0 0">ยังไม่มีของที่'+esc(N.n)+'รับซื้อ — '+({veg:"ปลูกผัก/เก็บผลไม้มาขายนะ",fish:"ไปตกปลามาขายนะ",food:"เลี้ยงสัตว์/แปรรูปสินค้ามาขายนะ",rare:"เก็บวัสดุ ขุดแร่ หรือของหายากมาขายนะ"})[N.k]+'</p>');sh.hidden=false;return}
+  if(o.own){sh.hidden=true;FM.t="stall";FM.slEdit=0;try{fmSheet()}catch(e){}return}
+  var L=o.s.L||[];sh.innerHTML='<div class="wv-ch"><span class="wv-av0">🛍️</span><div><b>แผงของ'+esc(nick(o.s.name)||o.s.name)+'</b><small>ซื้อแล้วของเข้ายุ้งฉางของคุณ เงินเข้าคนขาย</small></div><button type="button" class="wv-x" data-twsh="0">✕</button></div><div class="tw-list">'+
+    (L.length?L.map(function(x){var o2=twIt(x.item);return '<div class="tw-row"><span class="tw-e">'+o2.e+'</span><div><b>'+esc(o2.n)+' × '+x.qty+'</b><small>ราคาตลาด 🪙 '+num(twPrice(x.item)*x.qty)+'</small></div><button type="button" class="sm primary" data-twbuy="'+x.id+'">ซื้อ · 🪙 '+num(x.price)+'</button></div>'}).join(""):'<p class="sub">ขายหมดแล้ว</p>')+'</div>';sh.hidden=false}
+async function twSell(list,btn){if(TW.busy)return;TW.busy=true;if(btn)btn.disabled=true;var got=0,n=0;try{for(var i=0;i<list.length;i++){var r=+(await q(db.rpc("farm_npc_sell",{p_item:list[i][0],p_qty:list[i][1]})))||0;got+=r;n+=list[i][1];var it=FM.d.items;it[list[i][0]]=Math.max(0,(it[list[i][0]]||0)-list[i][1])}
+    if(FM.d.coins!=null)FM.d.coins+=got;sfx("coin");toast("💰 ขายได้ "+num(got)+" เหรียญ");if(TW.cur&&TW.cur.npc){TW.cur.K.wave=1.6}}catch(e){sfx("error");toast(thErr(e))}TW.busy=false;twHud();if(TW.cur)twOpenSheet(TW.cur)}
+async function twBuy(id,btn){if(TW.busy)return;TW.busy=true;if(btn)btn.disabled=true;try{var p=await q(db.rpc("farm_stall_buy",{p_id:+id}));sfx("buy");toast("🛍️ ซื้อแล้ว −"+num(p)+" เหรียญ · ของเข้ายุ้งฉาง");var R=await Promise.all([fmLoad(),q(db.rpc("farm_stall_market")).catch(function(){return TW.market})]);FM.d=R[0];TW.market=R[1]||[];twBooths();$("tw-sheet").hidden=true;twHud()}catch(e){sfx("error");toast(thErr(e));if(btn)btn.disabled=false}TW.busy=false}
+function twLoop(){TW.raf=requestAnimationFrame(twLoop);if(!TW.on||!TW.r||document.hidden)return;var cv=$("tw-cv"),w=cv.clientWidth,h=cv.clientHeight;
+  if(w&&h&&(TW.cw!==w||TW.ch!==h)){TW.cw=w;TW.ch=h;TW.r.setSize(w,h,false);TW.cam.aspect=w/h;TW.cam.fov=w/h<.9?62:48;TW.cam.updateProjectionMatrix()}
+  var now=performance.now(),dt=Math.min(.05,(now-TW.lt)/1000),t=now/1000;TW.lt=now;var P=TW.p,mv=false;
+  if(P.tx!=null){var dx=P.tx-P.x,dz=P.tz-P.z,d=Math.hypot(dx,dz);if(d<.15){P.tx=null;TW.ring.visible=false;if(P.goal){var g=P.goal;P.goal=null;twOpenSheet(g)}}else{if(d<P.bd-.05){P.bd=d;P.bt=t}else if(t-P.bt>.7){P.tx=null;TW.ring.visible=false;if(P.goal&&Math.hypot(P.goal.x-P.x,P.goal.z-P.z)<6.5){var gg=P.goal;P.goal=null;twOpenSheet(gg)}P.goal=null}var sp=Math.min(d,7*dt);P.x+=dx/d*sp;P.z+=dz/d*sp;P.ry=Math.atan2(-dz,dx);mv=true}}
+  TW.col.forEach(function(c){var ex=P.x-c[0],ez=P.z-c[1],dd=Math.hypot(ex,ez),rr=c[2]+.45;if(dd<rr&&dd>0){P.x=c[0]+ex/dd*rr;P.z=c[1]+ez/dd*rr}});var dc=Math.hypot(P.x,P.z);if(dc>29.5&&!(P.z>0&&Math.abs(P.x)<2.6)){P.x*=29.5/dc;P.z*=29.5/dc}
+  if(P.goal&&mv&&Math.hypot(P.goal.x-P.x,P.goal.z-P.z)<4.2){var g2=P.goal;P.goal=null;P.tx=null;TW.ring.visible=false;twOpenSheet(g2)}
+  var M=TW.me;M.position.set(P.x,0,P.z);var dr=P.ry-M.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));M.rotation.y+=dr*Math.min(1,dt*10);P.K.t=t;P.K.walk=mv;try{avAnim(M,dt,P.K)}catch(e){}
+  var tg=new THREE.Vector3(P.x,1.2,P.z),dlt=tg.sub(TW.ctl.target);TW.ctl.target.add(dlt);TW.cam.position.add(dlt);TW.ctl.update();
+  TW.npcs.forEach(function(N){if(N.av){N.K.t=t;try{avAnim(N.av,dt,N.K)}catch(e){}}});
+  for(var id in TW.others){var o=TW.others[id];if(Date.now()-o.at>15000){twDrop(id);continue}var ox=o.tx-o.x,oz=o.tz-o.z,od=Math.hypot(ox,oz),walk=od>.05;if(od>12){o.x=o.tx;o.z=o.tz}else if(walk){var s2=Math.min(od,7.5*dt);o.x+=ox/od*s2;o.z+=oz/od*s2;o.ry=Math.atan2(-oz,ox)}
+    if(o.m){o.m.position.set(o.x,0,o.z);var r3=o.ry-o.m.rotation.y;r3=Math.atan2(Math.sin(r3),Math.cos(r3));o.m.rotation.y+=r3*Math.min(1,dt*10);o.K.t=t;o.K.walk=walk;try{avAnim(o.m,dt,o.K)}catch(e){}}}
+  var pa=TW.jet.geometry.attributes.position;TW.jetP.forEach(function(q2,i){q2.t+=dt*.8;if(q2.t>1){q2.t=0;q2.a=Math.random()*Math.PI*2}var rr2=q2.t*2.6;pa.setXYZ(i,Math.cos(q2.a)*rr2,2.8+q2.t*2.2-q2.t*q2.t*4.6,Math.sin(q2.a)*rr2)});pa.needsUpdate=true;
+  twSend(mv);if(!TW.ht||t-TW.ht>2){TW.ht=t;twHud();if(twSig()!==TW.bsig)twBooths()}
+  TW.r.render(TW.sc,TW.cam)}
+/* ออนไลน์: ช่อง realtime ส่งตำแหน่งตัวเอง เห็นเพื่อนในตลาด */
+function twRtOpen(){twRtClose();if(!db.channel||!S.me)return;try{TW.rt=db.channel("aoi-town",{config:{broadcast:{self:false}}}).on("broadcast",{event:"p"},function(m){var d=m&&m.payload;if(!d||!d.id||d.id===S.me.id||!TW.on)return;if(d.bye){twDrop(d.id);return}
+    var o=TW.others[d.id];if(!o){o=TW.others[d.id]={id:d.id,x:d.x,z:d.z,ry:d.r||0,K:{t:0}};twSpawn(o,d.n);twHud();if(d.hi)twSend(true,true)}o.tx=d.x;o.tz=d.z;if(!o.mvd)o.ry=d.r||o.ry;o.at=Date.now()}).subscribe(function(st){if(st==="SUBSCRIBED")twSend(true,true)})}catch(e){TW.rt=null}}
+function twRtClose(){if(TW.rt){try{TW.rt.send({type:"broadcast",event:"p",payload:{id:S.me&&S.me.id,bye:1}})}catch(e){}try{db.removeChannel(TW.rt)}catch(e){}TW.rt=null}}
+function twSend(mv,force,hi){if(!TW.rt||!S.me||!TW.p)return;var nw=Date.now();if(!force&&!(mv&&nw-(TW.st||0)>160)&&nw-(TW.st||0)<4000)return;TW.st=nw;
+  try{TW.rt.send({type:"broadcast",event:"p",payload:{id:S.me.id,n:nick(S.me.display_name)||"",x:Math.round(TW.p.x*100)/100,z:Math.round(TW.p.z*100)/100,r:Math.round(TW.p.ry*100)/100,hi:force?1:0}})}catch(e){}}
+function twSpawn(o,name){o.tx=o.x;o.tz=o.z;o.at=Date.now();avGet(o.id,function(cfg){if(!TW.on||!TW.others[o.id]||o.m)return;o.m=avMesh(avHas(cfg)?cfg:{});o.m.position.set(o.x,0,o.z);var tg=twTag(name||"เพื่อน",{sz:.42});tg.position.y=2.35;o.m.add(tg);TW.sc.add(o.m)})}
+function twDrop(id){var o=TW.others[id];if(!o)return;if(o.m&&TW.sc){TW.sc.remove(o.m);o.m.traverse(function(x){if(x.isSprite&&x.material.map)x.material.map.dispose()})}delete TW.others[id];twHud()}
+document.addEventListener("click",function(ev){var t=ev.target.closest&&ev.target.closest("[data-twclose],[data-twsh],[data-twsell],[data-twsellall],[data-twbuy]");if(!t||!TW.on)return;var D=t.dataset;
+  if("twclose" in D){sfx("close");twClose();return}
+  if("twsh" in D){$("tw-sheet").hidden=true;return}
+  if("twsell" in D){var p=D.twsell.split(":");twSell([[p[0],+p[1]||1]],t);return}
+  if("twsellall" in D){if(!armed(t,"แตะอีกครั้งเพื่อขายทั้งหมด"))return;var it=FM.d.items||{},L=Object.keys(it).filter(function(k){return it[k]>0&&twKind(k)===D.twsellall&&twPrice(k)>0}).map(function(k){return [k,it[k]]});twSell(L,t);return}
+  if("twbuy" in D){twBuy(D.twbuy,t);return}});
+/* ปิดการขายในฟาร์ม: ร้านริมทาง/ตลาด/ขายปลา → พาไปตลาดหมู่บ้าน */
+document.addEventListener("click",function(ev){var t=ev.target.closest&&ev.target.closest('[data-fmt="stall"],[data-fmt="market"],[data-fk="sell"]');if(!t||TW.on)return;
+  ev.stopPropagation();ev.preventDefault();var fish=t.dataset.fk==="sell";
+  if(FM.v){toast("🏘️ ซื้อขายของได้ที่ตลาดหมู่บ้าน — กลับฟาร์มของคุณแล้วกดปุ่ม 🏘️ ตลาด");return}
+  toast(fish?"🐟 ขายปลาได้ที่แผงลุงสมปองในตลาดหมู่บ้าน":"🏘️ การซื้อขายย้ายไปที่ตลาดหมู่บ้านแล้ว");
+  if(fish&&FK.on){fkClose();setTimeout(function(){twOpen("fish")},350);return}
+  if(FM.t==="barn"){FM.t="farm";try{fmSheet()}catch(e){}}twOpen()},true);
 /* ---------- อัปเดต 414: ⛏️ ห้องใต้ดิน — บันไดในฟาร์ม ลงไปเลี้ยงสัตว์ใต้ดิน (ไส้เดือน ตุ่น หอยทาก หนอนเรืองแสง ด้วงคริสตัล ค้างคาว) ---------- */
 var CL={on:false,st:null,cat:null,pens:[],veins:[],beds:[],zone:"pet"};
 var CLOUT={coins:["🪙","เหรียญ"],m_stone:["🪨","หิน"],m_brick:["🧱","อิฐ"],r_firefly:["✨","หิ่งห้อย"],r_crystal:["💎","เศษคริสตัล"],r_star:["🌟","ดาวคริสตัล"]};
@@ -10798,7 +10938,7 @@ function wvCard(f){var mine=f.e===(S.me&&S.me.id),lv=fmLv(f.xp).l,rd=(f.pl||[]).
 document.addEventListener("input",function(ev){if(ev.target&&ev.target.id==="wv-q"){var qv=ev.target.value.trim().toLowerCase(),L=qv?WV.data.filter(function(f){return String(f.n).toLowerCase().indexOf(qv)>=0||nick(f.n).toLowerCase().indexOf(qv)>=0}).slice(0,6):[];
   $("wv-res").innerHTML=L.map(function(f){return '<button type="button" data-wvfind="'+f.e+'">'+esc(nick(f.n))+' <small>'+esc(f.dn.replace("ตรวจสอบเส้นวงจรขั้นต้น ",""))+'</small></button>'}).join("")}});
 document.addEventListener("click",function(ev){var t=ev.target.closest&&ev.target.closest("[data-fmwv],[data-wvclose],[data-wvzone],[data-wvv],[data-wvzoom],[data-wvfind],[data-wvcard]");if(!t)return;var D=t.dataset;
-  if(D.fmwv){wvOpen();return}
+  if(D.fmwv){twOpen();return}
   if(D.wvclose){wvClose();return}
   if(D.wvcard!=null&&D.wvcard!==undefined&&"wvcard" in D){$("wv-card").hidden=true;return}
   if(D.wvzone){var z=WV.zones[+D.wvzone];if(z)wvFly(z.x0+z.w/2,z.cz+z.h/2,Math.max(90,z.w*.9));return}
