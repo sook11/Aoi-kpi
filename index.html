@@ -7767,7 +7767,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="429";
+var APPV="430";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
@@ -7850,8 +7850,8 @@ function emo(x,y,e,sz,extra){extra=extra||"";var cls=/class="/.test(extra)?"":' 
 /* ลากเพื่อเลื่อนดูฟาร์ม (เมาส์) — มือถือใช้นิ้วเลื่อนได้เลย */
 /* ---------- เสียงฟาร์ม: เอฟเฟกต์ + เพลงพื้นหลัง (สังเคราะห์ด้วย Web Audio ไม่ต้องโหลดไฟล์) ---------- */
 var FA={ctx:null,sfx:true,mus:true,timer:null,step:0,next:0};
-document.addEventListener("pointerdown",function(){if(S.tab==="farm"){faCtx();if(FA.mus&&!FA.timer)faMusic(true)}},true);
-["pointerup","click","touchend"].forEach(function(n){document.addEventListener(n,function(){if(S.tab==="farm"){faUnlock();faCtx();if(FA.mus&&!FA.timer)faMusic(true)}},true)});
+document.addEventListener("pointerdown",function(){if(S.tab==="farm"){faCtx();if(FA.mus&&!FA.timer&&!(TW.on&&!TW.muted))faMusic(true)}},true);
+["pointerup","click","touchend"].forEach(function(n){document.addEventListener(n,function(){if(S.tab==="farm"){faUnlock();faCtx();if(FA.mus&&!FA.timer&&!(TW.on&&!TW.muted))faMusic(true)}},true)});
 /* iPhone: ให้เสียงออกแม้เปิดสวิตช์เงียบ (ตั้ง audio session เป็น playback + เล่นไฟล์เงียบวนไว้) */
 function faSilent(){var n=4000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=function(o,t){for(var i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)};
   w(0,"RIFF");v.setUint32(4,36+n,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,"data");v.setUint32(40,n,true);
@@ -10526,7 +10526,7 @@ document.addEventListener("click",async function(ev){var t=ev.target.closest&&ev
   if("famgift" in D){t.disabled=true;try{var r=await q(db.rpc("family_gift"));FAM.d=r.fam;sfx("coin");toast("🎁 คู่ช่วยงานฟาร์มให้ +"+num(r.coins)+" เหรียญ · "+((FM.cat&&fmIt(r.item).e)||"🌾")+" ×"+r.qty+" · XP +10");if(FM.d&&FM.d.coins!=null)FM.d.coins+=r.coins;famCard()}catch(e){sfx("error");toast(thErr(e));t.disabled=false}return}
   if("famkid" in D){var nm=($("fam-kn")||{}).value||"";t.disabled=true;try{FAM.d=await q(db.rpc("family_child",{p_name:nm}));FAM.sig=JSON.stringify([FAM.d.spouse.npc,(FAM.d.kids||[]).map(function(k){return k.id}),famStyle()]);sfx("yay");toast("👶 ยินดีด้วย! "+nm+" เกิดแล้ว +100 XP");famCard()}catch(e){sfx("error");toast(thErr(e));t.disabled=false}return}});
 /* ---------- อัปเดต 419: 🏘️ ตลาดหมู่บ้านออนไลน์ — เดินอวตาร์ เห็นเพื่อนออนไลน์ ขายของกับพ่อค้าแม่ค้า (เต็มราคา) หรือตั้งแผงขายให้เพื่อน ---------- */
-var TW={on:false,others:{},booths:[],npcs:[],pick:[],col:[],mc:{}};
+var TW={on:false,muted:true,others:{},booths:[],npcs:[],pick:[],col:[],mc:{}};
 var TWNPC=[
   {k:"veg",n:"ป้าแดง",t:"แผงผักผลไม้",e:"🥬",col:0x16a34a,a:-2.36,cfg:{g:"f",sk:3,hc:1,tc:3,bc:11}},
   {k:"fish",n:"ลุงสมปอง",t:"แผงปลาสด",e:"🐟",col:0x0284c7,a:-.79,cfg:{g:"m",sk:4,hc:6,tc:5,bc:12}},
@@ -10545,12 +10545,12 @@ function twTag(txt,o){o=o||{};var c=document.createElement("canvas"),x=c.getCont
   var s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));s.renderOrder=8;var sz=o.sz||.55;s.scale.set(w/h*sz,sz,1);return s}
 function twEmo(e,sz){var c=document.createElement("canvas");c.width=c.height=96;var x=c.getContext("2d");x.font="72px serif";x.textAlign="center";x.textBaseline="middle";x.fillText(e,48,54);var s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true}));s.scale.set(sz||.8,sz||.8,1);return s}
 function twOpen(focus){var box=document.querySelector("#v-farm .fgame");if(!box||TW.on||FK.on||CL.on||WV.on)return;if(FM.v){toast("🏘️ ไปตลาดหมู่บ้านได้จากฟาร์มของคุณ");return}
-  TW.on=true;TW.cw=TW.ch=0;TW.focus=focus||null;try{if(FM3.tp)fm3TPToggle(false)}catch(e){}$("v-farm").classList.add("tw-on");
+  TW.on=true;TW.muted=true;TW.cw=TW.ch=0;TW.focus=focus||null;try{if(FM3.tp)fm3TPToggle(false)}catch(e){}$("v-farm").classList.add("tw-on");
   var el=document.createElement("div");el.id="tw-root";el.innerHTML='<canvas id="tw-cv"></canvas><div class="wv-top"><button type="button" class="wv-back" data-twclose="1">← กลับฟาร์ม</button><div class="wv-title"><b>🏘️ ตลาดหมู่บ้าน</b><small id="tw-sub">กำลังเดินเข้าตลาด…</small></div><span class="cl-coin" id="tw-coin"></span>'+(S.admin?'<button type="button" class="tw-edbtn" data-twedit="1">🛠️ ตกแต่ง</button>':'')+'</div><div class="tw-hint" id="tw-hint">👆 แตะพื้นเพื่อเดิน · แตะแผง/พ่อค้าเพื่อซื้อขาย</div><div class="wv-card tw-sheet" id="tw-sheet" hidden></div><div class="tw-vid" id="tw-vid" hidden></div><button type="button" class="tw-dbtn" id="tw-dbtn" hidden>💃 เต้นตาม</button>';
   box.appendChild(el);sfx("open");
   Promise.all([FM.cat?Promise.resolve(FM.cat):q(db.rpc("farm_cat")).then(function(c){FM.cat=fmCatFix(c);return FM.cat}),fmLoad(),q(db.rpc("farm_stall_market")).catch(function(){return []}),AVT.mep||avLoadMe(),fm3Load(),q(db.rpc("town_decor_list")).catch(function(){return []})]).then(function(r){if(!TW.on)return;FM.d=r[1];TW.market=r[2]||[];TW.td=r[5]||[];TW.edit=false;TW.sel=null;TW.place=null;twBuild();twRtOpen();
     if(TW.focus){var N=TW.npcs.filter(function(x){return x.k===TW.focus})[0];if(N)twGo(N)}},function(e){toast(thErr(e));twClose()})}
-function twClose(){if(!TW.on)return;TW.on=false;cancelAnimationFrame(TW.raf);twRtClose();var el=$("tw-root");if(el)el.remove();$("v-farm").classList.remove("tw-on");
+function twClose(){if(!TW.on)return;TW.on=false;TW.muted=true;twGameMus(true);cancelAnimationFrame(TW.raf);twRtClose();var el=$("tw-root");if(el)el.remove();$("v-farm").classList.remove("tw-on");
   if(TW.sc)TW.sc.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.isSprite&&o.material.map)o.material.map.dispose()});try{if(TW.r)TW.r.dispose()}catch(e){}TW.r=TW.sc=TW.cam=TW.ctl=null;TW.others={};TW.booths=[];TW.npcs=[];TW.pick=[];TW.col=[];TW.walkers=[];TW.wHits=[];TW.fx=[];TW.curW=null;TW.arch=null;TW.stage=null;TW.dancers=[];TW.dance=false;TW.snear=null;TW.vnear=null;TW.css=null;TW.cssDiv=null;TW.cssSc=null;TW.cssLoading=0;
   if(FM.t==="stall"||FM.t==="market"){FM.t="farm";try{fmSheet()}catch(e){}}fmLoad().then(function(d){FM.d=d;FM.keep=true;drawFarm()},function(){})}
 /* ฉาก: ลานตลาดหิน น้ำพุกลาง แผงพ่อค้า 4 แผง แผงผู้เล่นเป็นวง บ้านรอบนอก */
@@ -10814,17 +10814,19 @@ function twCssInit(){if(TW.css||TW.cssLoading||!TW.stage)return;var go=function(
     TW.cssSc=new THREE.Scene();var d=document.createElement("div");d.style.cssText="width:1120px;height:630px;background:#000";TW.cssDiv=d;var o=TW.cssObj=new THREE.CSS3DObject(d);var sp=new THREE.Vector3(0,4.6,-6.0);TW.stage.localToWorld(sp);o.position.copy(sp);o.scale.setScalar(.01);TW.cssSc.add(o);TW.cssW=0;twVidSync()};
   if(THREE.CSS3DRenderer)go();else{TW.cssLoading=1;var sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/renderers/CSS3DRenderer.js";sc.onload=function(){TW.cssLoading=0;go()};sc.onerror=function(){TW.cssLoading=0};document.head.appendChild(sc)}}
 function twHole(on){if(!TW.scr)return;if(on){if(!TW.holeM)TW.holeM=new THREE.MeshBasicMaterial({color:0x000000,opacity:0,blending:THREE.NoBlending,fog:false});TW.scr.material=TW.holeM}else if(TW.scrM)TW.scr.material=TW.scrM}
-function twVidSync(){var el=$("tw-vid"),S2=TW.st2||{},P=TW.p;if(!el)return;var near=!!(P&&Math.hypot(P.x,P.z-TWSZ)<42),key=S2.url&&near?(S2.url+"|"+S2.at):"";if(key)twCssInit();var D=TW.cssDiv;
-  if(!key||!D){if(D&&D.dataset.k){D.innerHTML="";D.dataset.k=""}el.hidden=true;twHole(false);return}
-  if(D.dataset.k!==key){var id=twYtId(S2.url),off=Math.max(0,Math.floor((new Date(S2.now||Date.now()).getTime()-new Date(S2.at).getTime())/1000));TW.muted=true;
+function twVidSync(){var el=$("tw-vid"),S2=TW.st2||{},P=TW.p;if(!el)return;var near=!!P,key=S2.url&&near?(S2.url+"|"+S2.at):"";if(key)twCssInit();var D=TW.cssDiv;
+  if(!key||!D){if(D&&D.dataset.k){D.innerHTML="";D.dataset.k="";TW.muted=true;twGameMus(true)}el.hidden=true;twHole(false);return}
+  if(D.dataset.k!==key){twGameMus(true);var id=twYtId(S2.url),off=Math.max(0,Math.floor((new Date(S2.now||Date.now()).getTime()-new Date(S2.at).getTime())/1000));TW.muted=true;
     D.innerHTML=id?'<iframe id="tw-yt" src="https://www.youtube.com/embed/'+id+'?autoplay=1&mute=1&playsinline=1&controls=0&enablejsapi=1&loop=1&playlist='+id+'&start='+(off%3600)+'" allow="autoplay; encrypted-media" style="width:1120px;height:630px;border:0"></iframe>':'<video id="tw-yt" src="'+esc(S2.url)+'" autoplay muted loop playsinline style="width:1120px;height:630px;background:#000"></video>';D.dataset.k=key}
   el.innerHTML='<button type="button" data-twsnd="1">'+(TW.muted?'🔊 เปิดเสียงจอเวที':'🔇 ปิดเสียง')+'</button><small>เปิดโดย '+esc(nick(S2.by)||S2.by||"")+'</small>';el.hidden=false;twHole(true)}
-function twSnd(){var f=$("tw-yt");if(!f)return;TW.muted=!TW.muted;if(f.tagName==="VIDEO"){f.muted=TW.muted;if(!TW.muted)f.play().catch(function(){})}else{try{f.contentWindow.postMessage(JSON.stringify({event:"command",func:TW.muted?"mute":"unMute",args:[]}),"*");if(!TW.muted){f.contentWindow.postMessage(JSON.stringify({event:"command",func:"setVolume",args:[100]}),"*");f.contentWindow.postMessage(JSON.stringify({event:"command",func:"playVideo",args:[]}),"*")}}catch(e){}}twVidSync()}
+function twVol(){var f=$("tw-yt");if(!f||TW.muted)return;var d=Math.hypot(TW.p.x,TW.p.z-TWSZ),v=Math.round(Math.max(20,Math.min(100,100-(d-14)*2.2)));if(v===TW.vlast)return;TW.vlast=v;try{if(f.tagName==="VIDEO")f.volume=v/100;else f.contentWindow.postMessage(JSON.stringify({event:"command",func:"setVolume",args:[v]}),"*")}catch(e){}}
+function twGameMus(on){try{if(on){if(FA.mus&&!FA.timer&&TW.musOff){TW.musOff=false;faMusic(true)}}else if(FA.timer){TW.musOff=true;faMusic(false)}}catch(e){}}
+function twSnd(){var f=$("tw-yt");if(!f)return;TW.muted=!TW.muted;twGameMus(TW.muted);TW.vlast=null;if(f.tagName==="VIDEO"){f.muted=TW.muted;if(!TW.muted)f.play().catch(function(){})}else{try{f.contentWindow.postMessage(JSON.stringify({event:"command",func:TW.muted?"mute":"unMute",args:[]}),"*");if(!TW.muted){f.contentWindow.postMessage(JSON.stringify({event:"command",func:"playVideo",args:[]}),"*")}}catch(e){}}twVidSync()}
 function twStageSheet(){var sh=$("tw-sheet"),S2=TW.st2||{};sh.innerHTML='<div class="wv-ch"><span class="wv-av0">📺</span><div><b>จอใหญ่บนเวที</b><small>'+(S2.url?'กำลังเปิด · โดย '+esc(nick(S2.by)||S2.by||""):'ยังไม่มีวิดีโอ — ใครเข้ามาก็เปิดทิ้งไว้ได้')+'</small></div><button type="button" class="wv-x" data-twsh="0">✕</button></div>'+
     '<input id="tw-url" class="tw-dq" type="url" placeholder="วางลิงก์ YouTube หรือ .mp4 เช่น https://youtu.be/...">'+
     '<div class="tw-edrow"><button type="button" class="primary" data-twst="set">▶ เปิดบนจอ</button>'+(S2.url&&(S2.mine||S.admin)?'<button type="button" class="sm danger" data-twst="clear">⏹ ปิดจอ</button>':'')+'<button type="button" class="sm" data-twst="dance">'+(TW.dance?'🛑 หยุดเต้น':'💃 เต้นตาม')+'</button></div><p class="sub" style="margin:6px 0 0">วิดีโอจะเปิดค้างไว้ให้ทุกคนที่มาหน้าเวทีเห็น จนกว่าจะมีคนเปลี่ยน · ใช้วิดีโอที่เหมาะกับที่ทำงานนะ</p>';sh.hidden=false}
 function twStageStep(t,dt){if(!TW.stage)return;(TW.dancers||[]).forEach(function(d){twDance(d.m,t,d.ph,d.sty)});(TW.spots||[]).forEach(function(s,i){s.rotation.z=Math.sin(t*1.3+i*2)*.35;s.material.opacity=.12+.08*Math.abs(Math.sin(t*2+i))});
-  if(!TW.sdt||t-TW.sdt>.15){TW.sdt=t;twScreenDraw(t)}var P=TW.p,near=Math.hypot(P.x,P.z-TWSZ)<17;if(near!==TW.snear){TW.snear=near;var b=$("tw-dbtn");if(b)b.hidden=!near}var vn=Math.hypot(P.x,P.z-TWSZ)<42;if(vn!==TW.vnear){TW.vnear=vn;twVidSync()}
+  if(!TW.sdt||t-TW.sdt>.15){TW.sdt=t;twScreenDraw(t)}var P=TW.p,near=Math.hypot(P.x,P.z-TWSZ)<17;if(near!==TW.snear){TW.snear=near;var b=$("tw-dbtn");if(b)b.hidden=!near}if(!TW.muted&&(!TW.vvt||t-TW.vvt>1)){TW.vvt=t;twVol()}
   if(TW.css&&TW.cssDiv&&TW.cssDiv.dataset.k){if(TW.cssW!==TW.cw||TW.cssH!==TW.ch){TW.cssW=TW.cw;TW.cssH=TW.ch;TW.css.setSize(TW.cw,TW.ch)}TW.css.render(TW.cssSc,TW.cam)}if(!near&&TW.dance){TW.dance=false;var b2=$("tw-dbtn");if(b2)b2.textContent="💃 เต้นตาม"}}
 document.addEventListener("click",async function(ev){var t=ev.target.closest&&ev.target.closest("[data-twst],[data-twvx],[data-twsnd],#tw-dbtn");if(!t||!TW.on)return;
   if(t.id==="tw-dbtn"||t.dataset.twst==="dance"){TW.dance=!TW.dance;TW.p.tx=null;var b=$("tw-dbtn");if(b)b.textContent=TW.dance?"🛑 หยุดเต้น":"💃 เต้นตาม";sfx("tap");if(TW.dance)toast("💃 เต้นตามครูแอโร่บิคเลย!");twSend(true,true);if(t.dataset.twst)twStageSheet();return}
