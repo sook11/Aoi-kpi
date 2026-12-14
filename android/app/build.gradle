@@ -1,0 +1,24 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.sook11.aoikpi'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.sook11.aoikpi'
+        minSdk 24
+        targetSdk 34
+        versionCode Integer.parseInt(System.getenv('VERSION_CODE') ?: '1')
+        versionName '1.' + (System.getenv('VERSION_CODE') ?: '0')
+        buildConfigField 'String', 'APP_URL', '"' + (System.getenv('APP_URL') ?: 'https://sook11.github.io/Aoi-kpi/') + '"'
+    }
+    signingConfigs {
+        release {
+            storeFile file(System.getenv('KS_FILE') ?: 'release.jks')
+            storePassword System.getenv('KS_PASS') ?: ''
+            keyAlias 'aoikpi'
+            keyPassword System.getenv('KS_PASS') ?: ''
+        }
+    }
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.release } }
+    buildFeatures { buildConfig true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
