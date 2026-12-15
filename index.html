@@ -2980,6 +2980,13 @@ var DOMAIN="@aoi-kpi.local";
 var $=function(id){return document.getElementById(id)};
 if(!window.supabase){document.body.innerHTML='<p style="padding:24px">โหลดแอปไม่สำเร็จ ตรวจการเชื่อมต่ออินเทอร์เน็ตแล้วเปิดใหม่อีกครั้ง</p>';return}
 var db=window.supabase.createClient(SB_URL,SB_KEY);
+/* อัปเดต 431: ถ้าการเข้าสู่ระบบหมดอายุระหว่างเปิดแอปค้างไว้ (ต่ออายุไม่สำเร็จ) → พากลับหน้าเข้าสู่ระบบ
+   แทนที่จะค้างอยู่ในแอปแล้วทุกปุ่มขึ้น "ไม่มีสิทธิ์ทำรายการนี้" */
+var AUTHLOST=0;
+function authLost(){if(AUTHLOST||typeof S==="undefined"||!S||!S.me)return;AUTHLOST=1;try{toast("🔒 หมดเวลาเข้าสู่ระบบ — กรุณาเข้าสู่ระบบใหม่")}catch(e){}try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}setTimeout(function(){location.reload()},1800)}
+(function(){var so=db.auth.signOut.bind(db.auth);db.auth.signOut=function(){AUTHLOST=1;return so.apply(null,arguments)}})();
+db.auth.onAuthStateChange(function(ev,ses){if(ev==="SIGNED_OUT"||(ev==="TOKEN_REFRESHED"&&!ses))authLost()});
+document.addEventListener("visibilitychange",function(){if(document.hidden||AUTHLOST)return;try{db.auth.getSession().then(function(r){if(!(r&&r.data&&r.data.session))authLost()})}catch(e){}});
 var S={me:null,mgr:false,admin:false,depts:[],myDepts:[],kpis:[],emps:[],cache:{},tab:"home",editRole:null,settings:{}};
 var SHIFT={A:"กะ A",B:"กะ B",D:"กะเช้าตลอด"},ROLE={employee:"พนักงาน",dept_admin:"หัวหน้างาน",admin:"ADMIN"},STATUS={pending:"รอตรวจ",approved:"อนุมัติ",rejected:"ไม่ผ่าน"};
 
@@ -3099,7 +3106,8 @@ function toast(m){var t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(t
 function thErr(e){
   var m=(e&&e.message)||String(e||"");
   if(/FARM_CLOSED:/.test(m))return m.replace(/^.*FARM_CLOSED:\s*/,"⏰ ");
-  if(/row-level security|permission denied/i.test(m))return "ไม่มีสิทธิ์ทำรายการนี้";
+  if(/JWT expired|JWSError|invalid JWT/i.test(m)){authLost();return "🔒 หมดเวลาเข้าสู่ระบบ — กำลังพาไปหน้าเข้าสู่ระบบ"}
+  if(/row-level security|permission denied/i.test(m)){if(AUTHLOST)return "🔒 หมดเวลาเข้าสู่ระบบ — กำลังพาไปหน้าเข้าสู่ระบบ";return "ไม่มีสิทธิ์ทำรายการนี้"}
   if(/Invalid login credentials/i.test(m))return PLAY?"ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง — ถ้าเป็นพนักงานบริษัท ให้กดลิงก์ “พนักงานบริษัท? เข้าสู่ระบบด้วยรหัสพนักงานที่นี่” ด้านล่าง":"รหัสพนักงานหรือรหัสผ่านไม่ถูกต้อง";
   if(/already registered|Database error saving new user/i.test(m))return "รหัสพนักงานนี้ลงทะเบียนแล้ว ใช้แท็บเข้าสู่ระบบ หรือให้ผู้ดูแลรีเซ็ตรหัสผ่าน";
   if(/duplicate key/i.test(m))return "มีข้อมูลนี้อยู่แล้ว (ชื่อหรือรหัสซ้ำ)";
@@ -7767,7 +7775,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="430";
+var APPV="431";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
