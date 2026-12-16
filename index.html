@@ -462,7 +462,7 @@ details.trlink>summary{cursor:pointer}
 #ny-hny div{font-size:min(14vw,80px);animation:nyPop 1.2s ease-out 1}
 #ny-hny b{font-size:min(11vw,72px);color:#fde047;text-shadow:0 0 24px #f59e0b,0 5px 0 #9a3412;animation:nyPop 1.4s ease-out 1}
 #ny-hny small{color:#fff;font-size:min(5vw,24px);margin-top:6px;text-shadow:0 2px 6px #000}
-#trprint{display:none}.mp-pop{position:fixed;z-index:9999;width:260px;background:#fff;border:1px solid #cbd5e1;border-radius:14px;box-shadow:0 12px 30px rgba(15,23,42,.22);padding:10px;font-family:inherit}.mp-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.mp-h b{font-size:16px}.mp-h small{font-weight:400;color:#64748b;font-size:12px}.mp-h button{width:34px;height:34px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;font-size:20px;line-height:1;cursor:pointer}.mp-g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.mp-g button{padding:9px 0;border-radius:10px;border:1px solid #e2e8f0;background:#fff;font:inherit;font-size:14px;cursor:pointer}.mp-g button.now{border-color:#1d4ed8;color:#1d4ed8;font-weight:700}.mp-g button.on{background:#1d4ed8;color:#fff;border-color:#1d4ed8}.mp-f{display:flex;justify-content:space-between;margin-top:8px}.mp-f button{border:0;background:none;color:#1d4ed8;font:inherit;font-size:14px;cursor:pointer;padding:6px}
+#trprint{display:none}.atcadd{border:1px dashed #64748b!important;color:#334155!important;background:#f8fafc!important}.atc-bg{position:fixed;inset:0;z-index:9000;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:12px}.atc-bg[hidden]{display:none}.atc-box{background:#fff;color:#0f172a;border-radius:16px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:14px 16px;box-shadow:0 20px 50px rgba(0,0,0,.3)}.atc-h{display:flex;justify-content:space-between;align-items:center}.atc-h b{font-size:17px}.atc-h button{border:0;background:#f1f5f9;border-radius:99px;width:32px;height:32px;cursor:pointer}.atc-base{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 10px}.atc-row{display:grid;grid-template-columns:1.4fr .8fr 1.3fr 40px 40px;gap:6px;align-items:center;margin-bottom:6px}.atc-row input,.atc-row select{min-width:0;padding:7px 8px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;font-size:14px}.atc-row input[type=color]{padding:2px;height:36px}.atc-f{display:flex;justify-content:space-between;margin-top:8px}@media(max-width:560px){.atc-row{grid-template-columns:1fr 1fr}}.mp-pop{position:fixed;z-index:9999;width:260px;background:#fff;border:1px solid #cbd5e1;border-radius:14px;box-shadow:0 12px 30px rgba(15,23,42,.22);padding:10px;font-family:inherit}.mp-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.mp-h b{font-size:16px}.mp-h small{font-weight:400;color:#64748b;font-size:12px}.mp-h button{width:34px;height:34px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;font-size:20px;line-height:1;cursor:pointer}.mp-g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.mp-g button{padding:9px 0;border-radius:10px;border:1px solid #e2e8f0;background:#fff;font:inherit;font-size:14px;cursor:pointer}.mp-g button.now{border-color:#1d4ed8;color:#1d4ed8;font-weight:700}.mp-g button.on{background:#1d4ed8;color:#fff;border-color:#1d4ed8}.mp-f{display:flex;justify-content:space-between;margin-top:8px}.mp-f button{border:0;background:none;color:#1d4ed8;font:inherit;font-size:14px;cursor:pointer;padding:6px}
 #cl-root{position:absolute;inset:0;z-index:42;background:#0d0906;overflow:hidden;user-select:none;-webkit-user-select:none;font-family:inherit}
 #cl-cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .cl-top{position:absolute;left:10px;top:10px;right:10px;display:flex;gap:10px;align-items:center;pointer-events:none}.cl-top>*{pointer-events:auto}
@@ -3154,7 +3154,7 @@ async function loadBase(){
     q(db.from("employees").select("*").order("display_name")),
     q(db.from("app_settings").select("*"))
   ]);
-  S.depts=r[0];S.kpis=r[1];S.emps=r[2];S.settings={};r[3].forEach(function(x){S.settings[x.key]=x.value});
+  S.depts=r[0];S.kpis=r[1];S.emps=r[2];S.settings={};r[3].forEach(function(x){S.settings[x.key]=x.value});try{attCustomApply()}catch(e){}
   try{S.dir=await q(db.rpc("staff_directory"))}catch(e){S.dir=[]}await loadLeads();
   S.myDepts=S.admin?S.depts:S.mgr?S.depts.filter(function(d){return (S.me.allowed_departments||[]).indexOf(d.id)>=0}):S.depts.filter(function(d){return d.id===S.me.department_id});
 }
@@ -4788,7 +4788,13 @@ function chJump(id){var el=document.querySelector('#ch-list [data-mid="'+id+'"]'
 var AST=[
   {v:"มาทำงาน",s:"มา"},{v:"เข้างานสาย",s:"สาย"},{v:"ขาดงาน",s:"ขาด"},{v:"ลาป่วย",s:"ป่วย"},{v:"ลากิจ",s:"กิจ"},{v:"ลาพักร้อน",s:"พักร้อน"},
   {v:"ลาตามสิทธิ์อื่น",s:"สิทธิ์อื่น"},{v:"ต่อกะสาย",s:"ต่อกะ"},{v:"ลาอื่นๆ",s:"อื่นๆ"},{v:"ลาแต่งงาน",s:"แต่งงาน"},{v:"ลาฌาปณกิจ",s:"ฌาปณ"},{v:"หยุด (วันอาทิตย์, วันหยุดนักขัตฤกษ์)",s:"หยุด"}];
-var ST_LEAVE=["ลาป่วย","ลากิจ","ลาพักร้อน","ลาตามสิทธิ์อื่น","ลาอื่นๆ","ลาแต่งงาน","ลาฌาปณกิจ"],ST_LATE=["เข้างานสาย","ต่อกะสาย"],ST_HOLI=AST[11].v;
+var ST_LEAVE=["ลาป่วย","ลากิจ","ลาพักร้อน","ลาตามสิทธิ์อื่น","ลาอื่นๆ","ลาแต่งงาน","ลาฌาปณกิจ"],ST_LATE=["เข้างานสาย","ต่อกะสาย"],ST_HOLI=AST[11].v,ST_INX=[],ST_ABSX=[],ST_OFFX=[];
+/* อัปเดต 437: Admin เพิ่มหัวข้อเช็คชื่อเองได้ (เก็บใน app_settings: att_custom) — ประเภท ลา/มา/สาย/ขาด/หยุด กำหนดว่านับเป็นอะไรในสรุป */
+var ATC_KIND={leave:"ลา (นับเป็นลา)",in:"มาทำงาน (นับเป็นมา)",late:"สาย (นับเป็นสาย)",absent:"ขาด (นับเป็นขาด)",off:"หยุด (นับเป็นวันหยุด)"},ATC_COL=["#0d9488","#c026d3","#65a30d","#b45309","#0369a1","#be123c","#4338ca","#57534e"];
+function attCustom(){var L=S.settings&&S.settings.att_custom&&S.settings.att_custom.list;return (L||[]).filter(function(c){return c&&c.v})}
+function attCustomApply(){AST.length=12;ST_LEAVE.length=7;ST_LATE.length=2;ST_INX.length=0;ST_ABSX.length=0;ST_OFFX.length=0;var css="";
+  attCustom().forEach(function(c,j){AST.push({v:c.v,s:c.s||c.v,cust:1});var k=c.k||"leave";(k==="leave"?ST_LEAVE:k==="late"?ST_LATE:k==="in"?ST_INX:k==="absent"?ST_ABSX:ST_OFFX).push(c.v);var col=c.c||ATC_COL[j%ATC_COL.length];css+=".s"+(12+j)+"{--sc:"+col+"}";var hx=col.replace("#","").toUpperCase();ATT_CODE[c.v]=c.s||c.v;ATT_COL[c.v]=["FFFFFFFF","FF"+hx]});
+  var st=document.getElementById("att-cust-css");if(!st){st=document.createElement("style");st.id="att-cust-css";document.head.appendChild(st)}st.textContent=css;var ab=document.getElementById("at-allbtns");if(ab)ab.innerHTML=""}
 /* อัปเดต 271: Admin แก้ไข/เพิ่ม/ลบ/เรียง หัวข้อหมวดหัก KPI (เก็บใน app_settings: ded_cats) */
 function dedCats(){var L=S.settings&&S.settings.ded_cats&&S.settings.ded_cats.list;L=(L&&L.length?L:DED_CATS).filter(function(c){return c&&c!=="อื่นๆ"});return L.concat(["อื่นๆ"])}
 var DC={draft:null};
@@ -4811,8 +4817,8 @@ var LEVELS=[{min:0,n:"เริ่มต้น"},{min:100,n:"ดาวรุ่�
 function stIdx(v){for(var i=0;i<AST.length;i++)if(AST[i].v===v)return i;return -1}
 function stShort(v){var i=stIdx(v);return i<0?v:AST[i].s}
 function stBadge(v,long){var i=stIdx(v);return v?'<span class="stb s'+i+'">'+esc(long?(i===11?"หยุด":v):stShort(v))+'</span>':'<span class="stb none">ยังไม่เช็ค</span>'}
-function stGroup(v){return !v?"none":v==="มาทำงาน"?"in":ST_LATE.indexOf(v)>=0?"late":v==="ขาดงาน"?"absent":v===ST_HOLI?"holi":"leave"}
-function isPresent(v){return v==="มาทำงาน"||ST_LATE.indexOf(v)>=0}
+function stGroup(v){return !v?"none":(v==="มาทำงาน"||ST_INX.indexOf(v)>=0)?"in":ST_LATE.indexOf(v)>=0?"late":(v==="ขาดงาน"||ST_ABSX.indexOf(v)>=0)?"absent":(v===ST_HOLI||ST_OFFX.indexOf(v)>=0)?"holi":"leave"}
+function isPresent(v){return v==="มาทำงาน"||ST_INX.indexOf(v)>=0||ST_LATE.indexOf(v)>=0}
 function attRounds(){var a=S.settings.attendance&&S.settings.attendance.rounds;return a&&a.length?a:[{v:"morning",t:"รอบกะเช้า",end:"07:55"},{v:"switch",t:"รอบควงกะ",end:"12:55"},{v:"night",t:"รอบกะดึก",end:"19:55"}]}
 function hhmm(d){d=d||new Date();return pad(d.getHours())+":"+pad(d.getMinutes())}
 function mEnd(m){var p=m.split("-");return m+"-"+pad(new Date(+p[0],+p[1],0).getDate())}
@@ -4855,7 +4861,7 @@ async function renderAtt(){
   if(!can("att_check"))return;
   var date=$("at-date").value||today();$("at-date").value=date;
   if(AT.date!==date){AT.order=null;await atLoad(date)}
-  if(!$("at-allbtns").innerHTML)$("at-allbtns").innerHTML=AST.map(function(s,i){return '<button type="button" class="sm atall s'+i+'" data-atall="'+i+'">'+esc(i===11?"หยุด (อาทิตย์/นักขัตฯ)":s.v)+'</button>'}).join("");
+  if(!$("at-allbtns").innerHTML)$("at-allbtns").innerHTML=AST.map(function(s,i){return '<button type="button" class="sm atall s'+i+'" data-atall="'+i+'">'+esc(i===11?"หยุด (อาทิตย์/นักขัตฯ)":s.v)+'</button>'}).join("")+(S.admin?'<button type="button" class="sm atcadd" data-atcedit="1">⚙️ เพิ่ม/แก้หัวข้อ</button>':'');
   setAtView(ROOM.view);drawAtt();
 }
 function atRow(e,i){
@@ -7775,7 +7781,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="436";
+var APPV="437";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
@@ -10892,6 +10898,24 @@ document.addEventListener("click",function(ev){var t=ev.target.closest&&ev.targe
     if(D.mpy){Y+=+D.mpy;draw()}else if(D.mpm)set(Y,+D.mpm);else if(D.mpnow){var n=new Date();set(n.getFullYear(),n.getMonth()+1)}else if(D.mpx)close()},true);
   document.addEventListener("keydown",function(e){if(isM(e)&&(e.key==="Enter"||e.key===" ")){e.preventDefault();open(e.target)}else if(P&&e.key==="Escape")close()},true);
   window.addEventListener("resize",close);document.addEventListener("scroll",function(e){if(P&&!P.contains(e.target))close()},true)})();
+/* ---- 437: หน้าต่าง Admin เพิ่ม/แก้/ลบ หัวข้อเช็คชื่อ ---- */
+var ATC={d:null};
+function atcOpen(){ATC.d=attCustom().map(function(c){return {v:c.v,s:c.s||"",k:c.k||"leave",c:c.c||""}});var el=$("atc-modal");if(!el){el=document.createElement("div");el.id="atc-modal";el.className="atc-bg";document.body.appendChild(el)}atcDraw();el.hidden=false}
+function atcDraw(){var el=$("atc-modal");if(!el)return;var D=ATC.d;
+  el.innerHTML='<div class="atc-box"><div class="atc-h"><b>⚙️ หัวข้อเช็คชื่อ</b><button type="button" data-atcx="1">✕</button></div><p class="sub">หัวข้อหลัก 12 อันแก้ไม่ได้ · หัวข้อที่เพิ่มเองจะต่อท้าย ใช้ได้ทุกแผนก</p>'+
+  '<div class="atc-base">'+AST.slice(0,12).map(function(s,i){return '<span class="stb s'+i+'">'+esc(s.s)+'</span>'}).join("")+'</div>'+
+  (D.length?D.map(function(c,i){return '<div class="atc-row"><input data-atcf="v" data-i="'+i+'" value="'+esc(c.v)+'" placeholder="ชื่อเต็ม เช่น ลาคลอด" maxlength="40"><input data-atcf="s" data-i="'+i+'" value="'+esc(c.s)+'" placeholder="ชื่อบนปุ่ม" maxlength="10"><select data-atcf="k" data-i="'+i+'">'+Object.keys(ATC_KIND).map(function(k){return '<option value="'+k+'"'+(c.k===k?' selected':'')+'>'+ATC_KIND[k]+'</option>'}).join("")+'</select><input type="color" data-atcf="c" data-i="'+i+'" value="'+(c.c||ATC_COL[i%ATC_COL.length])+'"><button type="button" class="sm" data-atcdel="'+i+'" title="ลบ">🗑️</button></div>'}).join(""):'<p class="sub">ยังไม่มีหัวข้อที่เพิ่มเอง</p>')+
+  '<div class="atc-f"><button type="button" class="sm" data-atcnew="1">+ เพิ่มหัวข้อ</button><button type="button" class="primary sm" data-atcsave="1">บันทึก</button></div><p class="sub">ประเภทกำหนดว่าหัวข้อนี้นับเป็นอะไรในตัวเลขสรุป (มา/สาย/ลา/ขาด/หยุด) · ลบหัวข้อแล้ว ประวัติเดิมที่บันทึกไว้ยังอยู่</p></div>'}
+document.addEventListener("input",function(e){var t=e.target;if(!t.dataset||!t.dataset.atcf||!ATC.d)return;var c=ATC.d[+t.dataset.i];if(c)c[t.dataset.atcf]=t.value});
+document.addEventListener("change",function(e){var t=e.target;if(!t.dataset||!t.dataset.atcf||!ATC.d)return;var c=ATC.d[+t.dataset.i];if(c)c[t.dataset.atcf]=t.value});
+document.addEventListener("click",async function(e){var t=e.target.closest&&e.target.closest("[data-atcedit],[data-atcx],[data-atcnew],[data-atcdel],[data-atcsave]");if(!t)return;var D=t.dataset;
+  if("atcedit" in D){if(!S.admin)return;atcOpen();return}
+  if("atcx" in D){$("atc-modal").hidden=true;return}
+  if("atcnew" in D){ATC.d.push({v:"",s:"",k:"leave",c:ATC_COL[ATC.d.length%ATC_COL.length]});atcDraw();var ins=document.querySelectorAll('#atc-modal [data-atcf="v"]');if(ins.length)ins[ins.length-1].focus();return}
+  if("atcdel" in D){ATC.d.splice(+D.atcdel,1);atcDraw();return}
+  if("atcsave" in D){var L=ATC.d.map(function(c){return {v:String(c.v||"").trim(),s:String(c.s||"").trim(),k:c.k||"leave",c:c.c||""}}).filter(function(c){return c.v});var seen={};AST.slice(0,12).forEach(function(x){seen[x.v]=1});
+    for(var i=0;i<L.length;i++){if(seen[L[i].v]){toast("ชื่อหัวข้อ “"+L[i].v+"” ซ้ำกับที่มีอยู่");return}seen[L[i].v]=1;if(!L[i].s)L[i].s=L[i].v.slice(0,8)}
+    t.disabled=true;try{var v2={list:L};await q(db.from("app_settings").upsert({key:"att_custom",value:v2}));S.settings.att_custom=v2;attCustomApply();$("atc-modal").hidden=true;toast("บันทึกหัวข้อเช็คชื่อแล้ว");try{renderAtt()}catch(e2){}}catch(err){toast(thErr(err));t.disabled=false}}});
 /* ---------- อัปเดต 414: ⛏️ ห้องใต้ดิน — บันไดในฟาร์ม ลงไปเลี้ยงสัตว์ใต้ดิน (ไส้เดือน ตุ่น หอยทาก หนอนเรืองแสง ด้วงคริสตัล ค้างคาว) ---------- */
 var CL={on:false,st:null,cat:null,pens:[],veins:[],beds:[],zone:"pet"};
 var CLOUT={coins:["🪙","เหรียญ"],m_stone:["🪨","หิน"],m_brick:["🧱","อิฐ"],r_firefly:["✨","หิ่งห้อย"],r_crystal:["💎","เศษคริสตัล"],r_star:["🌟","ดาวคริสตัล"]};
@@ -12287,7 +12311,7 @@ async function exportAttendanceReport(m,dept){
   s.getCell("A4").value="แผนก:";s.getCell("A4").font=T;s.getCell("B4").value=dept?deptName(dept):"ทั้งหมด";s.getCell("B4").font=N;
   s.getCell("A5").value="จำนวนรายการทั้งหมด:";s.getCell("A5").font=T;s.getCell("B5").value=rows.length;s.getCell("B5").font=N;
   s.mergeCells("A7:M7");s.getCell("A7").value="สรุปตามแผนก";s.getCell("A7").font={name:"Calibri",bold:true,size:13};s.getRow(7).height=24;
-  var ST=["มาทำงาน","ขาดงาน","เข้างานสาย","ต่อกะสาย","ลาป่วย","ลากิจ","ลาพักร้อน","ลาตามสิทธิ์อื่น","ลาอื่นๆ","ลาแต่งงาน","ลาฌาปณกิจ","หยุด (วันอาทิตย์, วันหยุดนักขัตฤกษ์)"];
+  var ST=["มาทำงาน","ขาดงาน","เข้างานสาย","ต่อกะสาย","ลาป่วย","ลากิจ","ลาพักร้อน","ลาตามสิทธิ์อื่น","ลาอื่นๆ","ลาแต่งงาน","ลาฌาปณกิจ","หยุด (วันอาทิตย์, วันหยุดนักขัตฤกษ์)"].concat(attCustom().map(function(c){return c.v}));
   var hr=s.getRow(8);["แผนก"].concat(ST.map(function(x){return x===ST_HOLI?"หยุด":x})).forEach(function(v,i){var cl=hr.getCell(i+1);cl.value=v;cl.font={name:"Calibri",bold:true,color:{argb:"FFFFFFFF"},size:11};cl.fill=xf("FF4472C4");cl.alignment={horizontal:"center",vertical:"middle",wrapText:true};cl.border=XBOX});hr.height=28;
   var by={};rows.forEach(function(r){var d=deptName(r.department_id)||"ไม่ระบุ",g=by[d]||(by[d]={});g[r.status]=(g[r.status]||0)+1});
   var names=Object.keys(by).sort(),ri=9;
