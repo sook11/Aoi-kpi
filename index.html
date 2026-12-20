@@ -6274,6 +6274,9 @@ function stkProcDept(s,pr){var m={};(s&&s.proc_map||[]).forEach(function(x){var 
 function stkDepts(){var m={},se=stkS();(se&&se.proc_map||[]).forEach(function(x){var p=String(x).split("=");if(p.length>1&&p.slice(1).join("=").trim())m[p.slice(1).join("=").trim()]=1});STK.allWip.forEach(function(w){if(w.dept)m[w.dept]=1});return Object.keys(m).sort()}
 function stkWipAll(){var m={};STK.allWip.forEach(function(w){m[stkMo(w.mo)]=w});return m}
 function stkApplyF(){var d=STK.f.dept;if(d&&stkDepts().indexOf(d)<0)d=STK.f.dept="";var wm=stkWipAll();STK.wip=(d?STK.allWip.filter(function(w){return (w.dept||"")===d}):STK.allWip.slice()).filter(function(w){return !w.gone_at});
+  /* อัปเดต 444: รอบนับที่ตั้ง "Process ที่นับ" ไว้ → แสดงเฉพาะ WIP ของ Process เหล่านั้น (ซ่อนแผนกอื่น) */
+  var se0=stkS(),pn0=function(x){return String(x||"").toUpperCase().replace(/\s+/g," ").trim()},IP0={};((se0&&se0.procs)||[]).forEach(function(x){IP0[pn0(x)]=1});
+  if(Object.keys(IP0).length)STK.wip=STK.wip.reduce(function(o,w){var pr=String(w.process||"").split(" + ").filter(function(x){return IP0[pn0(x)]});if(pr.length)o.push(pr.length===String(w.process||"").split(" + ").length?w:Object.assign({},w,{process:pr.join(" + ")}));return o},[]);
   /* อัปเดต 441: WIP ที่หายจากไฟล์นำเข้าใหม่แต่นับไปแล้ว = "ออกไปแล้วหลังนับ" · MO ที่เข้ามาหลังนำเข้าครั้งแรก = "เข้าใหม่ ต้องไปนับเพิ่ม" */
   STK.gone={};STK.allWip.forEach(function(w){if(w.gone_at)STK.gone[stkMo(w.mo)]=w});var b0=null;STK.allWip.forEach(function(w){if(w.added_at&&(!b0||w.added_at<b0))b0=w.added_at});STK.wipBase=b0?new Date(new Date(b0).getTime()+10*60000).toISOString():null;
   STK.tags=d?STK.allTags.filter(function(t){var w=wm[stkMo(t.mo)];return !w||(w.dept||"")===d}):STK.allTags.slice()}
@@ -7836,7 +7839,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="443";
+var APPV="444";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
