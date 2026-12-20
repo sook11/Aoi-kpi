@@ -6310,6 +6310,10 @@ function stkDraw(soft){
   if(STK.view==="scan"){stkMineDraw();var mi=$("stk-mo");if(mi&&!("ontouchstart" in window))mi.focus()}
 }
 /* อัปเดต 392: รายการสถานที่/รหัสพื้นที่ให้เลือก (ผู้ดูแลตั้ง) · นับรอบ 2 (Re-check) โดยพนักงานคนอื่น */
+/* อัปเดต 449: เลือกสถานที่ → ใส่รหัสพื้นที่ (Area) ให้อัตโนมัติตามที่ตั้งไว้ "สถานที่ | รหัสพื้นที่" */
+function stkLocArea(){var s=stkS(),l=$("stk-loc"),a=$("stk-area");if(!s||!l||!a)return;var M=stkPlaces(s).M,v=M[l.value.trim()];if(v)stkSetVal("stk-area",v)}
+document.addEventListener("change",function(ev){if(ev.target&&ev.target.id==="stk-loc")stkLocArea()});
+document.addEventListener("input",function(ev){if(ev.target&&ev.target.id==="stk-loc"&&ev.target.tagName==="INPUT")stkLocArea()});
 function stkPlaces(s){var L=[],A=[],M={};(s&&s.locations||[]).forEach(function(x){var p=String(x).split("|"),l=p[0].trim(),a=(p[1]||"").trim();if(!l)return;L.push(l);if(a){M[l]=a;if(A.indexOf(a)<0)A.push(a)}});(s&&s.areas||[]).forEach(function(x){x=String(x).trim();if(x&&A.indexOf(x)<0)A.push(x)});return {L:L,A:A,M:M}}
 function stkSel(id,list,val,ph){return '<select id="'+id+'"><option value="">'+ph+'</option>'+list.concat(val&&list.indexOf(val)<0?[val]:[]).map(function(x){return '<option'+(x===val?" selected":"")+'>'+esc(x)+'</option>'}).join("")+'</select>'}
 function stkSetVal(id,v){var el=$(id);if(!el)return;if(el.tagName==="SELECT"&&v&&![].some.call(el.options,function(o){return o.value===v})){var o=document.createElement("option");o.textContent=v;el.appendChild(o)}el.value=v||""}
@@ -6340,7 +6344,7 @@ function stkLook(){var raw=stkMo($("stk-mo").value),m=stkResolve(raw),el=$("stk-
   stkDiffShow()}
 function stkDiffShow(){var el=$("stk-diff");if(!el)return;var w=stkWipAll()[stkResolve($("stk-mo").value)],c=stkN($("stk-cnt").value);
   if(!w||c==null){el.innerHTML="";return}var d=c-(+w.qty||0);el.innerHTML='<div class="stkd '+(d===0?"ok":d<0?"short":"over")+'">'+(d===0?"✅ ตรงกับ WIP":d<0?"🔻 ขาด "+num(-d):"🔺 เกิน "+num(d))+' <small>(นับ '+num(c)+' / WIP '+num(w.qty)+')</small></div>'}
-function stkFill(t){$("stk-id").value=t?t.id:"";$("stk-mo").value=t?t.mo||"":"";$("stk-tagno").value=t?t.tag_no:"";$("stk-tagno").disabled=!!t;stkSetVal("stk-loc",t?t.location||"":STK.last.loc);stkSetVal("stk-area",t?t.area_code||"":STK.last.area);$("stk-cart").value=t?t.cart_no||"":(STK.last.cart||"");
+function stkFill(t){$("stk-id").value=t?t.id:"";$("stk-mo").value=t?t.mo||"":"";$("stk-tagno").value=t?t.tag_no:"";$("stk-tagno").disabled=!!t;stkSetVal("stk-loc",t?t.location||"":STK.last.loc);stkSetVal("stk-area",t?t.area_code||"":STK.last.area);if(!t)stkLocArea();$("stk-cart").value=t?t.cart_no||"":(STK.last.cart||"");
   $("stk-cnt").value=t&&t.counted!=null?t.counted:"";$("stk-note").value=t?t.note||"":"";stkLook();
   var rb=$("stk-r2box");if(rb){var r2=t?stkR2(t):null,nm=function(id){var e=id&&empOf(id);return e?e.display_name:""};rb.innerHTML=t?'<div class="stkinfo '+(r2.k==="diff"?"warn":r2.k==="same"?"ok":"dup")+'">🔁 รอบ 2 (Re-check): '+(t.audited==null?'<b>ยังไม่มีคนนับซ้ำ</b> — ให้พนักงานคนอื่นนับในแท็บ "🔁 นับรอบ 2"':'<b>'+num(t.audited)+'</b> โดย '+esc(nm(t.audited_by))+(r2.k==="diff"?' — <b>ไม่ตรงกับรอบ 1</b>':' ✓'))+'</div>':''}
   var f=$("stk-form");if(f)f.classList.toggle("editing",!!t);var db2=f&&f.querySelector("[data-stkdel]");if(db2){db2.hidden=!(t&&(stkAdm()||(stkOwner(t)===(S.me&&S.me.id)&&t.audited==null)));db2.textContent="🗑️ ลบ TAG #"+(t?t.tag_no:"")}var sb=f&&f.querySelector('[type=submit]');if(sb)sb.textContent=t?"💾 บันทึกการแก้ไข TAG #"+t.tag_no:"💾 บันทึก TAG"}
@@ -7876,7 +7880,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="448";
+var APPV="449";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
