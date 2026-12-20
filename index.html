@@ -6377,7 +6377,7 @@ async function stkSave(ev){ev.preventDefault();var s=stkS();if(!s)return;var id=
   if(s.need_cart&&!id&&!$("stk-cart").value.trim()){sfx("error");toast("🛒 สแกน QR ใบติดรถก่อน แล้วค่อยสแกนงาน");return}
   var sb=$("stk-form").querySelector("[type=submit]");sb.disabled=true;
   try{var r=await q(db.rpc("stk_tag_save",{p_session:s.id,p_id:id?+id:null,p_mo:mo,p_location:$("stk-loc").value,p_area:$("stk-area").value,p_cart:$("stk-cart").value,p_counted:cnt,p_audited:aud,p_note:$("stk-note").value,p_tag_no:id||!tn?null:+tn}));
-    STK.last.loc=$("stk-loc").value.trim();STK.last.area=$("stk-area").value.trim();if(!id)STK.last.cart=$("stk-cart").value.trim();try{localStorage.setItem("aoi-stk-last",JSON.stringify(STK.last))}catch(e){}
+    STK.last.loc=$("stk-loc").value.trim();STK.last.area=$("stk-area").value.trim();if(!id){STK.last.cart=$("stk-cart").value.trim();STK.cartFresh=false}try{localStorage.setItem("aoi-stk-last",JSON.stringify(STK.last))}catch(e){}
     stkUpsert(r);
     var w=stkWipAll()[mo],e=stkEff(r),d=w&&e!=null?e-(+w.qty||0):null;
     toast("✅ TAG #"+r.tag_no+" บันทึกแล้ว"+(d==null?"":d===0?" · ตรง WIP":d<0?" · ขาด "+num(-d):" · เกิน "+num(d)));try{navigator.vibrate&&navigator.vibrate(60)}catch(e2){}
@@ -6393,7 +6393,7 @@ function stkScanModal(){var M=$("m-stksc");if(!M){M=document.createElement("div"
   openModal("m-stksc");stkScStart()}
 /* อัปเดต 448: ยืนยันคันรถหลังสแกนงาน (รอบที่ติ๊ก "ต้องสแกนใบติดรถ") · iPhone อ่านบาร์โค้ดได้ — ตัดภาพเฉพาะกลางกรอบแล้วขยายก่อนถอดรหัส */
 function stkCartAsk(){STKSC.mode="cart";STKSC.last={c:"",t:0};stkScanModal()}
-function stkCartGot(c){STKSC.mode=null;stkScStop();closeModal("m-stksc");c=String(c||"").trim();if(!c)return;STK.last.cart=c;try{localStorage.setItem("aoi-stk-last",JSON.stringify(STK.last))}catch(e){}var x=$("stk-cart");if(x)x.value=c;var b=document.querySelector(".stkcartbar");if(b)b.outerHTML=stkCartBar(stkS());sfx("tap");toast("🛒 งานนี้อยู่รถคันที่ "+c+" — กรอกยอดนับแล้วบันทึก");setTimeout(function(){var y=$("stk-cnt");if(y)y.focus()},250)}
+function stkCartGot(c){STKSC.mode=null;STK.cartFresh=!!String(c||"").trim();stkScStop();closeModal("m-stksc");c=String(c||"").trim();if(!c)return;STK.last.cart=c;try{localStorage.setItem("aoi-stk-last",JSON.stringify(STK.last))}catch(e){}var x=$("stk-cart");if(x)x.value=c;var b=document.querySelector(".stkcartbar");if(b)b.outerHTML=stkCartBar(stkS());sfx("tap");toast("🛒 งานนี้อยู่รถคันที่ "+c+" — กรอกยอดนับแล้วบันทึก");setTimeout(function(){var y=$("stk-cnt");if(y)y.focus()},250)}
 function stkZxGrab(v,mode){var vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh)return null;var cv=STKSC.cv||(STKSC.cv=document.createElement("canvas")),sx=0,sy=0,sw=vw,sh=vh;
   if(mode===0){sw=vw*.86;sh=Math.min(vh,vw*.6);sx=(vw-sw)/2;sy=(vh-sh)/2}else if(mode===1){sw=vw*.6;sh=vh*.3;sx=(vw-sw)/2;sy=(vh-sh)/2}
   var k=Math.min(3,1400/sw);cv.width=Math.round(sw*k);cv.height=Math.round(sh*k);var g=cv.getContext("2d",{willReadFrequently:true});g.imageSmoothingEnabled=true;g.drawImage(v,sx,sy,sw,sh,0,0,cv.width,cv.height);return cv}
@@ -6437,7 +6437,7 @@ function stkScHit(raw){var c=String(raw||"").trim(),now=Date.now();if(!c||(c===S
   /* อัปเดต 457: 1 MO = 1 TAG — สแกน MO ที่มี TAG แล้ว → เปิด TAG เดิม */
   var mo0=stkResolve(c),ex0=STK.allTags.find(function(x){return stkMo(x.mo)===mo0});
   if(ex0){if(STK.view!=="scan"){STK.view="scan";stkDraw()}if(stkOwner(ex0)===(S.me&&S.me.id)||stkAdm()){stkEdit(ex0.id);toast("MO นี้มี TAG #"+ex0.tag_no+" แล้ว — แก้ยอดใน TAG เดิมได้เลย")}else{sfx("error");toast("MO "+mo0+" มี TAG #"+ex0.tag_no+" แล้ว (นับโดย "+(((empOf(stkOwner(ex0))||{}).display_name)||"คนอื่น")+") — 1 MO ใช้ได้ 1 TAG")}return}
-  if(STK.view!=="scan"){STK.view="scan";stkDraw()}stkFill(null);$("stk-mo").value=c;stkLook();var sc0=stkS();if(sc0&&sc0.need_cart){toast("สแกนได้: "+c+" — ต่อไปสแกน QR รถคันที่งานนี้อยู่");setTimeout(stkCartAsk,450);return}toast("สแกนได้: "+c);setTimeout(function(){var x=$("stk-cnt");if(x)x.focus()},200)}
+  if(STK.view!=="scan"){STK.view="scan";stkDraw()}stkFill(null);$("stk-mo").value=c;stkLook();var sc0=stkS();if(sc0&&sc0.need_cart&&!STK.cartFresh){toast("สแกนได้: "+c+" — ต่อไปสแกน QR รถคันที่งานนี้อยู่");setTimeout(stkCartAsk,450);return}if(STK.cartFresh){toast("✅ ครบแล้ว: MO "+c+" · รถคันที่ "+STK.last.cart+" — กรอกยอดนับ");setTimeout(function(){var x=$("stk-cnt");if(x)x.focus()},200);return}toast("สแกนได้: "+c);setTimeout(function(){var x=$("stk-cnt");if(x)x.focus()},200)}
 /* ---------- นับรอบ 2 (Re-check) — คนนับต้องไม่ใช่คนเดิม · ไม่แสดงยอดรอบ 1/WIP เพื่อไม่ให้ลอกยอด ---------- */
 function stkR2Html(){var me=S.me&&S.me.id,f=STK.f,q2=String(f.r2q||"").toUpperCase(),base=STK.tags.filter(function(t){return t.counted!=null&&(!f.r2loc||t.location===f.r2loc)}),
   P=base.filter(function(t){return t.audited==null&&stkOwner(t)!==me&&(!q2||[t.mo,"#"+t.tag_no,t.cart_no].join(" ").toUpperCase().indexOf(q2)>=0)}),mine=base.filter(function(t){return t.audited_by===me}).sort(function(a,b){return String(b.audited_at).localeCompare(String(a.audited_at))}).slice(0,15),
@@ -6563,7 +6563,7 @@ function stkPrintHtml(){var locs=stkLocs(),mx=STK.tags.reduce(function(m,t){retu
 /* อัปเดต 447: ใบติดรถ (Cart Tag) — QR "STKCART:<คัน>" · สแกนใบติดรถก่อนแล้วสแกนงาน (TAG ผูกกับคันอัตโนมัติ) · พิมพ์ใบติดรถเปล่า / ใบติดรถ + TAG ตามคัน */
 function stkCartBar(s){var c=STK.last.cart||"",n=c?STK.tags.filter(function(t){return String(t.cart_no||"")===c}).length:0;
   return '<div class="stkcartbar'+(c?" on":(s&&s.need_cart?" need":""))+'">'+(c?'🛒 รถคันที่ <b>'+esc(c)+'</b> · มีงานแล้ว '+n+' TAG <button type="button" class="sm" data-stkcartx>✖ จบคันนี้</button>':(s&&s.need_cart?'🛒 <b>สแกน QR ใบติดรถก่อน</b> แล้วค่อยสแกนงาน':'🛒 ยังไม่ได้เลือกรถ — สแกน QR ใบติดรถ เพื่อให้งานที่สแกนต่อจากนี้ผูกกับคันนั้น'))+'</div>'}
-function stkCartSet(c){STK.last.cart=c||"";try{localStorage.setItem("aoi-stk-last",JSON.stringify(STK.last))}catch(e){}if(STK.view!=="scan"){STK.view="scan";stkDraw()}else{var b=document.querySelector(".stkcartbar");if(b)b.outerHTML=stkCartBar(stkS())}var x=$("stk-cart");if(x&&!$("stk-id").value)x.value=STK.last.cart;if(c){sfx("tap");toast("🛒 รถคันที่ "+c+" — สแกนงานต่อได้เลย")}}
+function stkCartSet(c){STK.last.cart=c||"";try{localStorage.setItem("aoi-stk-last",JSON.stringify(STK.last))}catch(e){}if(STK.view!=="scan"){STK.view="scan";stkDraw()}else{var b=document.querySelector(".stkcartbar");if(b)b.outerHTML=stkCartBar(stkS())}var x=$("stk-cart");if(x&&!$("stk-id").value)x.value=STK.last.cart;/* อัปเดต 461: สแกน MO หรือรถก่อนก็ได้ — ขอให้ครบ 2 อย่าง */STK.cartFresh=!!c;if(c){sfx("tap");var mx=$("stk-mo");if(mx&&mx.value.trim()&&!$("stk-id").value){toast("✅ ครบแล้ว: MO "+mx.value.trim()+" · รถคันที่ "+c+" — กรอกยอดนับ");setTimeout(function(){var y=$("stk-cnt");if(y)y.focus()},200)}else toast("🛒 รถคันที่ "+c+" — สแกนบาร์โค้ด MO ต่อได้เลย")}}
 document.addEventListener("click",function(ev){if(ev.target.closest&&ev.target.closest("[data-stkcartx]")){stkCartSet("");toast("จบคันแล้ว — สแกนใบติดรถคันถัดไป")}});
 function stkCartCard(c,area,L,s){L=L||[];var rows=Math.max(6,L.length),tot=0,h="";for(var i=0;i<rows;i++){var t=L[i],e=t?stkEff(t):null;if(e!=null)tot+=e;h+='<tr><td>'+(i+1)+'</td><td>'+esc(t?t.fpn||"":"")+'</td><td>'+esc(t?t.mo||"":"")+(t?' <small>#'+t.tag_no+'</small>':'')+'</td><td class="sp-n">'+(e==null?"":num(e))+'</td></tr>'}
   return '<div class="sp-cartc"><div class="sp-ch"><div><h2>ใบบ่งชี้งานประจำคันรถ</h2><p>C A R T &nbsp; I D E N T I F I C A T I O N &nbsp; T A G</p></div>'+(c!==""?stkQr("STKCART:"+c):'')+'</div>'+
@@ -7927,7 +7927,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="460";
+var APPV="461";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
