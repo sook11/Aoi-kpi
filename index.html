@@ -6319,7 +6319,7 @@ function stkSel(id,list,val,ph){return '<select id="'+id+'"><option value="">'+p
 function stkSetVal(id,v){var el=$(id);if(!el)return;if(el.tagName==="SELECT"&&v&&![].some.call(el.options,function(o){return o.value===v})){var o=document.createElement("option");o.textContent=v;el.appendChild(o)}el.value=v||""}
 function stkOwner(t){return t.counted_by||t.created_by}
 function stkR2(t){if(t.counted==null)return {k:"none",t:""};if(t.audited==null)return {k:"wait",t:"รอนับรอบ 2"};return +t.audited===+t.counted?{k:"same",t:"รอบ 2 ✓ ตรง"}:{k:"diff",t:"รอบ 2 ≠ รอบ 1"}}
-function stkLocs(){var m={};STK.tags.forEach(function(t){if(t.location)m[t.location]=1});return Object.keys(m).sort()}
+function stkLocs(){var m={};stkPlaces(stkS()).L.forEach(function(l){m[l]=1});STK.tags.forEach(function(t){if(t.location)m[t.location]=1});return Object.keys(m).sort()}
 function stkAreas(){var m={};STK.tags.forEach(function(t){if(t.area_code)m[t.area_code]=1});return Object.keys(m).sort()}
 function stkScanHtml(s){var cl=s.status!=="open";
   return (cl?'<div class="panel stkclosed">🔒 รอบนี้ปิดแล้ว — ดู/พิมพ์/ส่งออกได้อย่างเดียว'+(stkAdm()?' (ผู้ดูแลยังแก้ได้)':'')+'</div>':'')+
@@ -7880,7 +7880,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="449";
+var APPV="450";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
