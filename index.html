@@ -7945,7 +7945,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="464";
+var APPV="465";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
@@ -13683,8 +13683,9 @@ function paintWho(){
 }
 /* อัปเดต 238: คอมพิวเตอร์ (ไม่ใช่มือถือ) ไม่มีการใช้งานเกิน 10 นาที → ออกจากระบบอัตโนมัติ กันลืมออกจากระบบ
    · เตือนล่วงหน้า 1 นาที กด "ใช้งานต่อ" ได้ · ใช้เวลาล่าสุดร่วมกันทุกแท็บ · ยกเว้นหน้าจอทีวี (DTV) และโหมดเต็มจอ */
-var IDLE={ms:10*60e3,warn:60e3,last:Date.now(),w:0,iv:0,out:0};
-function idleDesk(){return !fmMQ("(pointer:coarse)")&&!/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||"")}
+/* ปิดชั่วคราว (ผู้ใช้ขอ 2026-12-20): off:1 = ไม่ออกจากระบบอัตโนมัติ · เปิดกลับ = off:0 */
+var IDLE={off:1,ms:10*60e3,warn:60e3,last:Date.now(),w:0,iv:0,out:0};
+function idleDesk(){return !IDLE.off&&!fmMQ("(pointer:coarse)")&&!/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||"")}
 function idleLast(){var v=0;try{v=+localStorage.getItem("aoi-last-act")||0}catch(e){}return Math.max(IDLE.last,v)}
 function idleStale(){var v=0;try{v=+localStorage.getItem("aoi-last-act")||0}catch(e){}return v>0&&Date.now()-v>IDLE.ms}
 function idleBump(force){var n=Date.now();IDLE.last=n;if(force||n-IDLE.w>5000){IDLE.w=n;try{localStorage.setItem("aoi-last-act",String(n))}catch(e){}}var b=$("idle-warn");if(b&&!b.hidden)b.hidden=true}
