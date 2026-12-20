@@ -6349,7 +6349,7 @@ function stkLook(){var raw=stkMo($("stk-mo").value),m=stkResolve(raw),el=$("stk-
   if(m!==raw){$("stk-mo").value=m;toast("จับคู่ MO "+raw+" → "+m+" (ตาม WIP)")}
   var w=stkWipAll()[m],ex=STK.allTags.filter(function(t){return stkMo(t.mo)===m&&String(t.id)!==$("stk-id").value});
   el.innerHTML=(w?'<div class="stkinfo ok"><b>F/PN '+esc(w.fpn||"-")+'</b><span>WIP ในระบบ <b>'+num(w.qty)+'</b> '+esc(w.unit||"")+'</span>'+(w.process?'<small>Process: '+esc(w.process)+(w.stockcode?' · Stockcode '+esc(w.stockcode):'')+'</small>':'')+'<small>'+(w.dept?'แผนก: <b>'+esc(w.dept)+'</b> · ':'')+'ตรวจรุ่น (F/PN) กับใบ Lot ให้ตรงกันก่อนกรอกยอด</small></div>':'<div class="stkinfo warn">⚠️ ไม่พบ MO นี้ในข้อมูล WIP — ยังบันทึกได้ (จะขึ้นสถานะ "ไม่มีใน WIP")</div>')+
-    (ex.length?'<div class="stkinfo dup">🔁 MO นี้นับไปแล้ว '+ex.length+' TAG: '+ex.map(function(t){return '<button type="button" class="sm" data-stkedit="'+t.id+'">#'+t.tag_no+' · '+(stkEff(t)==null?"–":num(stkEff(t)))+(t.location?' · '+esc(t.location):'')+'</button>'}).join(" ")+'<small>ถ้าเป็นของกองเดียวกันให้กดแก้ TAG เดิม · ถ้าแยกกอง/แยกรถ ให้บันทึกเป็น TAG ใหม่ได้</small></div>':'');
+    (ex.length?'<div class="stkinfo dup">🔁 MO นี้นับไปแล้ว '+ex.length+' TAG: '+ex.map(function(t){return '<button type="button" class="sm" data-stkedit="'+t.id+'">#'+t.tag_no+' · '+(stkEff(t)==null?"–":num(stkEff(t)))+(t.location?' · '+esc(t.location):'')+'</button>'}).join(" ")+'<small><b>1 MO ใช้ได้ 1 TAG</b> — แตะ TAG ด้านบนเพื่อแก้ยอดแทน (บันทึก TAG ใหม่ซ้ำไม่ได้)</small></div>':'');
   stkDiffShow()}
 function stkDiffShow(){var el=$("stk-diff");if(!el)return;var w=stkWipAll()[stkResolve($("stk-mo").value)],c=stkN($("stk-cnt").value);
   if(!w||c==null){el.innerHTML="";return}var d=c-(+w.qty||0);el.innerHTML='<div class="stkd '+(d===0?"ok":d<0?"short":"over")+'">'+(d===0?"✅ ตรงกับ WIP":d<0?"🔻 ขาด "+num(-d):"🔺 เกิน "+num(d))+' <small>(นับ '+num(c)+' / WIP '+num(w.qty)+')</small></div>'}
@@ -6423,6 +6423,9 @@ function stkScHit(raw){var c=String(raw||"").trim(),now=Date.now();if(!c||(c===S
     if(STK.view==="r2"){toast("TAG #"+mn[1]+" ยังไม่ได้นับรอบ 1");return}
     if(STK.view!=="scan"){STK.view="scan";stkDraw()}stkFill(null);var tnx=$("stk-tagno");if(tnx)tnx.value=mn[1];toast("TAG #"+mn[1]+" — สแกนบาร์โค้ด MO ต่อได้เลย");return}
   if(STK.view==="r2"){var mo=stkResolve(c),me=S.me&&S.me.id,P=STK.tags.filter(function(x){return stkMo(x.mo)===mo});if(!P.length){toast("ไม่พบ TAG ของ MO "+mo);return}var pend=P.filter(function(x){return x.audited==null&&stkOwner(x)!==me});if(pend.length===1){stkR2Open(pend[0]);return}STK.f.r2q=mo;stkDraw();toast(pend.length?"MO นี้มี "+pend.length+" TAG — เลือก TAG":"MO นี้ไม่มี TAG ที่รอนับรอบ 2 ของคุณ");return}
+  /* อัปเดต 457: 1 MO = 1 TAG — สแกน MO ที่มี TAG แล้ว → เปิด TAG เดิม */
+  var mo0=stkResolve(c),ex0=STK.allTags.find(function(x){return stkMo(x.mo)===mo0});
+  if(ex0){if(STK.view!=="scan"){STK.view="scan";stkDraw()}if(stkOwner(ex0)===(S.me&&S.me.id)||stkAdm()){stkEdit(ex0.id);toast("MO นี้มี TAG #"+ex0.tag_no+" แล้ว — แก้ยอดใน TAG เดิมได้เลย")}else{sfx("error");toast("MO "+mo0+" มี TAG #"+ex0.tag_no+" แล้ว (นับโดย "+(((empOf(stkOwner(ex0))||{}).display_name)||"คนอื่น")+") — 1 MO ใช้ได้ 1 TAG")}return}
   if(STK.view!=="scan"){STK.view="scan";stkDraw()}stkFill(null);$("stk-mo").value=c;stkLook();var sc0=stkS();if(sc0&&sc0.need_cart){toast("สแกนได้: "+c+" — ต่อไปสแกน QR รถคันที่งานนี้อยู่");setTimeout(stkCartAsk,450);return}toast("สแกนได้: "+c);setTimeout(function(){var x=$("stk-cnt");if(x)x.focus()},200)}
 /* ---------- นับรอบ 2 (Re-check) — คนนับต้องไม่ใช่คนเดิม · ไม่แสดงยอดรอบ 1/WIP เพื่อไม่ให้ลอกยอด ---------- */
 function stkR2Html(){var me=S.me&&S.me.id,f=STK.f,q2=String(f.r2q||"").toUpperCase(),base=STK.tags.filter(function(t){return t.counted!=null&&(!f.r2loc||t.location===f.r2loc)}),
@@ -7912,7 +7915,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="456";
+var APPV="457";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
