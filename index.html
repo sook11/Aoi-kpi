@@ -6249,7 +6249,7 @@ function tkPrintSum(){var L=TK.list||[];if(!L.length){toast("ยังไม่�
     '<div class="kp-sign"><div><span></span>ผู้จัดทำรายงาน<br>('+esc(S.me.display_name||"")+')</div><div><span></span>หัวหน้างาน<br>(......................................)</div><div><span></span>ผู้จัดการ<br>(......................................)</div></div></div>';
   tkPrintGo(h)}
 /* ===================== อัปเดต 390: นับสต็อกประจำปี (Stock Count / TAG) ===================== */
-var STK={ses:[],sid:null,wip:[],tags:[],allWip:[],allTags:[],view:"scan",f:{q:"",loc:"",st:"",dept:null},last:{loc:"",area:""},rt:null,rtT:null,cur:null,mine:[]};
+var STK={ses:[],sid:null,wip:[],tags:[],allWip:[],allTags:[],view:(function(){try{return sessionStorage.getItem("aoi-stkview")||"scan"}catch(e){return "scan"}})(),f:{q:"",loc:"",st:"",dept:null},last:{loc:"",area:""},rt:null,rtT:null,cur:null,mine:[]};
 var ZXING_URL="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js";
 function stkAdm(){return S.admin||(S.me&&S.me.role==="dept_admin"&&(S.me.perms||[]).indexOf("stock")>=0)}
 function stkS(){return STK.ses.find(function(s){return s.id===STK.sid})||null}
@@ -6292,7 +6292,7 @@ function stkUpsert(r){var i=STK.allTags.findIndex(function(x){return x.id===r.id
 function stkRt(){if(!db.channel)return;if(STK.rt&&STK.rt.__sid===STK.sid)return;try{if(STK.rt)db.removeChannel(STK.rt)}catch(e){}
   try{STK.rt=db.channel("aoi-stk-"+STK.sid).on("postgres_changes",{event:"*",schema:"public",table:"stk_tags",filter:"session_id=eq."+STK.sid},function(){clearTimeout(STK.rtT);STK.rtT=setTimeout(function(){if(S.tab==="stock")stkLoadTags()},700)}).subscribe();STK.rt.__sid=STK.sid}catch(e){}}
 async function renderStock(){if(STK.f.dept==null){var sd=null;try{sd=localStorage.getItem("aoi-stk-dept")}catch(e){}STK.f.dept=sd!=null?sd:(S.me&&deptName(S.me.department_id))||""}await stkLoad();stkDraw()}
-function stkDraw(soft){
+function stkDraw(soft){try{sessionStorage.setItem("aoi-stkview",STK.view)}catch(e){}
   var s=stkS(),adm=stkAdm();
   $("stk-acts").innerHTML=(STK.ses.length?'<select id="stk-sel" aria-label="รอบนับ">'+STK.ses.map(function(x){return '<option value="'+x.id+'"'+(x.id===STK.sid?" selected":"")+'>'+esc(x.name)+(x.status==="closed"?" (ปิดแล้ว)":"")+'</option>'}).join("")+'</select>':'')+
     (s&&stkDepts().length?'<select id="stk-dept" aria-label="แผนก"><option value="">ทุกแผนก</option>'+stkDepts().map(function(d){return '<option'+(STK.f.dept===d?" selected":"")+'>'+esc(d)+'</option>'}).join("")+'</select>':'')+
@@ -7945,7 +7945,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="465";
+var APPV="466";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
@@ -13176,7 +13176,7 @@ function show(tab){
   if(tab!=="tv"&&tab!=="dtv")document.body.classList.remove("tvmode");if(tab!=="dtv"&&typeof dtvStop==="function")dtvStop();
   if((tab==="telegram"||tab==="kpis"||tab==="announce"||tab==="perms"||tab==="rewardadm"||tab==="usage"||tab==="locmap"||tab==="dtv"||tab==="dtvadm")&&!S.admin)tab="home";
   if(tab==="chat"){$("chat-dot").hidden=true;$("chat-dot2").hidden=true}
-  var wasFarm=S.tab==="farm";S.tab=tab;logUse(tab);document.body.classList.toggle("farm-full",tab==="farm");if(tab==="farm"&&!wasFarm)fmEnter(true);if(wasFarm&&tab!=="farm")fmEnter(false);
+  var wasFarm=S.tab==="farm";S.tab=tab;try{sessionStorage.setItem("aoi-lasttab",tab)}catch(e){}logUse(tab);document.body.classList.toggle("farm-full",tab==="farm");if(tab==="farm"&&!wasFarm)fmEnter(true);if(wasFarm&&tab!=="farm")fmEnter(false);
   TABS.forEach(function(t){$("v-"+t).hidden=t!==tab});
   document.querySelectorAll("nav.tabs button").forEach(function(b){if(b.dataset.tab===(tab==="emp"?"staff":tab)||(b.dataset.tab==="menu"&&(S.mgr?MAIN:["home","log","tt","leave"]).indexOf(tab)<0))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   renderDeptNav();
@@ -13738,7 +13738,7 @@ async function start(){
   $("f-date").value=today();$("f-date").max=today();$("h-date").value=today();$("d-date").value=today();$("m-month").value=today().slice(0,7);$("s-month").value=today().slice(0,7);$("s-month").max=today().slice(0,7);
   ["t-date","tl-date"].forEach(function(id){$(id).value=today()});["t-month","am-month","tg-month","ad-month","ed-month"].forEach(function(id){$(id).value=today().slice(0,7)});
   $("auth").hidden=true;$("app").hidden=false;
-  show(spStart());                              /* หน้าแรกตามที่ Admin กำหนด (ค่าเริ่มต้น: ติ่งต๊อง) */
+  show((function(){var lt="";try{lt=sessionStorage.getItem("aoi-lasttab")||""}catch(e){}return lt&&TABS.indexOf(lt)>=0?lt:spStart()})());  /* รีเฟรช = อยู่หน้าล่าสุด · เปิดใหม่ = */ /* หน้าแรกตามที่ Admin กำหนด (ค่าเริ่มต้น: ติ่งต๊อง) */
   if(me.role==="employee")qzGateBoot();         /* อัปเดต 204: คำถามประจำวันขึ้นเป็นหน้าแรกทันที */
   nwLoad().catch(function(){});
   loadMarquee().catch(function(){});chatLive();ntReg().then(ntLoad).then(function(){setTimeout(ntAsk,1500)});
