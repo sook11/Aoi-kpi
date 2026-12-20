@@ -818,7 +818,7 @@ button.atall{color:var(--sc);border-color:color-mix(in srgb,var(--sc) 40%,transp
   .atbtns{grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}.atb{font-size:12px;padding:8px 0;white-space:nowrap;letter-spacing:-.2px}
 }
 .scanbox{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:4/3}
-.scanbox video{width:100%;height:100%;object-fit:cover;display:block}
+.scanbox video{width:100%;height:100%;object-fit:cover;display:block}.stkscanbox{max-height:62vh;margin:0 auto}.stkscanbox video{object-fit:contain}.stkscacts{flex-wrap:wrap;justify-content:center}.stkphoto{cursor:pointer;display:inline-flex;align-items:center}
 .scanframe{position:absolute;inset:18% 22%;border:3px solid rgba(255,255,255,.85);border-radius:16px;box-shadow:0 0 0 999px rgba(0,0,0,.25);pointer-events:none}
 .scanmsg{position:absolute;inset:auto 0 0;margin:0;padding:12px;background:rgba(0,0,0,.65);color:#fff;font-size:13.5px;text-align:center}
 .scres{border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:2px}
@@ -6351,18 +6351,32 @@ async function stkSave(ev){ev.preventDefault();var s=stkS();if(!s)return;var id=
 /* ---------- สแกนกล้อง: BarcodeDetector (Android/Chrome) หรือ ZXing (iPhone) ---------- */
 var STKSC={stream:null,det:null,zx:null,timer:null,last:{c:"",t:0}};
 function stkScanModal(){var M=$("m-stksc");if(!M){M=document.createElement("div");M.className="modal";M.id="m-stksc";M.hidden=true;
-  M.innerHTML='<div class="box" role="dialog" aria-modal="true"><div class="headrow"><h3 style="font-size:18px">📷 สแกนบาร์โค้ด / QR</h3><button type="button" class="iconbtn" data-stkscclose aria-label="ปิด">✕</button></div><div class="scanbox stkscanbox"><video id="stk-video" playsinline muted></video><div class="scanframe stkframe"></div><p id="stk-scmsg" class="scanmsg">กำลังเปิดกล้อง...</p></div><p class="sub" style="text-align:center">เล็งบาร์โค้ด MO ให้อยู่ในกรอบ · สแกนติดแล้วจะปิดเอง</p><div class="acts"><button type="button" class="sm" data-stkscclose>ปิด</button></div></div>';document.body.appendChild(M)}
+  M.innerHTML='<div class="box" role="dialog" aria-modal="true"><div class="headrow"><h3 style="font-size:18px">📷 สแกนบาร์โค้ด / QR</h3><button type="button" class="iconbtn" data-stkscclose aria-label="ปิด">✕</button></div><div class="scanbox stkscanbox"><video id="stk-video" playsinline muted></video><div class="scanframe stkframe"></div><p id="stk-scmsg" class="scanmsg">กำลังเปิดกล้อง...</p></div><p class="sub" style="text-align:center">เล็งบาร์โค้ด MO / QR ให้อยู่ในกรอบ ห่างประมาณ 15–25 ซม. · สแกนติดแล้วจะปิดเอง</p><div class="acts stkscacts"><button type="button" class="sm" data-stkscsw>🔄 สลับกล้อง</button><button type="button" class="sm" data-stkscph>📸 ถ่ายรูปแทน</button><input type="file" accept="image/*" capture="environment" id="stk-scimg" hidden><button type="button" class="sm" data-stkscclose>ปิด</button></div><p class="sub" style="text-align:center;font-size:12px">ภาพซูม/เบลอจนสแกนไม่ติด → กด "🔄 สลับกล้อง" หรือ "📸 ถ่ายรูปแทน" (ใช้กล้องปกติของมือถือ โฟกัสชัดกว่า)</p></div>';document.body.appendChild(M);
+    M.querySelector("#stk-scimg").addEventListener("change",function(ev){var f=ev.target.files&&ev.target.files[0];ev.target.value="";if(f)stkScPhoto(f)});
+    M.querySelector("[data-stkscsw]").addEventListener("click",stkScSwitch);M.querySelector("[data-stkscph]").addEventListener("click",function(){$("stk-scimg").click()})}
   openModal("m-stksc");stkScStart()}
 async function stkScStart(){stkScStop();var msg=$("stk-scmsg");msg.hidden=false;msg.textContent="กำลังเปิดกล้อง...";
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg.textContent="เครื่องนี้เปิดกล้องผ่านเว็บไม่ได้ — พิมพ์เลข MO แทน";return}
   var v=$("stk-video");
   try{STKSC.det=null;
     if("BarcodeDetector" in window){try{var want=["code_128","code_39","code_93","codabar","ean_13","ean_8","itf","upc_a","upc_e","qr_code","data_matrix","pdf417"],sup=await window.BarcodeDetector.getSupportedFormats(),fm=want.filter(function(x){return sup.indexOf(x)>=0});if(fm.length)STKSC.det=new window.BarcodeDetector({formats:fm})}catch(e){}}
-    if(STKSC.det){STKSC.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}},audio:false});v.srcObject=STKSC.stream;await v.play();msg.hidden=true;stkScLoop();return}
+    var vc=stkScCons();
+    if(STKSC.det){STKSC.stream=await navigator.mediaDevices.getUserMedia({video:vc,audio:false});v.srcObject=STKSC.stream;await v.play();msg.hidden=true;stkScTune(STKSC.stream);stkScLoop();return}
     if(!window.ZXing)await loadJs(ZXING_URL);
     var hints=new Map();hints.set(ZXing.DecodeHintType.TRY_HARDER,true);STKSC.zx=new ZXing.BrowserMultiFormatReader(hints,250);
-    await STKSC.zx.decodeFromConstraints({video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}},audio:false},v,function(res){if(res)stkScHit(res.getText())});msg.hidden=true;
-  }catch(e){msg.hidden=false;msg.textContent=e&&e.name==="NotAllowedError"?"ไม่ได้รับอนุญาตใช้กล้อง — อนุญาตกล้องในการตั้งค่าเบราว์เซอร์แล้วลองใหม่":"เปิดกล้องไม่ได้ ("+(e&&e.message||e)+")"}}
+    await STKSC.zx.decodeFromConstraints({video:vc,audio:false},v,function(res){if(res)stkScHit(res.getText())});msg.hidden=true;try{stkScTune(v.srcObject)}catch(e2){}
+  }catch(e){var sv=null;try{sv=localStorage.getItem("aoi-stk-cam")}catch(x){}if(sv&&e&&e.name!=="NotAllowedError"){try{localStorage.removeItem("aoi-stk-cam")}catch(x){}return stkScStart()}msg.hidden=false;msg.textContent=e&&e.name==="NotAllowedError"?"ไม่ได้รับอนุญาตใช้กล้อง — อนุญาตกล้องในการตั้งค่าเบราว์เซอร์แล้วลองใหม่":"เปิดกล้องไม่ได้ ("+(e&&e.message||e)+")"}}
+/* อัปเดต 443: กล้องสแกน — ไม่บังคับภาพแนวนอน 1920×1080 (มือถือแนวตั้งโดนครอปจนเหมือนซูม) · รีเซ็ตซูม/โฟกัสอัตโนมัติ · สลับกล้องได้ · ถ่ายรูปแทน */
+function stkScCons(){var id=null;try{id=localStorage.getItem("aoi-stk-cam")}catch(e){}return id?{deviceId:{exact:id},width:{ideal:1280},height:{ideal:720}}:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}}
+function stkScTune(st){var v=$("stk-video"),fit=function(){var b=v&&v.parentNode;if(!b||!v.videoWidth)return;b.style.aspectRatio=v.videoWidth+"/"+v.videoHeight};if(v){v.onloadedmetadata=fit;fit()}
+  try{var tr=st&&st.getVideoTracks&&st.getVideoTracks()[0];if(!tr)return;STKSC.dev=(tr.getSettings&&tr.getSettings().deviceId)||null;var c=tr.getCapabilities?tr.getCapabilities():{},adv={};
+    if(c.zoom&&c.zoom.min!=null)adv.zoom=c.zoom.min;if(c.focusMode&&c.focusMode.indexOf("continuous")>=0)adv.focusMode="continuous";if(Object.keys(adv).length)tr.applyConstraints({advanced:[adv]}).catch(function(){})}catch(e){}}
+async function stkScSwitch(){try{var L=(await navigator.mediaDevices.enumerateDevices()).filter(function(d){return d.kind==="videoinput"});if(L.length<2){toast("เครื่องนี้มีกล้องเดียว — ลอง \"📸 ถ่ายรูปแทน\"");return}
+  var cur=STKSC.dev,i=L.findIndex(function(d){return d.deviceId===cur}),nx=L[(i+1)%L.length];try{localStorage.setItem("aoi-stk-cam",nx.deviceId)}catch(e){}toast("กล้อง "+((i+1)%L.length+1)+"/"+L.length+(nx.label?" · "+nx.label:""));await stkScStart()}catch(e){toast("สลับกล้องไม่ได้")}}
+async function stkScPhoto(f){toast("กำลังอ่านรูป…");try{var txt=null;
+  if("BarcodeDetector" in window){try{var d=new window.BarcodeDetector(),bm=await createImageBitmap(f),r=await d.detect(bm);if(r&&r.length)txt=r[0].rawValue}catch(e){}}
+  if(!txt){if(!window.ZXing)await loadJs(ZXING_URL);var hints=new Map();hints.set(ZXing.DecodeHintType.TRY_HARDER,true);var rd=new ZXing.BrowserMultiFormatReader(hints),u=URL.createObjectURL(f);try{var rs=await rd.decodeFromImageUrl(u);txt=rs&&rs.getText()}catch(e){}URL.revokeObjectURL(u)}
+  if(txt){STKSC.last={c:"",t:0};stkScHit(txt)}else{sfx("error");toast("อ่านบาร์โค้ด/QR ในรูปไม่ออก — ถ่ายให้ชัดและใกล้ขึ้นอีกนิด")}}catch(e){toast("อ่านรูปไม่ได้")}}
 async function stkScLoop(){if(!STKSC.stream||$("m-stksc").hidden){stkScStop();return}var v=$("stk-video");try{if(v.readyState>=2){var r=await STKSC.det.detect(v);if(r&&r.length){stkScHit(r[0].rawValue);return}}}catch(e){}STKSC.timer=setTimeout(stkScLoop,150)}
 function stkScStop(){clearTimeout(STKSC.timer);if(STKSC.zx){try{STKSC.zx.reset()}catch(e){}STKSC.zx=null}if(STKSC.stream){STKSC.stream.getTracks().forEach(function(t){t.stop()});STKSC.stream=null}var v=$("stk-video");if(v)v.srcObject=null}
 function stkScHit(raw){var c=String(raw||"").trim(),now=Date.now();if(!c||(c===STKSC.last.c&&now-STKSC.last.t<2500))return;STKSC.last={c:c,t:now};
@@ -7822,7 +7836,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="442";
+var APPV="443";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
