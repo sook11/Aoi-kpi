@@ -543,6 +543,7 @@ details.trlink>summary{cursor:pointer}
 .stkr{display:grid!important;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;width:100%;text-align:left}.stkno{font-weight:800;color:#1d4ed8;min-width:44px}.stkr .r{text-align:right}.stkr .r small{display:block;color:var(--muted)}
 .stkst{font-size:12px;font-weight:700;border-radius:99px;padding:3px 9px;white-space:nowrap;background:#f1f5f9;color:#475569}.stkst.ok{background:#dcfce7;color:#166534}.stkst.short{background:#fee2e2;color:#b91c1c}.stkst.over{background:#fef3c7;color:#92400e}.stkmor.isdone td{background:#f0fdf4}.stkst.isdone{background:#16a34a;color:#fff}.stkby{display:block;font-size:11px;color:#64748b;font-weight:400}.stkst.r2wait{background:#f1f5f9;color:#475569}.stkr2n{color:#94a3b8}.stkst.gone{background:#e0f2fe;color:#075985}.stkst.newmo{background:#fce7f3;color:#9d174d}.stknew{border:2px solid #f9a8d4;background:#fff7fb}.stkst.nowip{background:#ede9fe;color:#6d28d9}
 .stkbad{background:#ef4444;color:#fff;border-radius:99px;padding:0 7px;font-size:12px}.stkclosed{background:#fff7ed;border-color:#fdba74;color:#9a3412;font-weight:600}
+#stk-tabs.stktabs{gap:10px;margin:6px 0 14px}#stk-tabs.stktabs .chipsel{font-size:16px;font-weight:700;padding:12px 20px;min-height:48px;border-radius:14px;border-width:2px}#stk-tabs.stktabs .chipsel.on{box-shadow:0 6px 16px rgba(37,99,235,.3)}@media (max-width:640px){#stk-tabs.stktabs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}#stk-tabs.stktabs .chipsel{font-size:15px;padding:12px 10px;justify-content:center;text-align:center}}
 .stkfind{border:2px solid #bfdbfe;background:linear-gradient(180deg,#eff6ff,#fff 80px)}.stkfindbar{display:flex;gap:8px}.stkfindbar input{flex:1;min-width:0;font-size:16px}.stkfsums{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.stkfsum{background:#dbeafe;color:#1e3a8a;border-radius:10px;padding:6px 10px;font-size:13px}.stkfsum i{font-style:normal;color:#c2410c;font-weight:700}.stkfsum.none{background:#f1f5f9;color:#475569}.stkfres{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}.stkfr{display:block;text-align:left;border:1px solid #e2e8f0;border-radius:12px;background:#fff;padding:10px;cursor:pointer;font:inherit;color:inherit}.stkfr.isdone{border-left:4px solid #16a34a}.stkfr:hover{border-color:#93c5fd}.stkfh{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}.stkfh span{color:#334155}.stkfh small{width:100%;color:#64748b}.stkfloc{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px;padding:6px 8px;background:#f0fdf4;border-radius:8px;font-size:13px}.stkfloc .pl{font-weight:700;color:#1e3a8a}.stkfloc .pl i{font-style:normal;color:#c2410c}.stkfloc .ct{font-weight:700;color:#15803d}.stkfloc em{color:#b45309}.stkfloc.none{background:#f8fafc;color:#64748b}
 .stkfil{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}@media (max-width:640px){.stkfil{grid-template-columns:1fr}.stkr{grid-template-columns:auto 1fr auto}.stkr .stkst{grid-column:2/4;justify-self:start}}
 .stkkpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.stkkpi div{background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;padding:12px}.stkkpi small{display:block;color:var(--muted);font-size:12.5px}.stkkpi b{font-size:22px;display:block}.stkkpi i{font-style:normal;color:var(--muted);font-size:12.5px}
@@ -2245,7 +2246,7 @@ body.guest nav.tabs,body.guest header.top,body.guest .fkpi2{display:none!importa
 
     <section class="view" id="v-stock" hidden>
     <div class="nwhead"><div><h2>📦 นับสต็อกประจำปี</h2><p class="sub">สแกนบาร์โค้ด/QR นับพร้อมกันหลายคน · TAG + TAG CONTROL · สรุปยอด Diff เทียบ WIP</p></div><div class="inline tracts" id="stk-acts"></div></div>
-    <div class="chips" id="stk-tabs"></div>
+    <div class="chips stktabs" id="stk-tabs"></div>
     <div id="stk-body"></div>
   </section>
 
@@ -7945,7 +7946,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="466";
+var APPV="467";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
