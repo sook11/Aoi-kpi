@@ -6353,9 +6353,11 @@ function stkScanHtml(s){var cl=s.status!=="open";
   '<div class="stkrow"><label class="stkq">ยอดนับ (รอบ 1)<input id="stk-cnt" type="number" inputmode="decimal" min="0" step="any"></label></div><div id="stk-r2box"></div>'+
   '<div id="stk-diff"></div><label>หมายเหตุ<input id="stk-note" maxlength="300"></label>'+
   '<div class="acts"><button type="button" class="sm bad" data-stkdel hidden>🗑️ ลบ TAG นี้</button><button type="button" class="sm" data-stkclear>ล้าง / ยกเลิกแก้ไข</button><button type="submit" class="good"'+(cl&&!stkAdm()?' disabled':'')+'>💾 บันทึก TAG</button></div></form></div>'+
-  '<div class="panel"><div class="headrow"><h3>🧾 TAG ล่าสุดของฉัน</h3><small class="sub">อัปเดตอัตโนมัติเมื่อมีคนอื่นนับ</small></div><div class="rows" id="stk-mine"></div></div>'}
-function stkMineDraw(){var el=$("stk-mine");if(!el)return;var me=S.me&&S.me.id,A=stkAgg(),L=STK.allTags.filter(function(t){return t.created_by===me||t.counted_by===me||t.audited_by===me}).sort(function(a,b){return String(b.updated_at).localeCompare(String(a.updated_at))}).slice(0,15);
-  el.innerHTML=L.length?L.map(function(t){return stkRowHtml(t,A)}).join(""):emptyRow("ยังไม่ได้นับ — สแกน MO แล้วกรอกยอดนับ");
+  '<div class="panel"><div class="headrow"><h3>🧾 TAG ที่นับแล้ว</h3><span class="chips" id="stk-minesw"></span></div><small class="sub">อัปเดตอัตโนมัติเมื่อมีคนอื่นนับ · แตะเพื่อเปิด TAG</small><div class="rows" id="stk-mine"></div></div>'}
+function stkMineDraw(){var el=$("stk-mine");if(!el)return;var me=S.me&&S.me.id,A=stkAgg(),all=STK.mineAll!==false,srt=function(a,b){return String(b.updated_at).localeCompare(String(a.updated_at))},
+    M=STK.tags.filter(function(t){return t.created_by===me||t.counted_by===me||t.audited_by===me}),T=STK.tags.filter(function(t){return t.counted!=null}),L=(all?T:M).slice().sort(srt).slice(0,all?30:15),sw=$("stk-minesw");
+  if(sw)sw.innerHTML='<button type="button" class="chipsel'+(all?" on":"")+'" data-stkmine="all">👥 ทุกคน <small>'+T.length+'</small></button><button type="button" class="chipsel'+(all?"":" on")+'" data-stkmine="me">🙋 ของฉัน <small>'+M.length+'</small></button>';
+  el.innerHTML=L.length?L.map(function(t){return stkRowHtml(t,A).replace('</small></div><div class="r">',' · 👤 '+esc((empOf(stkOwner(t))||{}).display_name||"-")+'</small></div><div class="r">')}).join("")+(all&&T.length>30?'<p class="sub">แสดง 30 TAG ล่าสุด — ดูทั้งหมดที่แท็บ 📋 TAG</p>':''):emptyRow(all?"ยังไม่มีใครนับ — สแกน MO แล้วกรอกยอดนับ":"คุณยังไม่ได้นับ — สแกน MO แล้วกรอกยอดนับ");
   var dl=$("stk-locl");if(dl)dl.innerHTML=stkLocs().map(function(x){return '<option value="'+esc(x)+'">'}).join("")}
 function stkRowHtml(t,A){var st=stkTagStat(t,A),e=stkEff(t);return '<button type="button" class="row stkr" data-stkedit="'+t.id+'"><span class="stkno">#'+t.tag_no+'</span><div class="l"><b>'+esc(t.mo||"(ไม่มี MO)")+'</b><small>'+esc([t.fpn,t.location,t.area_code,t.cart_no?"รถ "+t.cart_no:""].filter(Boolean).join(" · "))+'</small></div><div class="r"><b>'+(e==null?"–":num(e))+'</b><small>WIP '+(t.wip_qty==null?"–":num(t.wip_qty))+'</small></div><span class="stkbadges"><span class="stkst '+st.k+'">'+esc(st.t)+'</span>'+(function(){var r=stkR2(t);return r.t?'<span class="stkst r2'+r.k+'">'+r.t+'</span>':''})()+'</span></button>'}
 function stkLook(){var raw=stkMo($("stk-mo").value),m=stkResolve(raw),el=$("stk-look");if(!el)return;if(!m){el.innerHTML="";stkDiffShow();return}
@@ -6647,7 +6649,7 @@ async function stkExcel(){var s=stkS();if(!s)return;try{if(!window.ExcelJS)await
 }catch(e){toast(thErr(e))}}
 /* ---------- Events ---------- */
 try{STK.last=JSON.parse(localStorage.getItem("aoi-stk-last")||"null")||STK.last}catch(e){}
-document.addEventListener("click",async function(ev){var b=ev.target.closest&&ev.target.closest("[data-stkv],[data-stkcam],[data-stkscclose],[data-stkedit],[data-stkclear],[data-stknew],[data-stkprint],[data-stkp],[data-stkxls],[data-stkclose],[data-stkdelses],[data-stkdel],[data-stkr2],[data-stkmk],[data-stkmp],[data-stkmo],[data-stkmore],[data-stkfind],[data-stkfindx]");if(!b)return;var d=b.dataset;
+document.addEventListener("click",async function(ev){var b=ev.target.closest&&ev.target.closest("[data-stkv],[data-stkcam],[data-stkscclose],[data-stkedit],[data-stkclear],[data-stknew],[data-stkprint],[data-stkp],[data-stkxls],[data-stkclose],[data-stkdelses],[data-stkdel],[data-stkr2],[data-stkmk],[data-stkmp],[data-stkmo],[data-stkmore],[data-stkfind],[data-stkfindx],[data-stkmine]");if(!b)return;var d=b.dataset;
   if(d.stkmk){STK.f.mk=d.stkmk;STK.f.mlim=100;if(d.stkmk==="all"){STK.f.mloc="";STK.f.mp="";STK.f.mq=""}stkDraw();return}
   if(d.stkmp!==undefined){STK.f.mp=d.stkmp;STK.f.mlim=100;stkDraw();return}
   if("stkmore" in d){STK.f.mlim=(STK.f.mlim||100)+200;stkDraw();return}
@@ -6656,6 +6658,7 @@ document.addEventListener("click",async function(ev){var b=ev.target.closest&&ev
   if(d.stkv){STK.view=d.stkv;stkDraw();return}
   if("stkcam" in d){stkScanModal();return}
   if("stkfind" in d){STKSC.mode="find";STKSC.last={c:"",t:0};stkScanModal();return}
+  if(d.stkmine){STK.mineAll=d.stkmine==="all";stkMineDraw();return}
   if("stkfindx" in d){STK.f.fq="";stkDraw();return}
   if("stkscclose" in d){stkScStop();closeModal("m-stksc");return}
   if(d.stkedit){stkEdit(d.stkedit);return}
@@ -7946,7 +7949,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="469";
+var APPV="470";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
