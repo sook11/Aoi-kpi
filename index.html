@@ -797,7 +797,7 @@ video.cmedia{cursor:default}
 .stb.none{--sc:var(--muted)}
 .atchips{display:flex;gap:6px;flex-wrap:wrap}
 .atc{border-radius:99px;padding:4px 12px;font-size:13px;background:var(--surface);border:1px solid var(--line)}
-.atc b{font-family:var(--display)}.atc.g{color:var(--good)}.atc.w{color:#d97706}.atc.p{color:#9333ea}.atc.r{color:var(--bad)}.atc.v{color:#7c3aed}.atc.n{color:var(--muted)}.atc.d{background:var(--warn-bg);color:var(--warn);border-color:transparent}
+.atc b{font-family:var(--display)}.atc.g{color:var(--good)}.atshs{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px}.atshc{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:120px;padding:8px 12px 10px;border:1.5px solid var(--line,#e2e8f0);border-radius:12px;background:#fff;cursor:pointer;font:inherit;text-align:left}.atshc b{font-size:14px}.atshc .atshn{font-size:20px;font-weight:800;line-height:1.1}.atshc .atshk{font-size:12px;color:#64748b}.atshc .atshk b{font-size:12px;color:#16a34a}.atshc .atshk b.r{color:#dc2626}.atshc i{position:absolute;left:0;bottom:0;height:4px;width:var(--p);background:#22c55e}.atshc.on{border-color:#2563eb;box-shadow:0 0 0 2px #bfdbfe}.atshc.done{background:#f0fdf4}.atc.w{color:#d97706}.atc.p{color:#9333ea}.atc.r{color:var(--bad)}.atc.v{color:#7c3aed}.atc.n{color:var(--muted)}.atc.d{background:var(--warn-bg);color:var(--warn);border-color:transparent}
 .atall{display:flex;flex-direction:column;gap:6px}.atall>div{display:flex;flex-wrap:wrap;gap:6px}
 button.atall{color:var(--sc);border-color:color-mix(in srgb,var(--sc) 40%,transparent)}
 .atrow{display:grid;grid-template-columns:1fr;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
@@ -4878,9 +4878,15 @@ function drawAtt(){
   atSummary();
 }
 function atSummary(){
-  var all=mgrEmps($("at-dept").value),c={in:0,late:0,leave:0,absent:0,holi:0,none:0},dirty=0;
+  /* อัปเดต 446: การ์ดสรุปรายกะ — แต่ละกะมีกี่คน เช็คชื่อแล้วกี่คน (แตะเพื่อเลือกกะ) · ตัวเลขชิปด้านล่างนับตามกะที่เลือก */
+  var dAll=mgrEmps($("at-dept").value),shSel=$("at-shift").value,G={},GK=[];dAll.forEach(function(e){var k=e.shift||"";if(!G[k]){G[k]={n:0,ok:0};GK.push(k)}G[k].n++;if((AT.map[e.id]||{}).status)G[k].ok++});
+  GK.sort(function(a,b){return (a===""?"~":a).localeCompare(b===""?"~":b)});var tn=dAll.length,tok=dAll.filter(function(e){return (AT.map[e.id]||{}).status}).length;
+  var card=function(k,lb,g){var pc=g.n?Math.round(g.ok*100/g.n):0,done=g.n&&g.ok>=g.n;return '<button type="button" class="atshc'+(shSel===k?" on":"")+(done?" done":"")+'" data-atsh="'+esc(k)+'"><b>'+esc(lb)+'</b><span class="atshn">'+g.n+' คน</span><span class="atshk">เช็คแล้ว <b>'+g.ok+'</b>'+(g.n-g.ok>0?' · เหลือ <b class="r">'+(g.n-g.ok)+'</b>':' ✓')+'</span><i style="--p:'+pc+'%"></i></button>'};
+  var bx=$("at-shsum");if(!bx){bx=document.createElement("div");bx.id="at-shsum";bx.className="atshs";$("at-sum").parentNode.insertBefore(bx,$("at-sum"))}
+  bx.innerHTML=card("","ทุกกะ",{n:tn,ok:tok})+GK.map(function(k){return card(k,k?"กะ "+k:"ไม่ระบุกะ",G[k])}).join("");
+  var all=dAll.filter(function(e){return !shSel||e.shift===shSel}),c={in:0,late:0,leave:0,absent:0,holi:0,none:0},dirty=0;
   all.forEach(function(e){var a=AT.map[e.id]||{};c[stGroup(a.status)]++;if((a.status||"")!==(a.saved||"")||(a.note||"")!==(a.savedNote||""))dirty++});
-  $("at-sum").innerHTML='<span class="atc">ทั้งหมด <b>'+all.length+'</b></span><span class="atc g">มา <b>'+c.in+'</b></span><span class="atc w">สาย/ต่อกะ <b>'+c.late+'</b></span><span class="atc p">ลา <b>'+c.leave+'</b></span><span class="atc r">ขาด <b>'+c.absent+'</b></span>'+(c.holi?'<span class="atc v">หยุด <b>'+c.holi+'</b></span>':'')+'<span class="atc n">ยังไม่เช็ค <b>'+c.none+'</b></span>'+(dirty?'<span class="atc d">ยังไม่บันทึก <b>'+dirty+'</b></span>':'');
+  $("at-sum").innerHTML='<span class="atc">'+(shSel?"กะ "+esc(shSel)+" ":"")+'ทั้งหมด <b>'+all.length+'</b></span><span class="atc g">มา <b>'+c.in+'</b></span><span class="atc w">สาย/ต่อกะ <b>'+c.late+'</b></span><span class="atc p">ลา <b>'+c.leave+'</b></span><span class="atc r">ขาด <b>'+c.absent+'</b></span>'+(c.holi?'<span class="atc v">หยุด <b>'+c.holi+'</b></span>':'')+'<span class="atc n">ยังไม่เช็ค <b>'+c.none+'</b></span>'+(dirty?'<span class="atc d">ยังไม่บันทึก <b>'+dirty+'</b></span>':'');
 }
 function atSet(id,status){var a=AT.map[id]||(AT.map[id]={saved:null,savedNote:""});a.status=status;if(status!=="มาทำงาน"&&status!=="ต่อกะสาย"&&status!=="เข้างานสาย"){/* ไม่ได้มา ไม่ต้องมีเวลาสแกน */}}
 function atRedraw(id){var el=document.querySelector('#at-rows .atrow[data-emp="'+id+'"]'),e=empOf(id);if(el&&e){var i=+el.querySelector(".atn").textContent-1;el.outerHTML=atRow(e,i)}atSummary()}
@@ -4892,6 +4898,7 @@ $("at-allbtns").addEventListener("click",function(ev){var b=ev.target.closest("[
 $("at-auto").addEventListener("click",function(){var n=0;atList().forEach(function(e){var a=AT.map[e.id];if(!a||!a.status){atSet(e.id,"ขาดงาน");n++}});drawAtt();toast(n?"ทำเครื่องหมายขาดงาน "+n+" คนที่ยังไม่ได้เช็ค กดบันทึกเพื่อยืนยัน":"ทุกคนถูกเช็คชื่อแล้ว")});
 $("at-shuffle").addEventListener("click",function(){var ids=atList().map(function(e){return e.id});for(var i=ids.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=ids[i];ids[i]=ids[j];ids[j]=t}AT.order=ids;drawAtt()});
 ["at-dept","at-shift"].forEach(function(id){$(id).addEventListener("change",drawAtt)});
+document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("[data-atsh]");if(!b)return;var se=$("at-shift"),k=b.getAttribute("data-atsh");if(k&&![].some.call(se.options,function(o){return o.value===k})){var o=document.createElement("option");o.value=k;o.textContent="กะ "+k;se.appendChild(o)}se.value=k;se.dispatchEvent(new Event("change"))});
 $("at-q").addEventListener("input",function(){clearTimeout(AT._qt);AT._qt=setTimeout(drawAtt,150)});
 $("at-date").addEventListener("change",function(){var dirty=Object.keys(AT.map).some(function(k){var a=AT.map[k];return (a.status||"")!==(a.saved||"")});if(dirty&&!confirm("มีรายการที่ยังไม่บันทึก เปลี่ยนวันที่จะไม่บันทึกรายการเหล่านั้น ต้องการเปลี่ยนวันที่?")){$("at-date").value=AT.date;return}refresh()});
 $("at-save").addEventListener("click",async function(){
@@ -7839,7 +7846,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="445";
+var APPV="446";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
