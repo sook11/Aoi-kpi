@@ -6321,7 +6321,9 @@ function stkDraw(soft){try{sessionStorage.setItem("aoi-stkview",STK.view)}catch(
 /* อัปเดต 392: รายการสถานที่/รหัสพื้นที่ให้เลือก (ผู้ดูแลตั้ง) · นับรอบ 2 (Re-check) โดยพนักงานคนอื่น */
 /* อัปเดต 449: เลือกสถานที่ → ใส่รหัสพื้นที่ (Area) ให้อัตโนมัติตามที่ตั้งไว้ "สถานที่ | รหัสพื้นที่" */
 function stkLocArea(){var s=stkS(),l=$("stk-loc"),a=$("stk-area");if(!s||!l||!a)return;var M=stkPlaces(s).M,v=M[l.value.trim()];if(v)stkSetVal("stk-area",v)}
-document.addEventListener("change",function(ev){if(ev.target&&ev.target.id==="stk-loc")stkLocArea()});
+document.addEventListener("change",function(ev){if(ev.target&&ev.target.id==="stk-loc")stkLocArea();if(ev.target&&ev.target.id==="stk-area")stkAreaLoc()});
+/* อัปเดต 482: เปลี่ยน Area → เปลี่ยนสถานที่ตามให้เอง (สถานที่กับ Area ผูกกัน 1:1) */
+function stkAreaLoc(){var s=stkS(),a=$("stk-area"),l=$("stk-loc");if(!s||!a||!l)return;var M=stkPlaces(s).M,v=a.value.trim(),hit=Object.keys(M).filter(function(k){return M[k]===v});if(hit.length===1&&l.value.trim()!==hit[0]){stkSetVal("stk-loc",hit[0]);toast("📍 เปลี่ยนสถานที่เป็น "+hit[0]+" ตาม Area "+v)}}
 document.addEventListener("input",function(ev){if(ev.target&&ev.target.id==="stk-loc"&&ev.target.tagName==="INPUT")stkLocArea()});
 /* อัปเดต 455: แดชบอร์ดสรุปรายสถานที่ (Area) — แตะการ์ดเพื่อดูงานในสถานที่นั้น */
 function stkLocCards(A,f){var L=stkLocs();if(!L.length)return "";var PL=stkPlaces(stkS()),G={};STK.tags.forEach(function(t){var l=t.location||"";(G[l]||(G[l]=[])).push(t)});
@@ -8000,7 +8002,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="481";
+var APPV="482";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
