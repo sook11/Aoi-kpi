@@ -8017,7 +8017,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="489";
+var APPV="490";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
@@ -10835,6 +10835,8 @@ function twClose(){if(!TW.on)return;try{TW.shSnd0=TW.shSnd;TW.shSnd=false;twMus(
   if(TW.sc)TW.sc.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.isSprite&&o.material.map)o.material.map.dispose()});try{if(TW.r)TW.r.dispose()}catch(e){}TW.r=TW.sc=TW.cam=TW.ctl=null;TW.others={};TW.booths=[];TW.npcs=[];TW.pick=[];TW.col=[];TW.walkers=[];TW.wHits=[];TW.fx=[];TW.curW=null;TW.arch=null;TW.stage=null;TW.crowd=null;TW.dancers=[];TW.dance=false;TW.snear=null;TW.vnear=null;TW.css=null;TW.cssDiv=null;TW.cssSc=null;TW.cssLoading=0;
   if(FM.t==="stall"||FM.t==="market"){FM.t="farm";try{fmSheet()}catch(e){}}fmLoad().then(function(d){FM.d=d;FM.keep=true;drawFarm()},function(){})}
 /* ฉาก: ลานตลาดหิน น้ำพุกลาง แผงพ่อค้า 4 แผง แผงผู้เล่นเป็นวง บ้านรอบนอก */
+/* อัปเดต 490: ผิวกระเบื้องตลาดสูง .09 — ตัวละครต้องยืนบนผิว ไม่จมพื้น */
+function twY(x,z){return z>TWCZ.z0-1.5?.03:z>25?(Math.abs(x)<3.4?.09:0):Math.hypot(x,z)<24.6||z<0&&Math.abs(x)<7&&z>-36?.09:0}
 function twBuild(){var cv=$("tw-cv"),mob=Math.min(screen.width,screen.height)<820,R=TW.r=new THREE.WebGLRenderer({canvas:cv,antialias:!mob,alpha:true});R.setPixelRatio(Math.min(mob?1.5:2,window.devicePixelRatio||1));
   var sc=TW.sc=new THREE.Scene(),night=fmIsNight&&fmIsNight();twSky(sc,night);
   sc.add(new THREE.HemisphereLight(night?0x9db4ff:0xffffff,night?0x30304a:0xd6c3b4,night?.7:.68));var sun=new THREE.DirectionalLight(night?0x8fa8ff:0xfff4e2,night?.35:.48);sun.position.set(20,40,15);sc.add(sun);
@@ -10877,12 +10879,12 @@ function twBuild(){var cv=$("tw-cv"),mob=Math.min(screen.width,screen.height)<82
   var gate=new THREE.Group();gate.position.set(0,0,30);sc.add(gate);[-3.4,3.4].forEach(function(x){twCyl(.3,.35,4.6,0x92400e,x,2.3,0,gate,8);TW.col.push([x,30,.5])});twBox(7.6,.6,.6,0xb45309,0,4.7,0,gate);var gl=twTag("🏘️ ตลาดหมู่บ้าน AOI",{bg:"#fef3c7",bd:"#92400e",fg:"#7c2d12",sz:1});gl.position.set(0,5.6,0);gate.add(gl);
   /* แผงพ่อค้า NPC */
   TWNPC.forEach(function(N){var x=Math.cos(N.a)*11,z=Math.sin(N.a)*11,g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=Math.atan2(-x,-z);sc.add(g);twStall(g,N.col,true);
-    var av=avMesh(N.cfg);av.position.set(0,0,-.9);av.rotation.y=-Math.PI/2;g.add(av);var e=twEmo(N.e,1.1);e.position.set(-1.3,1.7,.6);g.add(e);var e2=twEmo(N.e,1.1);e2.position.set(1.3,1.7,.6);g.add(e2);
+    var av=avMesh(N.cfg);av.position.set(0,.09,-.9);av.rotation.y=-Math.PI/2;g.add(av);var e=twEmo(N.e,1.1);e.position.set(-1.3,1.7,.6);g.add(e);var e2=twEmo(N.e,1.1);e2.position.set(1.3,1.7,.6);g.add(e2);
     var lb=twTag(N.e+" "+N.t,{bg:"#fffbeb",bd:"#b45309",fg:"#7c2d12",sz:.7});lb.position.set(0,4.4,0);g.add(lb);var nl=twTag(N.n,{sz:.42});nl.position.set(0,2.7,-.9);g.add(nl);
     var hit=new THREE.Mesh(new THREE.BoxGeometry(4.4,3.6,3.4),new THREE.MeshBasicMaterial({visible:false}));hit.position.set(0,1.8,0);g.add(hit);var o={k:N.k,npc:N,g:g,av:av,K:{t:0},x:x,z:z};hit.userData.tw=o;TW.pick.push(hit);TW.npcs.push(o);TW.col.push([x,z,2.3])});
   twBooths();twDecorBuild();twWalkers();try{twCanal()}catch(e){window.__cnErr=String(e&&e.stack||e)}try{twStage()}catch(e){window.__stErr=String(e&&e.stack||e)}try{twCrowd()}catch(e){window.__crErr=String(e&&e.stack||e)}
   /* ตัวเรา */
-  TW.p={x:0,z:21,ry:-Math.PI/2,K:{t:0}};TW.me=avMesh(avOn()?AVT.me.cfg:{});sc.add(TW.me);TW.me.position.set(TW.p.x,0,TW.p.z);TW.me.rotation.y=Math.PI/2;
+  TW.p={x:0,z:21,ry:-Math.PI/2,K:{t:0}};TW.me=avMesh(avOn()?AVT.me.cfg:{});sc.add(TW.me);TW.me.position.set(TW.p.x,twY(TW.p.x,TW.p.z),TW.p.z);TW.me.rotation.y=Math.PI/2;
   var nm=twTag(nick(S.me&&S.me.display_name)||"ฉัน",{bg:"#fef08a",bd:"#a16207",sz:.42});nm.position.y=2.35;TW.me.add(nm);
   TW.ring=new THREE.Mesh(new THREE.RingGeometry(.35,.5,20),new THREE.MeshBasicMaterial({color:0xfacc15,transparent:true,opacity:.9,depthWrite:false}));TW.ring.rotation.x=-Math.PI/2;TW.ring.position.y=.05;TW.ring.visible=false;sc.add(TW.ring);
   cam.position.set(0,13.5,30.5);var ctl=TW.ctl=new THREE.OrbitControls(cam,cv);ctl.target.set(0,1.2,21);ctl.enablePan=false;ctl.minDistance=7;ctl.maxDistance=26;ctl.maxPolarAngle=Math.PI*.47;ctl.minPolarAngle=.35;ctl.enableDamping=true;ctl.update();
@@ -10906,7 +10908,7 @@ function twTap(e){var cv=$("tw-cv"),r=cv.getBoundingClientRect(),v=new THREE.Vec
   if(TW.edit&&twEditTap(rc))return;
   var HW=rc.intersectObjects(TW.wHits||[],false);if(HW.length&&!TW.edit){var ww=HW[0].object.userData.tww;if(Math.hypot(TW.p.x-ww.x,TW.p.z-ww.z)<3){ww.talk=true;TW.gpick=false;sfx("tap");twNpcSheet(ww)}else{TW.p.tx=ww.x;TW.p.tz=ww.z;TW.p.goalW=ww;TW.p.goal=null;TW.p.bd=1e9;TW.p.bt=performance.now()/1000;ww.wait=6;ww.tx=null;TW.ring.position.set(ww.x,.05,ww.z);TW.ring.visible=true;$("tw-hint").hidden=true;sfx("tap")}return}
   var H=rc.intersectObjects(TW.pick,false);if(H.length&&!TW.edit){twGo(H[0].object.userData.tw);return}
-  if(!TW.edit)$("tw-sheet").hidden=true;var pt=new THREE.Vector3();if(rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),pt)){var d=Math.hypot(pt.x,pt.z);if(pt.z>29.2&&pt.z<TWCZ.z1+6){pt.x=pt.z>TWCZ.z0-.5?Math.max(TWCZ.xl+.3,Math.min(TWCZ.xr-.3,pt.x)):Math.max(-2,Math.min(2,pt.x));pt.z=Math.min(pt.z,TWCZ.z1-1.5)}else if(d>29){pt.multiplyScalar(29/d)}TW.p.goal=null;TW.p.goalW=null;if(TW.curW){TW.curW.talk=false;TW.curW=null}twRoute(pt.x,pt.z);TW.ring.position.set(pt.x,.05,pt.z);TW.ring.visible=true;$("tw-hint").hidden=true}}
+  if(!TW.edit)$("tw-sheet").hidden=true;var pt=new THREE.Vector3();if(rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),pt)){var d=Math.hypot(pt.x,pt.z);if(pt.z>29.2&&pt.z<TWCZ.z1+6){pt.x=pt.z>TWCZ.z0-.5?Math.max(TWCZ.xl+.3,Math.min(TWCZ.xr-.3,pt.x)):Math.max(-2,Math.min(2,pt.x));pt.z=Math.min(pt.z,TWCZ.z1-1.5)}else if(d>29){pt.multiplyScalar(29/d)}TW.p.goal=null;TW.p.goalW=null;if(TW.curW){TW.curW.talk=false;TW.curW=null}twRoute(pt.x,pt.z);TW.ring.position.set(pt.x,.11,pt.z);TW.ring.visible=true;$("tw-hint").hidden=true}}
 /* เดินไปหน้าแผง แล้วเปิดเมนู */
 /* อัปเดต 487: หาทางเดินอัตโนมัติ (A*) — เดินอ้อมแผง/ต้นไม้/ของตกแต่ง ไม่ชนติด · ผ่านประตูไปโซนริมคลองได้ */
 function twWalk(x,z){if(z>TWCZ.z0-.5){if(x<TWCZ.xl||x>TWCZ.xr||z>TWCZ.z1-1)return false}else if(z>29.2){if(Math.abs(x)>2.4)return false}else if(Math.hypot(x,z)>29.3&&!(z<0&&Math.abs(x)<6.2&&z>TWSZ+1.4))return false;
@@ -10927,7 +10929,7 @@ function twAstar(x0,z0,x1,z1){var G=twGrid(),S=G.S,NX=G.NX,NZ=G.NZ,B=G.B,ci=func
   var out=[],cx=x0,cz=z0,i=0;while(i<path.length){var j=path.length-1;while(j>i&&!twLineFree(cx,cz,path[j][0],path[j][1]))j--;out.push(path[j]);cx=path[j][0];cz=path[j][1];i=j+1}return out}
 function twNextLeg(){var P=TW.p;if(!P.q||!P.q.length){P.tx=null;return false}var n=P.q.shift();if(!twLineFree(P.x,P.z,n[0],n[1])){var pa=twAstar(P.x,P.z,n[0],n[1]);if(pa&&pa.length){n=pa[0];P.q=pa.slice(1).concat(P.q)}}P.tx=n[0];P.tz=n[1];P.bd=1e9;P.bt=performance.now()/1000;return true}
 function twRoute(tx,tz){var P=TW.p;P.q=[[tx,tz]];twNextLeg()}
-function twGo(o){var fx=o.x*(1-(o.npc?3.4:3.2)/Math.hypot(o.x,o.z)),fz=o.z*(1-(o.npc?3.4:3.2)/Math.hypot(o.x,o.z));if(Math.hypot(TW.p.x-fx,TW.p.z-fz)<2.2){twOpenSheet(o);return}twRoute(fx,fz);TW.p.goal=o;TW.ring.position.set(fx,.05,fz);TW.ring.visible=true;$("tw-hint").hidden=true;sfx("tap")}
+function twGo(o){var fx=o.x*(1-(o.npc?3.4:3.2)/Math.hypot(o.x,o.z)),fz=o.z*(1-(o.npc?3.4:3.2)/Math.hypot(o.x,o.z));if(Math.hypot(TW.p.x-fx,TW.p.z-fz)<2.2){twOpenSheet(o);return}twRoute(fx,fz);TW.p.goal=o;TW.ring.position.set(fx,.11,fz);TW.ring.visible=true;$("tw-hint").hidden=true;sfx("tap")}
 function twOpenSheet(o){var sh=$("tw-sheet");TW.cur=o;sfx("tap");
   if(o.npc){var N=o.npc,it=(FM.d&&FM.d.items)||{},keys=Object.keys(it).filter(function(k){return it[k]>0&&twKind(k)===N.k&&twPrice(k)>0}).sort(function(a,b){return twPrice(b)*it[b]-twPrice(a)*it[a]}),tot=keys.reduce(function(s,k){return s+twPrice(k)*it[k]},0);
     sh.innerHTML='<div class="wv-ch"><span class="wv-av0">'+N.e+'</span><div><b>'+esc(N.n)+' · '+esc(N.t)+'</b><small>รับซื้อเต็มราคาตลาดทุกชิ้น</small></div><button type="button" class="wv-x" data-twsh="0">✕</button></div>'+
@@ -10947,11 +10949,11 @@ function twLoop(){TW.raf=requestAnimationFrame(twLoop);if(!TW.on||!TW.r||documen
   TW.col.forEach(function(c){var ex=P.x-c[0],ez=P.z-c[1],dd=Math.hypot(ex,ez),rr=c[2]+.45;if(dd<rr&&dd>0){P.x=c[0]+ex/dd*rr;P.z=c[1]+ez/dd*rr}});var dc=Math.hypot(P.x,P.z);if(P.z>TWCZ.z0-.5){P.x=Math.max(TWCZ.xl,Math.min(TWCZ.xr,P.x));if(P.z>TWCZ.z1-1)P.z=TWCZ.z1-1}else if(dc>29.5&&!(P.z>0&&Math.abs(P.x)<2.6)&&!(P.z<0&&Math.abs(P.x)<6.4&&P.z>TWSZ+1.2)){P.x*=29.5/dc;P.z*=29.5/dc}
   if(P.goalW&&Math.hypot(P.goalW.x-P.x,P.goalW.z-P.z)<2.4){var gw=P.goalW;P.goalW=null;P.tx=null;TW.ring.visible=false;gw.talk=true;TW.gpick=false;twNpcSheet(gw)}
   if(P.goal&&mv&&Math.hypot(P.goal.x-P.x,P.goal.z-P.z)<4.2){var g2=P.goal;P.goal=null;P.tx=null;TW.ring.visible=false;twOpenSheet(g2)}
-  var M=TW.me;M.position.set(P.x,0,P.z);var dr=P.ry-M.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));M.rotation.y+=dr*Math.min(1,dt*10);P.K.t=t;P.K.walk=mv;if(mv&&TW.dance){TW.dance=false;var db0=$("tw-dbtn");if(db0)db0.textContent="💃 เต้นตาม"}try{if(TW.dance){twDance(M,t,0,0);var fr=Math.atan2(-(TWSZ-P.z),0-P.x);P.ry=fr}else avAnim(M,dt,P.K)}catch(e){}
+  var M=TW.me;M.position.set(P.x,twY(P.x,P.z),P.z);var dr=P.ry-M.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));M.rotation.y+=dr*Math.min(1,dt*10);P.K.t=t;P.K.walk=mv;if(mv&&TW.dance){TW.dance=false;var db0=$("tw-dbtn");if(db0)db0.textContent="💃 เต้นตาม"}try{if(TW.dance){twDance(M,t,0,0);var fr=Math.atan2(-(TWSZ-P.z),0-P.x);P.ry=fr}else avAnim(M,dt,P.K)}catch(e){}
   var tg=new THREE.Vector3(P.x,1.2,P.z),dlt=tg.sub(TW.ctl.target);TW.ctl.target.add(dlt);TW.cam.position.add(dlt);TW.ctl.update();
   TW.npcs.forEach(function(N){if(N.av){N.K.t=t;try{avAnim(N.av,dt,N.K)}catch(e){}}});try{twNpcLive(t,dt);twWalkStep(t,dt);twStageStep(t,dt)}catch(e){}try{twCrowdStep(t,dt)}catch(e){window.__crErr=String(e&&e.stack||e)}try{twShowStep(t,dt)}catch(e){window.__shErr=String(e&&e.stack||e)}try{twCanalStep(t,dt)}catch(e){window.__cnErr=String(e&&e.stack||e)}
   for(var id in TW.others){var o=TW.others[id];if(Date.now()-o.at>15000){twDrop(id);continue}var ox=o.tx-o.x,oz=o.tz-o.z,od=Math.hypot(ox,oz),walk=od>.05;if(od>12){o.x=o.tx;o.z=o.tz}else if(walk){var s2=Math.min(od,7.5*dt);o.x+=ox/od*s2;o.z+=oz/od*s2;o.ry=Math.atan2(-oz,ox)}
-    if(o.m){o.m.position.set(o.x,0,o.z);var r3=o.ry-o.m.rotation.y;r3=Math.atan2(Math.sin(r3),Math.cos(r3));o.m.rotation.y+=r3*Math.min(1,dt*10);o.K.t=t;o.K.walk=walk;try{if(o.dn&&!walk)twDance(o.m,t,1,0);else avAnim(o.m,dt,o.K)}catch(e){}}}
+    if(o.m){o.m.position.set(o.x,twY(o.x,o.z),o.z);var r3=o.ry-o.m.rotation.y;r3=Math.atan2(Math.sin(r3),Math.cos(r3));o.m.rotation.y+=r3*Math.min(1,dt*10);o.K.t=t;o.K.walk=walk;try{if(o.dn&&!walk)twDance(o.m,t,1,0);else avAnim(o.m,dt,o.K)}catch(e){}}}
   
   if(!TW.fxt||t-TW.fxt>2){TW.fxt=t;TW.ffx=[];if(TW.trg)TW.trg.traverse(function(o){if(o.userData&&o.userData.ffx){TW.ffx.push(o);if(!o.userData.twsz){o.userData.twsz=1;o.traverse(function(x){if(x.isPoints)x.material.size*=3})}}})}(TW.ffx||[]).forEach(function(o){try{fm3FountStep(o,t)}catch(e){}});
   if(TW.clouds)TW.clouds.rotation.y+=dt*.004;
@@ -10963,7 +10965,7 @@ function twRtOpen(){twRtClose();if(!db.channel||!S.me)return;try{TW.rt=db.channe
 function twRtClose(){if(TW.rt){try{TW.rt.send({type:"broadcast",event:"p",payload:{id:S.me&&S.me.id,bye:1}})}catch(e){}try{db.removeChannel(TW.rt)}catch(e){}TW.rt=null}}
 function twSend(mv,force,hi){if(!TW.rt||!S.me||!TW.p)return;var nw=Date.now();if(!force&&!(mv&&nw-(TW.st||0)>160)&&nw-(TW.st||0)<4000)return;TW.st=nw;
   try{TW.rt.send({type:"broadcast",event:"p",payload:{id:S.me.id,n:nick(S.me.display_name)||"",x:Math.round(TW.p.x*100)/100,z:Math.round(TW.p.z*100)/100,r:Math.round(TW.p.ry*100)/100,hi:force?1:0,dn:TW.dance?1:0}})}catch(e){}}
-function twSpawn(o,name){o.tx=o.x;o.tz=o.z;o.at=Date.now();avGet(o.id,function(cfg){if(!TW.on||!TW.others[o.id]||o.m)return;o.m=avMesh(avHas(cfg)?cfg:{});o.m.position.set(o.x,0,o.z);var tg=twTag(name||"เพื่อน",{sz:.42});tg.position.y=2.35;o.m.add(tg);TW.sc.add(o.m)})}
+function twSpawn(o,name){o.tx=o.x;o.tz=o.z;o.at=Date.now();avGet(o.id,function(cfg){if(!TW.on||!TW.others[o.id]||o.m)return;o.m=avMesh(avHas(cfg)?cfg:{});o.m.position.set(o.x,twY(o.x,o.z),o.z);var tg=twTag(name||"เพื่อน",{sz:.42});tg.position.y=2.35;o.m.add(tg);TW.sc.add(o.m)})}
 function twDrop(id){var o=TW.others[id];if(!o)return;if(o.m&&TW.sc){TW.sc.remove(o.m);o.m.traverse(function(x){if(x.isSprite&&x.material.map)x.material.map.dispose()})}delete TW.others[id];twHud()}
 document.addEventListener("click",function(ev){var t=ev.target.closest&&ev.target.closest("[data-twclose],[data-twsh],[data-twsell],[data-twsellall],[data-twbuy]");if(!t||!TW.on)return;var D=t.dataset;
   if("twclose" in D){sfx("close");twClose();return}
@@ -11033,7 +11035,7 @@ function twWalkStep(t,dt){if(TW.fx&&TW.fx.length)TW.fx=TW.fx.filter(function(f){
     else if(w.tx==null){w.wait-=dt;if(w.wait<=0){var s=twPickSpot(w);if(s){w.tx=s[0];w.tz=s[1];w.bd=1e9;w.bt=t}else w.wait=1}}
     else{var dx=w.tx-w.x,dz=w.tz-w.z,d=Math.hypot(dx,dz);if(d<.2||t-w.bt>1.2){w.tx=null;w.wait=1.5+Math.random()*4}else{if(d<w.bd-.05){w.bd=d;w.bt=t}var sp=Math.min(d,2.2*dt);w.x+=dx/d*sp;w.z+=dz/d*sp;w.ry=Math.atan2(-dz,dx);mv=true}}
     TW.col.forEach(function(c){var ex=w.x-c[0],ez=w.z-c[1],dd=Math.hypot(ex,ez),rr=c[2]+.4;if(dd<rr&&dd>0){w.x=c[0]+ex/dd*rr;w.z=c[1]+ez/dd*rr}});
-    w.m.position.set(w.x,0,w.z);var dr=Math.atan2(Math.sin(w.ry-w.m.rotation.y),Math.cos(w.ry-w.m.rotation.y));w.m.rotation.y+=dr*Math.min(1,dt*6);w.K.t=t;w.K.walk=mv;try{avAnim(w.m,dt,w.K)}catch(e){}
+    w.m.position.set(w.x,twY(w.x,w.z),w.z);var dr=Math.atan2(Math.sin(w.ry-w.m.rotation.y),Math.cos(w.ry-w.m.rotation.y));w.m.rotation.y+=dr*Math.min(1,dt*6);w.K.t=t;w.K.walk=mv;try{avAnim(w.m,dt,w.K)}catch(e){}
     if(t>w.st){w.st=t+9+Math.random()*12;var near=Math.hypot(TW.p.x-w.x,TW.p.z-w.z)<6;if(near){w.K.wave=1.4}twBubble(w.m,near?"สวัสดีจ้า~":TWSAY[Math.floor(Math.random()*TWSAY.length)],2.9)}twBubStep(w.m,t)})}
 /* ---- 425: 💕 จีบชาวบ้าน NPC — คุย · ให้ของขวัญ · ชวนเดินเล่น · หลอดความสนิท ---- */
 var TWNID=["ploy","ton","fah","jay","yaima","lungchom"],TWNCFG={ploy:{g:"f",sk:1,hc:9,tc:8,bc:11},ton:{g:"m",sk:4,hc:0,tc:5,bc:12},fah:{g:"f",sk:2,hc:3,tc:4,bc:11},jay:{g:"m",sk:3,hc:2,tc:3,bc:13},yaima:{g:"f",sk:3,hc:7,tc:12,bc:11},lungchom:{g:"m",sk:5,hc:6,tc:13,bc:12}};
@@ -11201,7 +11203,7 @@ function twCanalStep(t,dt){var C=TW.canal;if(!C)return;var P=TW.p,near=P.z>TWCZ.
   var a=C.pos.array,b=C.base;for(var i=0;i<a.length;i+=3)a[i+2]=b[i+2]+Math.sin(b[i]*.9+t*1.6)*.06+Math.cos(b[i+1]*.5+t*1.2)*.05;C.pos.needsUpdate=true;
   var pp=C.pet.geometry.attributes.position.array;for(var j=0;j<pp.length;j+=3){pp[j+1]-=dt*(.35+(j%7)*.04);pp[j]+=Math.sin(t+j)*dt*.25;if(pp[j+1]<0){pp[j+1]=5+Math.random()*1.5;pp[j]=-6+Math.random()*14}}C.pet.geometry.attributes.position.needsUpdate=true;
   C.wf.material.opacity=.65+Math.sin(t*6)*.12;
-  C.str.forEach(function(s){if(s.wait>0){s.wait-=dt;s.K.t=t;s.K.walk=false;try{avAnim(s.m,dt,s.K)}catch(e){}return}s.z+=s.dir*s.sp*dt;if(s.z>TWCZ.z1-6||s.z<TWCZ.z0+4){s.dir*=-1;s.wait=2+Math.random()*3}s.m.position.set(s.x,0,s.z);var ry=s.dir>0?-Math.PI/2:Math.PI/2;s.m.rotation.y+=Math.atan2(Math.sin(ry-s.m.rotation.y),Math.cos(ry-s.m.rotation.y))*Math.min(1,dt*5);s.K.t=t;s.K.walk=true;try{avAnim(s.m,dt,s.K)}catch(e){}})}
+  C.str.forEach(function(s){if(s.wait>0){s.wait-=dt;s.K.t=t;s.K.walk=false;try{avAnim(s.m,dt,s.K)}catch(e){}return}s.z+=s.dir*s.sp*dt;if(s.z>TWCZ.z1-6||s.z<TWCZ.z0+4){s.dir*=-1;s.wait=2+Math.random()*3}s.m.position.set(s.x,.03,s.z);var ry=s.dir>0?-Math.PI/2:Math.PI/2;s.m.rotation.y+=Math.atan2(Math.sin(ry-s.m.rotation.y),Math.cos(ry-s.m.rotation.y))*Math.min(1,dt*5);s.K.t=t;s.K.walk=true;try{avAnim(s.m,dt,s.K)}catch(e){}})}
 /* ---- 485: 🎪 ขบวนพาเหรด + 💃 NPC Cover Dance — จัดเป็นรอบตามนาฬิกา (ทุกคนเห็นพร้อมกัน) ---- */
 var TWSH={per:360,par:[0,78],cov:[180,276],pre:25};
 function twShowNow(){var s=Math.floor(Date.now()/1000)%TWSH.per;if(s>=TWSH.par[0]&&s<TWSH.par[1])return {k:"par",e:s-TWSH.par[0],left:TWSH.par[1]-s};if(s>=TWSH.cov[0]&&s<TWSH.cov[1])return {k:"cov",e:s-TWSH.cov[0],left:TWSH.cov[1]-s};
@@ -11234,9 +11236,9 @@ function twParadeBuild(){var mob=Math.min(screen.width,screen.height)<820,P=[],R
 function twShowKill(k){var o=TW[k];if(!o)return;(o.P||[]).forEach(function(a){TW.sc.remove(a.h);a.h.traverse(function(x){if(x.geometry)x.geometry.dispose()})});if(o.conf){TW.sc.remove(o.conf);o.conf.geometry.dispose()}TW[k]=null;if(TW.crowd)TW.crowd.P.forEach(function(p){p.m.visible=true;if(p.mode==="watch"){p.mode="walk";p.wait=Math.random()*3}})}
 function twParadeStep(t,dt,e){var A=TW.par,R=A.R,sl=e*A.sp-1,near=1e9;
   var pt=function(s){var an=Math.PI/2-s/R;return [Math.cos(an)*R,Math.sin(an)*R,an]};
-  A.P.forEach(function(a){var s=sl-a.off,vis=s>=0&&s<=A.len;a.h.visible=vis;if(!vis)return;var p=pt(s),an=p[2],tx=Math.sin(an),tz=-Math.cos(an),nx=-tz,nz=tx,x=p[0]+nx*a.lat,z=p[1]+nz*a.lat;a.h.position.set(x,0,z);a.h.rotation.y=Math.atan2(-tz,tx);
+  A.P.forEach(function(a){var s=sl-a.off,vis=s>=0&&s<=A.len;a.h.visible=vis;if(!vis)return;var p=pt(s),an=p[2],tx=Math.sin(an),tz=-Math.cos(an),nx=-tz,nz=tx,x=p[0]+nx*a.lat,z=p[1]+nz*a.lat;a.h.position.set(x,twY(x,z),z);a.h.rotation.y=Math.atan2(-tz,tx);
     var d=Math.hypot(TW.p.x-x,TW.p.z-z);if(d<near)near=d;a.x=x;a.z=z;
-    if(a.kind==="float"){a.dn.forEach(function(m,i){twDance(m,t,i*1.3,i)});a.h.position.y=Math.abs(Math.sin(t*3))*.03;return}
+    if(a.kind==="float"){a.dn.forEach(function(m,i){twDance(m,t,i*1.3,i)});a.h.position.y=.09+Math.abs(Math.sin(t*3))*.03;return}
     a.K.t=t;a.K.walk=true;try{avAnim(a.m,dt,a.K)}catch(er){}var u=a.m.userData;
     if(a.kind==="drum"&&u.arms)u.arms.forEach(function(r,i){r.rotation.x=r.userData.s*.16;r.rotation.z=.42+Math.sin(t*11+i*Math.PI)*.12;r.userData.el.rotation.z=.95+Math.sin(t*11+i*Math.PI)*.38;r.userData.el.rotation.x=-r.userData.s*.3});
     if(a.kind==="lead"&&u.arms){u.arms.forEach(function(r){if(r.userData.s>0){r.rotation.x=1.9+Math.sin(t*4)*.18;r.rotation.z=.3;r.userData.el.rotation.x=.55+Math.sin(t*4-.6)*.3;r.userData.el.rotation.z=0}});a.bat.rotation.x=-2.5+Math.sin(t*4-1)*.35}
@@ -11246,15 +11248,15 @@ function twParadeStep(t,dt,e){var A=TW.par,R=A.R,sl=e*A.sp-1,near=1e9;
   return near}
 var TWCOVM=["step","wave","point","jump","wave","spin","point","roll"];
 function twCovBuild(){var mob=Math.min(screen.width,screen.height)<820,c=twShowCenter([[0,-11],[0,11],[-11,0],[11,0],[0,-8]],3.2),P=[],cols=[10,6,5,10,6];
-  for(var i=0;i<5;i++){var g=i%2?"f":"m",a=twShowAv(Object.assign(twNpcCfg(700+i),{g:g,top:i===2?"top_royal":"hoodie",tc:cols[i],bot:g==="f"?"skirt":"pants",bc:12,hat:"none",gl:i===2?"sun":"none"}));a.i=i;a.h.position.set(c[0],0,c[1]);P.push(a)}
+  for(var i=0;i<5;i++){var g=i%2?"f":"m",a=twShowAv(Object.assign(twNpcCfg(700+i),{g:g,top:i===2?"top_royal":"hoodie",tc:cols[i],bot:g==="f"?"skirt":"pants",bc:12,hat:"none",gl:i===2?"sun":"none"}));a.i=i;a.h.position.set(c[0],.09,c[1]);P.push(a)}
   var tg=twTag("💃 NPC COVER DANCE",{bg:"#fdf4ff",bd:"#a21caf",sz:.7});tg.position.set(c[0],4.2,c[1]);TW.sc.add(tg);P.push({h:tg,kind:"tag"});
   TW.cov={P:P,c:c,face:Math.atan2(-(0-c[1]),0-c[0])};
   if(TW.crowd){var w=0;TW.crowd.P.forEach(function(p,i){if(mob&&i>=6){p.m.visible=false;return}if(i%3===2)return;var an=TW.cov.face+(-.9+w*.35)%1.8,rr=6.5+(w%2)*1.4;w++;var sx=c[0]+Math.cos(an)*rr,sz=c[1]-Math.sin(an)*rr;p.watch=[sx,sz];p.tx=sx;p.tz=sz;p.bt=1e9;p.bd=1e9;p.goWatch=true})}}
 function twCovPos(i,f){var F=[[[0,0],[-1.4,1.2],[1.4,1.2],[-2.8,2.4],[2.8,2.4]],[[0,0],[-1.6,0],[1.6,0],[-3.2,0],[3.2,0]],[[0,-.8],[-1.5,.6],[1.5,.6],[0,2],[0,-2.2]]];var q=F[f%3][i];return [q[0]*1.35,q[1]*1.25]}
 function twCovStep(t,dt,e){var C=TW.cov,bpm=124,bt=e*bpm/60,beat=Math.floor(bt),fr=bt-beat,mv=TWCOVM[Math.floor(beat/8)%TWCOVM.length],form=Math.floor(beat/16),fx=(beat%16)>=14?(bt%16-14)/2:0,c=C.c,fa=C.face,ca=Math.cos(fa),sa=Math.sin(fa);
   C.P.forEach(function(a){if(a.kind==="tag"){a.h.position.y=4.2+Math.sin(t*2)*.1;return}var p0=twCovPos(a.i,form),p1=twCovPos(a.i,form+1),k=fx*fx*(3-2*fx),lx=p0[0]+(p1[0]-p0[0])*k,lz=p0[1]+(p1[1]-p0[1])*k;
-    var wx=c[0]-lz*ca+lx*sa,wz=c[1]+lz*sa+lx*ca;a.h.position.set(wx,0,wz);a.h.rotation.y=fa;var u=a.m.userData;if(!u||!u.arms)return;var s=Math.sin(bt*Math.PI),s2=Math.sin(bt*Math.PI*2),up=Math.abs(Math.sin(bt*Math.PI));
-    u.body.rotation.set(0,0,0);a.m.rotation.y=0;a.m.position.y=0;u.head.rotation.set(0,0,0);u.up.rotation.set(0,0,0);u.cur=mv==="point"||mv==="roll"?1.1:.05;u.cuw=0;u.arms.forEach(function(r){r.userData.el.rotation.set(0,0,.3)});u.legs.forEach(function(l){l.userData.kn.rotation.z=-.12-(1-up)*.3;l.userData.an.rotation.z=.06+(1-up)*.15});
+    var wx=c[0]-lz*ca+lx*sa,wz=c[1]+lz*sa+lx*ca;a.h.position.set(wx,twY(wx,wz),wz);a.h.rotation.y=fa;var u=a.m.userData;if(!u||!u.arms)return;var s=Math.sin(bt*Math.PI),s2=Math.sin(bt*Math.PI*2),up=Math.abs(Math.sin(bt*Math.PI));
+    u.body.rotation.set(0,0,0);u.body.position.y=0;a.m.rotation.y=0;a.m.position.y=0;u.head.rotation.set(0,0,0);u.up.rotation.set(0,0,0);u.cur=mv==="point"||mv==="roll"?1.1:.05;u.cuw=0;u.arms.forEach(function(r){r.userData.el.rotation.set(0,0,.3)});u.legs.forEach(function(l){l.userData.kn.rotation.z=-.12-(1-up)*.3;l.userData.an.rotation.z=.06+(1-up)*.15});
     if(mv==="step"){u.body.position.y=up*.08;u.legs.forEach(function(l,i){l.rotation.x=(i?1:-1)*Math.max(0,(i?1:-1)*s)*.5;l.rotation.z=0});u.arms.forEach(function(r){var sd=r.userData.s;r.rotation.x=sd*(beat%2?2.9:.5);r.rotation.z=beat%2?.1:.7;r.userData.el.rotation.x=sd*(beat%2?.35:0);r.userData.el.rotation.z=beat%2?0:1.2});u.up.rotation.x=s*.12;u.up.rotation.y=-s*.2}
     else if(mv==="wave"){u.body.position.y=up*.05;u.body.rotation.x=s*.12;u.arms.forEach(function(r){var sd=r.userData.s;r.rotation.x=sd*(2.2+Math.sin(bt*Math.PI+(sd>0?0:Math.PI))*.7);r.rotation.z=.15+Math.sin(bt*Math.PI*2)*.2;r.userData.el.rotation.x=sd*(.3+Math.sin(bt*Math.PI-.9+(sd>0?0:Math.PI))*.5);r.userData.el.rotation.z=0});u.up.rotation.x=s*.14;u.head.rotation.x=-s*.16;u.legs.forEach(function(l){l.rotation.z=.08;l.rotation.x=-l.userData.s*.1})}
     else if(mv==="point"){var side=beat%4<2?1:-1;u.body.rotation.x=side*.15;u.head.rotation.y=side*.4;u.arms.forEach(function(r){var sd=r.userData.s;r.rotation.x=sd===side?sd*1.6:sd*.3;r.rotation.z=sd===side?.9:.35;r.userData.el.rotation.z=sd===side?.05:1.35;r.userData.el.rotation.x=sd===side?0:-sd*.4});u.up.rotation.y=side*.28;u.up.rotation.x=-side*.08;u.legs.forEach(function(l,i){l.rotation.x=(i?1:-1)*.2;l.rotation.z=0});u.body.position.y=up*.06}
@@ -11294,7 +11296,7 @@ function twCrowdStep(t,dt){var CR=TW.crowd;if(!CR)return;var P0=TW.p;
         if(s&&twPathOk(p.x,p.z,s[0],s[1])){p.tx=s[0];p.tz=s[1];p.bt=t;p.bd=1e9}else{var s2=twPickSpot(p);if(s2){p.tx=s2[0];p.tz=s2[1];p.bt=t;p.bd=1e9;p.goDance=false}else p.wait=1}}}
     else{var dx=p.tx-p.x,dz=p.tz-p.z,d=Math.hypot(dx,dz);if(d<.2||t-p.bt>1.3){p.tx=null;if(p.goDance&&d<1.5&&TW.st2&&TW.st2.url!==undefined){p.mode="dance";p.dt=12+Math.random()*20}else p.wait=1.5+Math.random()*5}else{if(d<p.bd-.05){p.bd=d;p.bt=t}var sp=Math.min(d,1.9*dt);p.x+=dx/d*sp;p.z+=dz/d*sp;p.ry=Math.atan2(-dz,dx);mv=true}}
     TW.col.forEach(function(c){var ex=p.x-c[0],ez=p.z-c[1],dd=Math.hypot(ex,ez),rr=c[2]+.35;if(dd<rr&&dd>0){p.x=c[0]+ex/dd*rr;p.z=c[1]+ez/dd*rr}});
-    var m=p.m;m.position.set(p.x,0,p.z);var dr=Math.atan2(Math.sin(p.ry-m.rotation.y),Math.cos(p.ry-m.rotation.y));m.rotation.y+=dr*Math.min(1,dt*6);
+    var m=p.m;m.position.set(p.x,twY(p.x,p.z),p.z);var dr=Math.atan2(Math.sin(p.ry-m.rotation.y),Math.cos(p.ry-m.rotation.y));m.rotation.y+=dr*Math.min(1,dt*6);
     var far=P0&&Math.hypot(P0.x-p.x,P0.z-p.z)>26;if(far&&((TW.cfr=(TW.cfr||0)+1)+i)%3)return;
     try{if(p.mode==="dance")twDance(m,t,p.ph,p.sty);else{p.K.t=t;p.K.walk=mv;avAnim(m,far?dt*3:dt,p.K)}}catch(e){}})}
 /* ปิดการขายในฟาร์ม: ร้านริมทาง/ตลาด/ขายปลา → พาไปตลาดหมู่บ้าน */
