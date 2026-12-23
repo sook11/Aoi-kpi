@@ -8022,7 +8022,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="500";
+var APPV="501";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
 function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
   fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
@@ -8043,7 +8043,9 @@ function fm3Mount(){var box=$("fm-world");if(!box)return false;box.innerHTML='<d
   ctl.addEventListener("change",function(){FM3.target=ctl.target.clone();var t=ctl.target;var L=Math.max(46,(FM3.F||58)-12);t.x=Math.max(-L,Math.min(L,t.x));t.z=Math.max(-L,Math.min(L,t.z));t.y=0/* อัปเดต 261: เลื่อนกล้องไปดูที่ดินใหม่ได้ทั้งแผนที่ */});
   fm3Pointer(cv);fm3Resize();FM3.ready=true;if(!FM3.raf)fm3Loop();return true}
 function fm3Resize(){if(!FM3.renderer)return;var w=$("fm-win");if(!w)return;var W=w.clientWidth,H=w.clientHeight;if(!W||!H)return;FM3.renderer.setSize(W,H,false);FM3.cam.aspect=W/H;FM3.cam.fov=Math.min(50,32*Math.pow(Math.max(1,H/W),.5));FM3.cam.updateProjectionMatrix()}
-function fm3Loop(){FM3.raf=requestAnimationFrame(fm3Loop);if(!FM3.on||FK.on||WV.on||CL.on||TW.on||S.tab!=="farm"||document.hidden||!FM3.renderer)return;var t=performance.now()/1000,dt=Math.min(.05,t-(FM3.lt||t));FM3.lt=t;
+/* 501: ระหว่างอยู่ฉากอื่น ฟาร์มไม่ได้วาด → ย่อบัฟเฟอร์ภาพคืนหน่วยความจำ แล้วขยายกลับตอนออกมา */
+function fm3Cover(){var R=FM3.renderer;if(!R)return;var c=(CL.on&&CL.r)||(TW.on&&TW.r)||(WV.on&&WV.r)||(FK.on&&FK3.R);if(c){if(FM3.shr!==R){FM3.shr=R;R.setSize(2,2,false)}}else if(FM3.shr){if(FM3.shr!==R)FM3.shr=null;else{fm3Resize();if(R.domElement.width>2)FM3.shr=null}}}
+function fm3Loop(){FM3.raf=requestAnimationFrame(fm3Loop);fm3Cover();if(!FM3.on||FK.on||WV.on||CL.on||TW.on||S.tab!=="farm"||document.hidden||!FM3.renderer)return;var t=performance.now()/1000,dt=Math.min(.05,t-(FM3.lt||t));FM3.lt=t;
   if(FM3.tp)fm3TPStep(dt);else FM3.ctl.update();if(FM3.bioU)FM3.bioU.value=t;if(t-(FM3.bioT||0)>1.5){FM3.bioT=t;try{fm3Biome()}catch(e){}}if(FM3.blades)FM3.blades.rotation.z+=dt*1.2;(FM3.ducks||[]).forEach(function(d){var a=t*.3+d.o;d.g.position.set(d.c[0]+Math.cos(a)*1.8,.05,d.c[1]+Math.sin(a)*.9);d.g.rotation.y=-(a+Math.PI/2)});
   (FM3.bubs||[]).forEach(function(b,i){b.children[0].position.y=Math.sin(t*3+i)*.08});
   FWIND.u.value=t;if(FM3.dyn)FM3.dyn.traverse(function(o){if(o.userData.wheel)o.rotation.z+=dt*.3;if(o.userData.spin)o.scale.y=1+Math.sin(t*4)*.15;if(o.userData.ffx)fm3FountStep(o,t)});
@@ -8251,6 +8253,8 @@ function faSongTick(){var want=FA.mus&&FA.timer&&FA.theme==="krathong"&&FK.on&&F
   if(FA.song.paused&&!FA.songWait){FA.songWait=1;var pr=FA.song.play();if(pr&&pr.then)pr.then(function(){FA.songWait=0;FA.songOk=true},function(){FA.songWait=0;FA.songOk=false;if(!FA.songArm){FA.songArm=1;document.addEventListener("pointerdown",function(){FA.songArm=0;faSongTick()},{once:true})}});else FA.songWait=0}}
 /* ---------- กล้อง: ลากเลื่อน / ถ่างนิ้วซูม / ล้อเมาส์ / ปุ่ม + − ; มือถือแนวตั้ง → หมุนเป็นแนวนอน ---------- */
 var FMQ={};function fmMQ(q){if(!window.matchMedia)return false;if(!FMQ[q]){var m=matchMedia(q);FMQ[q]=m}return FMQ[q].matches}
+/* 501: แท็บเล็ต (iPad จอ 820 ขึ้นไป) นับเป็นเครื่องพกพา ไม่ใช่คอม */
+function fmMob(){return fmIsTouch()||Math.min(screen.width,screen.height)<820||LITE.on}
 function fmIsTouch(){return fmMQ("(pointer:coarse)")}
 /* อัปเดต 127: แถบปุ่มขวา — จัดเป็นตารางหลายคอลัมน์ตามความสูงจอ (iPhone แนวนอนจอเตี้ย ปุ่มเคยล้นออกนอกจอ) */
 function fmDockFit(){var d=document.querySelector("#v-farm .fdock");if(!d||!d.children.length||d.classList.contains("frow"))return;var g=d.closest(".fgame")||d.parentNode,gh=g.offsetHeight||g.clientHeight,b=d.children[0].offsetHeight||52,gap=parseFloat(getComputedStyle(d).rowGap)||6;
@@ -8846,6 +8850,12 @@ function tutShow(k,host){var key="aoi-tut-"+k;try{if(localStorage.getItem(key))r
   draw();ov.addEventListener("click",function(ev){ev.stopPropagation();var b=ev.target.closest("button");if(!b)return;if(b.hasAttribute("data-tutn")&&i<L.length-1){i++;draw();return}try{localStorage.setItem(key,"1")}catch(e){}ov.remove()})}
 /* โหมดกราฟิกเบา */
 var LITE={on:false};try{var lv0=localStorage.getItem("aoi-lite");LITE.on=lv0==null?!!(navigator.deviceMemory&&navigator.deviceMemory<=2):lv0==="1"}catch(e){}
+/* 501: จำว่าแอปถูกปิดกลางฉาก 3D (หน่วยความจำเต็มแล้วเด้ง) → เปิดรอบหน้าใช้กราฟิกเบาให้เอง */
+var CRASH={k:"aoi-3d-live"};
+function crashBeat(){try{var sc=document.hidden||S.tab!=="farm"||!fmIsTouch()?"":CL.r?"ห้องใต้ดิน":TW.r?"ตลาด":WV.r?"เกาะลอยฟ้า":FK3.R?"บึงตกปลา":FM3.renderer?"ฟาร์ม":"";if(sc===CRASH.s)return;CRASH.s=sc;if(sc)localStorage.setItem(CRASH.k,sc);else localStorage.removeItem(CRASH.k)}catch(e){}}
+function crashClear(){CRASH.s="";try{localStorage.removeItem(CRASH.k)}catch(e){}}
+try{CRASH.was=localStorage.getItem(CRASH.k);localStorage.removeItem(CRASH.k);if(CRASH.was&&!LITE.on&&fmMQ("(pointer:coarse)")){LITE.on=true;localStorage.setItem("aoi-lite","1");setTimeout(function(){toast("🔋 รอบก่อนแอปปิดเองตอนอยู่"+CRASH.was+" — เปิดโหมดกราฟิกเบาให้แล้ว (ปิดได้ใน ⚙️ ของฟาร์ม)")},4000)}}catch(e){}
+setInterval(crashBeat,1000);window.addEventListener("pagehide",crashClear);window.addEventListener("beforeunload",crashClear);document.addEventListener("visibilitychange",function(){if(document.hidden)crashClear()});
 function liteApply(r){if(!r||!LITE.on)return r;try{var sp=r.setPixelRatio.bind(r);r.setPixelRatio=function(v){sp(Math.min(v,1))};r.setPixelRatio(1);Object.defineProperty(r.shadowMap,"enabled",{get:function(){return false},set:function(){}})}catch(e){}return r}
 document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("[data-lite]");if(!b)return;ev.stopPropagation();LITE.on=!LITE.on;try{localStorage.setItem("aoi-lite",LITE.on?"1":"0")}catch(e){}
   document.querySelectorAll("[data-lite]").forEach(function(x){x.classList.toggle("on",LITE.on)});toast(LITE.on?"🔋 โหมดกราฟิกเบา: เปิด — ลื่นขึ้น ประหยัดแบต (มีผลเมื่อเปิดฉากใหม่)":"✨ โหมดกราฟิกเต็ม: เปิด (มีผลเมื่อเปิดฉากใหม่)")},true);
@@ -11055,12 +11065,12 @@ function twOpen(focus){var box=document.querySelector("#v-farm .fgame");if(!box|
   Promise.all([FM.cat?Promise.resolve(FM.cat):q(db.rpc("farm_cat")).then(function(c){FM.cat=fmCatFix(c);return FM.cat}),fmLoad(),q(db.rpc("farm_stall_market")).catch(function(){return []}),AVT.mep||avLoadMe(),fm3Load(),q(db.rpc("town_decor_list")).catch(function(){return []})]).then(function(r){if(!TW.on)return;FM.d=r[1];TW.market=r[2]||[];TW.td=r[5]||[];TW.edit=false;TW.sel=null;TW.place=null;twBuild();twRtOpen();
     if(TW.focus){var N=TW.npcs.filter(function(x){return x.k===TW.focus})[0];if(N)twGo(N)}},function(e){toast(thErr(e));twClose()})}
 function twClose(){if(!TW.on)return;try{TW.shSnd0=TW.shSnd;TW.shSnd=false;twMus(null);TW.shSnd=TW.shSnd0}catch(e){}TW.par=TW.cov=null;TW.shK="";TW.shT=0;TW.on=false;TW.muted=true;twGameMus(true);cancelAnimationFrame(TW.raf);twRtClose();var el=$("tw-root");if(el)el.remove();$("v-farm").classList.remove("tw-on");
-  if(TW.sc)TW.sc.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.isSprite&&o.material.map)o.material.map.dispose()});try{if(TW.r)TW.r.dispose()}catch(e){}TW.r=TW.sc=TW.cam=TW.ctl=null;TW.others={};TW.booths=[];TW.npcs=[];TW.pick=[];TW.col=[];TW.walkers=[];TW.wHits=[];TW.fx=[];TW.curW=null;TW.arch=null;TW.stage=null;TW.crowd=null;TW.dancers=[];TW.dance=false;TW.snear=null;TW.vnear=null;TW.css=null;TW.cssDiv=null;TW.cssSc=null;TW.cssLoading=0;
+  if(TW.sc)TW.sc.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.isSprite&&o.material.map)o.material.map.dispose()});glKill(TW.r);TW.r=TW.sc=TW.cam=TW.ctl=null;TW.others={};TW.booths=[];TW.npcs=[];TW.pick=[];TW.col=[];TW.walkers=[];TW.wHits=[];TW.fx=[];TW.curW=null;TW.arch=null;TW.stage=null;TW.crowd=null;TW.dancers=[];TW.dance=false;TW.snear=null;TW.vnear=null;TW.css=null;TW.cssDiv=null;TW.cssSc=null;TW.cssLoading=0;
   if(FM.t==="stall"||FM.t==="market"){FM.t="farm";try{fmSheet()}catch(e){}}fmLoad().then(function(d){FM.d=d;FM.keep=true;drawFarm()},function(){})}
 /* ฉาก: ลานตลาดหิน น้ำพุกลาง แผงพ่อค้า 4 แผง แผงผู้เล่นเป็นวง บ้านรอบนอก */
 /* อัปเดต 490: ผิวกระเบื้องตลาดสูง .09 — ตัวละครต้องยืนบนผิว ไม่จมพื้น */
 function twY(x,z){return z>TWCZ.z0-1.5?.03:z>25?(Math.abs(x)<3.4?.09:0):Math.hypot(x,z)<24.6||z<0&&Math.abs(x)<7&&z>-36?.09:0}
-function twBuild(){var cv=$("tw-cv"),mob=Math.min(screen.width,screen.height)<820,R=TW.r=new THREE.WebGLRenderer({canvas:cv,antialias:!mob,alpha:true});R.setPixelRatio(Math.min(mob?1.5:2,window.devicePixelRatio||1));
+function twBuild(){var cv=$("tw-cv"),mob=fmMob(),R=TW.r=new THREE.WebGLRenderer({canvas:cv,antialias:!mob,alpha:true});R.setPixelRatio(Math.min(mob?1.5:2,window.devicePixelRatio||1));liteApply(R);
   var sc=TW.sc=new THREE.Scene(),night=fmIsNight&&fmIsNight();twSky(sc,night);
   sc.add(new THREE.HemisphereLight(night?0x9db4ff:0xffffff,night?0x30304a:0xd6c3b4,night?.7:.68));var sun=new THREE.DirectionalLight(night?0x8fa8ff:0xfff4e2,night?.35:.48);sun.position.set(20,40,15);sc.add(sun);
   var cam=TW.cam=new THREE.PerspectiveCamera(50,1,.3,400);
@@ -11249,7 +11259,7 @@ function twNpcLive(t,dt){var P=TW.p;TW.npcs.forEach(function(N,i){if(!N.av)retur
 function twFree(x,z,r){if(Math.hypot(x,z)>23.5)return false;for(var i=0;i<TW.col.length;i++){var c=TW.col[i];if(Math.hypot(x-c[0],z-c[1])<c[2]+(r||.8))return false}return true}
 function twPathOk(x0,z0,x1,z1){var d=Math.hypot(x1-x0,z1-z0),n=Math.ceil(d/.4);for(var i=1;i<=n;i++){var f=i/n;if(!twFree(x0+(x1-x0)*f,z0+(z1-z0)*f,.75))return false}return true}
 function twPickSpot(w){for(var k=0;k<40;k++){var x,z;if(w&&k<30){var a=Math.random()*Math.PI*2,r=2.5+Math.random()*8;x=w.x+Math.cos(a)*r;z=w.z+Math.sin(a)*r}else{var a2=Math.random()*Math.PI*2,r2=6+Math.random()*16;x=Math.cos(a2)*r2;z=Math.sin(a2)*r2}if(twFree(x,z,1)&&(!w||twPathOk(w.x,w.z,x,z)))return [x,z]}return null}
-function twWalkers(){TW.walkers=[];var n=(Math.min(screen.width,screen.height)<820)?4:6;for(var i=0;i<n;i++){var id=TWNID[i],m=avMesh(TWNCFG[id]),sp=twPickSpot()||[0,15];m.position.set(sp[0],0,sp[1]);TW.sc.add(m);
+function twWalkers(){TW.walkers=[];var n=(fmMob())?4:6;for(var i=0;i<n;i++){var id=TWNID[i],m=avMesh(TWNCFG[id]),sp=twPickSpot()||[0,15];m.position.set(sp[0],0,sp[1]);TW.sc.add(m);
     var w={id:id,m:m,x:sp[0],z:sp[1],tx:null,tz:null,wait:Math.random()*3,ry:0,K:{t:0},st:performance.now()/1000+3+Math.random()*10};var h=new THREE.Mesh(new THREE.CylinderGeometry(.7,.7,2.4,8),new THREE.MeshBasicMaterial({visible:false}));h.position.y=1.2;m.add(h);h.userData.tww=w;TW.wHits=(TW.wHits||[]).concat([h]);twWTag(w);TW.walkers.push(w)}
   Promise.all([TW.ncat?Promise.resolve(TW.ncat):q(db.rpc("npc_cat")),q(db.rpc("npc_bonds")).catch(function(){return {}})]).then(function(r){TW.ncat=r[0];TW.bonds=r[1]||{};(TW.walkers||[]).forEach(twWTag)},function(){})}
 function twWalkStep(t,dt){if(TW.fx&&TW.fx.length)TW.fx=TW.fx.filter(function(f){return f()});(TW.walkers||[]).forEach(function(w){var mv=false;
@@ -11367,7 +11377,7 @@ function twNpcCfg(i){var sd=(i*2654435761%2147483647)||7,rnd=function(){sd=(sd*4
   var g=rnd()<.5?"m":"f",c=avDef(g);c.sk=Math.floor(rnd()*AVSKIN.length);c.hc=Math.floor(rnd()*AVHC.length);c.ec=Math.floor(rnd()*AVEC.length);["tc","bc","shc","htc"].forEach(function(k){c[k]=Math.floor(rnd()*AVCOL.length)});
   c.hs=pk(ok("hs",g==="m"?["long","pony","pig","bun"]:["buzz","spiky"]));c.eye=pk(ok("eye"));c.mo=pk(ok("mo"));c.fx=pk(ok("fx",g==="f"?["must","beard"]:null));c.top=pk(ok("top",["uniform"]));c.bot=pk(ok("bot",g==="m"?["skirt","dress"]:null));
   c.hat=rnd()<.3?pk(ok("hat",["none","helmet","santa","rdeer","party"])):"none";c.gl=rnd()<.15?pk(ok("gl",["none"])):"none";c.back="none";c.hand="none";c.aura="none";return c}
-function twCrowd(){var sc=TW.sc,mob=Math.min(screen.width,screen.height)<820,n=mob?10:18;TW.crowd={P:[]};
+function twCrowd(){var sc=TW.sc,mob=fmMob(),n=mob?10:18;TW.crowd={P:[]};
   for(var i=0;i<n;i++){var sp=twPickSpot()||[(Math.random()-.5)*30,10],m=avMesh(twNpcCfg(i+1));m.scale.setScalar(.9+Math.random()*.15);sc.add(m);
     TW.crowd.P.push({m:m,K:{t:0},x:sp[0],z:sp[1],ry:Math.random()*6,tx:null,wait:Math.random()*4,ph:Math.random()*6,mode:"walk",sty:i%4})}}
 /* ---- 486: 🌸 ถนนริมคลองซากุระ — โซนใหม่ เดินออกประตูตลาดไปตามทางซากุระ (ฉากสร้างเอง แนว low-poly) ---- */
@@ -11579,9 +11589,9 @@ function twCanal(){var sc=TW.sc,g=new THREE.Group(),dyn=new THREE.Group();sc.add
   var sp2=twTag("🌸 ริมคลองซากุระ ↑",{bg:"#fdf2f8",bd:"#be185d",fg:"#831843",sz:.6});sp2.position.set(0,3.4,26.6);sc.add(sp2);
   try{wvMerge(g)}catch(e){}
   dyn.add(twFolMesh(F,true));dyn.add(twFolMesh(F.g));dyn.add(twShadeMesh(D));
-  var n=Math.min(screen.width,screen.height)<820?120:260,pg=new THREE.BufferGeometry(),pp=new Float32Array(n*3);for(var q2=0;q2<n;q2++){pp[q2*3]=-6+Math.random()*14;pp[q2*3+1]=Math.random()*6;pp[q2*3+2]=Z0+Math.random()*L}pg.setAttribute("position",new THREE.BufferAttribute(pp,3));
+  var n=fmMob()?120:260,pg=new THREE.BufferGeometry(),pp=new Float32Array(n*3);for(var q2=0;q2<n;q2++){pp[q2*3]=-6+Math.random()*14;pp[q2*3+1]=Math.random()*6;pp[q2*3+2]=Z0+Math.random()*L}pg.setAttribute("position",new THREE.BufferAttribute(pp,3));
   var pet=new THREE.Points(pg,new THREE.PointsMaterial({color:0xf6c6d4,size:.17,map:twTex("petal"),alphaTest:.4}));pet.frustumCulled=false;dyn.add(pet);
-  var str=[];for(var sw=0;sw<(Math.min(screen.width,screen.height)<820?2:4);sw++){var m=avMesh(twNpcCfg(900+sw));var zz=Z0+8+sw*14;m.position.set(-1,0,zz);sc.add(m);str.push({m:m,K:{t:0},z:zz,x:sw%2?-2.6:1.2,dir:sw%2?1:-1,sp:1.1+sw*.15,wait:0})}
+  var str=[];for(var sw=0;sw<(fmMob()?2:4);sw++){var m=avMesh(twNpcCfg(900+sw));var zz=Z0+8+sw*14;m.position.set(-1,0,zz);sc.add(m);str.push({m:m,K:{t:0},z:zz,x:sw%2?-2.6:1.2,dir:sw%2?1:-1,sp:1.1+sw*.15,wait:0})}
   TW.canal={wat:wat,pet:pet,wf:wf,str:str}}
 function twCanalStep(t,dt){var C=TW.canal;if(!C)return;var P=TW.p,near=P.z>TWCZ.z0-30;if(!near&&(TW.cnf=(TW.cnf||0)+1)%6)return;
   C.wat.material.uniforms.t.value=t%3600;
@@ -11604,7 +11614,7 @@ function twFloat(){var g=new THREE.Group(),C=[0xec4899,0xf59e0b,0x8b5cf6,0x22c55
   var arch=new THREE.Mesh(new THREE.TorusGeometry(1.05,.12,8,24,Math.PI),new THREE.MeshLambertMaterial({color:0xfde047}));arch.position.set(-1.2,.9,0);arch.rotation.y=Math.PI/2;g.add(arch);
   var bl=twBalloons(6);bl.position.set(-1.2,.35,0);g.add(bl);var st=twEmo("🌟",1.1);st.position.set(-1.2,2.4,0);g.add(st);var cake=twEmo("🎪",1.3);cake.position.set(1.4,1.7,0);g.add(cake);g.userData.st=st;return g}
 function twShowAv(cfg,sc2){var h=new THREE.Group(),m=avMesh(cfg);h.add(m);if(sc2)m.scale.setScalar(sc2);TW.sc.add(h);return {h:h,m:m,K:{t:0}}}
-function twParadeBuild(){var mob=Math.min(screen.width,screen.height)<820,P=[],R=twShowPathR(),cf=function(i,o){return Object.assign(twNpcCfg(500+i),o||{})},band={top:"shirt",tc:3,bot:"pants",bc:12,hat:"cap",htc:3};
+function twParadeBuild(){var mob=fmMob(),P=[],R=twShowPathR(),cf=function(i,o){return Object.assign(twNpcCfg(500+i),o||{})},band={top:"shirt",tc:3,bot:"pants",bc:12,hat:"cap",htc:3};
   var add=function(off,lat,cfg,kind,sc2){var a=twShowAv(cfg,sc2);a.off=off;a.lat=lat;a.kind=kind;a.ph=Math.random()*6;P.push(a);return a};
   var L=add(0,0,cf(1,{hat:"hat_crown",top:"top_royal",tc:5}),"lead");L.m.userData.arms[1].userData.cu=1.4;var bt=twCyl(.022,.022,.9,0xfacc15,0,0,0,L.m.userData.arms[1].userData.hp,6);L.bat=bt;var bb=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshLambertMaterial({color:0xfef08a}));bb.position.y=.48;bt.add(bb);
   [-1,1].forEach(function(s,i){var a=add(2.4,s*.95,cf(2+i,{top:"tee",tc:i?4:9}),"flag");var f=twFlag(i?"#ef4444":"#3b82f6","#fde047");a.h.add(f);a.prop=f;a.m.userData.arms.forEach(function(r){r.userData.cu=1.35})});
@@ -11631,7 +11641,7 @@ function twParadeStep(t,dt,e){var A=TW.par,R=A.R,sl=e*A.sp-1,near=1e9;
   var F=A.P.filter(function(a){return a.kind==="float"})[0],ps=A.conf.geometry.attributes.position.array;A.cv.forEach(function(c,i){if(ps[i*3+1]<0){if(F&&F.h.visible&&Math.random()<.08){ps[i*3]=F.x+(Math.random()-.5)*2;ps[i*3+1]=3+Math.random()*1.5;ps[i*3+2]=F.z+(Math.random()-.5)*2;c.dx=(Math.random()-.5)*.8;c.dz=(Math.random()-.5)*.8;c.v=0}return}c.v+=dt*1.2;ps[i*3]+=c.dx*dt;ps[i*3+2]+=c.dz*dt;ps[i*3+1]-=(.6+c.v*.3)*dt});A.conf.geometry.attributes.position.needsUpdate=true;
   return near}
 var TWCOVM=["step","wave","point","jump","wave","spin","point","roll"];
-function twCovBuild(){var mob=Math.min(screen.width,screen.height)<820,c=twShowCenter([[0,-11],[0,11],[-11,0],[11,0],[0,-8]],3.2),P=[],cols=[10,6,5,10,6];
+function twCovBuild(){var mob=fmMob(),c=twShowCenter([[0,-11],[0,11],[-11,0],[11,0],[0,-8]],3.2),P=[],cols=[10,6,5,10,6];
   for(var i=0;i<5;i++){var g=i%2?"f":"m",a=twShowAv(Object.assign(twNpcCfg(700+i),{g:g,top:i===2?"top_royal":"hoodie",tc:cols[i],bot:g==="f"?"skirt":"pants",bc:12,hat:"none",gl:i===2?"sun":"none"}));a.i=i;a.h.position.set(c[0],.09,c[1]);P.push(a)}
   var tg=twTag("💃 NPC COVER DANCE",{bg:"#fdf4ff",bd:"#a21caf",sz:.7});tg.position.set(c[0],4.2,c[1]);TW.sc.add(tg);P.push({h:tg,kind:"tag"});
   TW.cov={P:P,c:c,face:Math.atan2(-(0-c[1]),0-c[0])};
@@ -11733,7 +11743,7 @@ function clOpen(){var box=document.querySelector("#v-farm .fgame");if(!box||CL.o
   var el=document.createElement("div");el.id="cl-root";el.innerHTML='<canvas id="cl-cv"></canvas><div class="cl-top"><button type="button" class="wv-back" data-clclose="1">⬆️ ขึ้นฟาร์ม</button><div class="wv-title"><b id="cl-ttl">⛏️ ห้องใต้ดิน</b><small id="cl-sub">กำลังลงบันได…</small></div><span class="cl-coin" id="cl-coin"></span></div><div class="cl-tabs" id="cl-tabs" hidden><button type="button" data-cltab="pet" class="on">🐾 คอกสัตว์</button><button type="button" data-cltab="mine">⛏️ เหมืองแร่</button><button type="button" data-cltab="mush">🍄 แปลงเห็ด</button></div><div class="cl-bot" id="cl-bot"></div><div class="wv-card cl-sheet" id="cl-sheet" hidden></div>';
   box.appendChild(el);sfx("open");
   Promise.all([fm3Load(),CL.cat?Promise.resolve(CL.cat):q(db.rpc("cellar_cat")),q(db.rpc("cellar_get",CL.emp?{p_emp:CL.emp}:{})),CL.cat2?Promise.resolve(CL.cat2):q(db.rpc("cellar_cat2"))]).then(function(r){if(!CL.on)return;CL.cat2=r[3];CL.zone="pet";if(CL.emp)$("cl-ttl").textContent="⛏️ ห้องใต้ดินของ"+CL.vname;CL.cat=r[1];CL.st=r[2];CL.off=new Date(r[2].now).getTime()-Date.now();clBuild();clSync()},function(e){toast(thErr(e));clClose()})}
-function clClose(){if(!CL.on)return;CL.on=false;cancelAnimationFrame(CL.raf);var el=$("cl-root");if(el)el.remove();if(CL.sc)CL.sc.traverse(function(o){if(o.geometry)o.geometry.dispose()});try{if(CL.r)CL.r.dispose()}catch(e){}CL.r=CL.sc=null;CL.pens=[];CL.veins=[];CL.beds=[];CL.anims=[];
+function clClose(){if(!CL.on)return;CL.on=false;cancelAnimationFrame(CL.raf);var el=$("cl-root");if(el)el.remove();if(CL.sc)CL.sc.traverse(function(o){if(o.geometry)o.geometry.dispose()});glKill(CL.r);CL.r=CL.sc=null;CL.pens=[];CL.veins=[];CL.beds=[];CL.anims=[];
   if(CL.emp){CL.emp=null;return}fmLoad().then(function(d){FM.d=d;FM.keep=true;drawFarm()},function(){})}
 function clNow(){return Date.now()+(CL.off||0)}
 function clM(c,o){return fm3Mat(c,o)}
@@ -11858,7 +11868,7 @@ function clPlant(kind){var g=new THREE.Group(),u=g.userData={k:kind,parts:[]},mi
     clAdd(s,V,m);s.scale.setScalar(1.15+((j*5)%3)*.18);u.parts.push(s)});
   if(kind==="glow")u.gl=clGlowSp(g,0x67e8f9,0,1.1,0,5,3,.45);return g}
 /* ถ้ำ: ผนังหินขรุขระ หินย้อย คริสตัลเรืองแสง คบเพลิง */
-function clBuild(){var cv=$("cl-cv"),mob=Math.min(screen.width,screen.height)<820,R=CL.r=new THREE.WebGLRenderer({canvas:cv,antialias:!mob});R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+function clBuild(){var cv=$("cl-cv"),mob=fmMob(),R=CL.r=new THREE.WebGLRenderer({canvas:cv,antialias:!mob});R.setPixelRatio(Math.min(mob?1.5:2,window.devicePixelRatio||1));liteApply(R);
   var sc=CL.sc=new THREE.Scene();sc.background=new THREE.Color(0x0d0906);sc.fog=new THREE.Fog(0x0d0906,26,60);sc.add(new THREE.HemisphereLight(0xffe2bd,0x4a3322,.62));
   var cam=CL.cam=new THREE.PerspectiveCamera(42,1,.3,120);cam.position.set(0,13,18);cam.lookAt(0,1,-1.5);
   R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;var kl=new THREE.DirectionalLight(0xffd9ae,.62);kl.position.set(-7,16,9);kl.castShadow=true;kl.shadow.mapSize.set(mob?1024:2048,mob?1024:2048);Object.assign(kl.shadow.camera,{left:-19,right:19,top:16,bottom:-16,near:1,far:45});kl.shadow.bias=-.0008;kl.shadow.normalBias=.04;sc.add(kl);
@@ -12002,7 +12012,7 @@ function wvOpen(){var box=document.querySelector("#v-farm .fgame");if(!box||WV.o
   box.appendChild(el);sfx("open");
   Promise.all([fm3Load(),q(db.rpc("farm_world")),FM.cat?Promise.resolve(FM.cat):q(db.rpc("farm_cat")).then(function(c){FM.cat=fmCatFix(c);return FM.cat})]).then(function(r){if(!WV.on)return;WV.data=r[1]||[];wvBuild();$("wv-load").hidden=true},function(e){toast(thErr(e));wvClose()})}
 function wvClose(){if(!WV.on)return;WV.on=false;cancelAnimationFrame(WV.raf);var el=$("wv-root");if(el)el.remove();
-  if(WV.sc){WV.sc.traverse(function(o){if(o.geometry&&!o.userData.shared)o.geometry.dispose()})}try{if(WV.r)WV.r.dispose()}catch(e){}WV.r=WV.sc=WV.cam=WV.ctl=null;WV.isl=[];WV.ny=WV.xm=null}
+  if(WV.sc){WV.sc.traverse(function(o){if(o.geometry&&!o.userData.shared)o.geometry.dispose()})}glKill(WV.r);WV.r=WV.sc=WV.cam=WV.ctl=null;WV.isl=[];WV.ny=WV.xm=null}
 /* จัดเกาะ: โซนตามแผนก (แผนกของเราอยู่ก่อน) · โซนละตารางเกาะ · ระหว่างโซนเป็นคลองใหญ่ + ทางเดินไม้ */
 function wvLayout(){var me=S.me&&S.me.id,by={};WV.data.forEach(function(f){(by[f.dn]=by[f.dn]||[]).push(f)});var myD=(WV.data.filter(function(f){return f.e===me})[0]||{}).dn;
   var Z=Object.keys(by).sort(function(a,b){return (a===myD?-1:b===myD?1:0)||(by[b].length-by[a].length)}),x0=0,zs=[];
@@ -12023,7 +12033,7 @@ function wvInst(geo,mat,L,par){var n=L.length;if(!n)return null;var m=new THREE.
 function wvBridgeL(B,x,z,len,dir,seed){var n=Math.round(len/1.1),rz=dir==="z",P=function(lx,lz){return rz?[x+lz,z+lx]:[x+lx,z+lz]};
   for(var i=0;i<n;i++){var lx=-len/2+(i+.5)*len/n,p=P(lx,0),c=(seed+i)%5===0?WVPAL[(seed+i)%WVPAL.length]:[0xb07a45,0xa86f3c,0xbb8550][i%3];B.pl.push([p[0],.62,p[1],rz?Math.PI/2:0,len/n-.12,1,1,c])}
   [-1,1].forEach(function(s){for(var k=0;k<=2;k++){var p=P(-len/2+k*len/2,s*1.75);B.po.push([p[0],.1,p[1]])}var q=P(0,s*1.75);B.ra.push([q[0],1.25,q[1],rz?Math.PI/2:0,len,1,1])})}
-function wvBuild(){wvLayout();var cv=$("wv-cv"),dpr=window.devicePixelRatio||1,mob=Math.min(screen.width,screen.height)<820,R=WV.r=new THREE.WebGLRenderer({canvas:cv,antialias:!mob,powerPreference:"high-performance"});R.setPixelRatio(Math.min(mob?1.25:1.75,dpr));
+function wvBuild(){wvLayout();var cv=$("wv-cv"),dpr=window.devicePixelRatio||1,mob=fmMob(),R=WV.r=new THREE.WebGLRenderer({canvas:cv,antialias:!mob,powerPreference:"high-performance"});R.setPixelRatio(Math.min(mob?1.25:1.75,dpr));liteApply(R);
   var sc=WV.sc=new THREE.Scene(),night=fmIsNight();sc.background=new THREE.Color(night?0x13204a:0x8fd3f5);sc.fog=new THREE.Fog(night?0x13204a:0x8fd3f5,170,480);
   sc.add(new THREE.HemisphereLight(0xffffff,0x6aa36a,night?.55:.95));var dl=new THREE.DirectionalLight(night?0x9db4ff:0xffffff,night?.45:.8);dl.position.set(60,120,40);sc.add(dl);
   var cam=WV.cam=new THREE.PerspectiveCamera(40,1,1,700);
