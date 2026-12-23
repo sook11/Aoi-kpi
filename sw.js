@@ -39,7 +39,9 @@ self.addEventListener("fetch", function (e) {
   if (u.origin === self.location.origin) {
     if (/\/sw\.js$/.test(u.pathname)) return;
     var key = u.origin + u.pathname;
-    e.respondWith(fetch(r).then(function (res) {
+    /* 502: หน้าแอปให้ถามเซิร์ฟเวอร์ก่อนเสมอ ไม่ใช้หน้าเก่าที่เบราว์เซอร์จำไว้ */
+    var net = r.mode === "navigate" ? fetch(r.url, { cache: "no-cache", credentials: "same-origin" }).then(function (res) { return res.redirected ? fetch(r) : res; }) : fetch(r);
+    e.respondWith(net.then(function (res) {
       if (res && res.ok && res.type === "basic") { var c = res.clone(); caches.open(SHELL).then(function (ca) { ca.put(key, c); }); }
       return res;
     }).catch(function () {

@@ -436,7 +436,7 @@ details.trlink>summary{cursor:pointer}
 .mtalert a{color:#b91c1c;text-decoration:none;font-size:13px;font-weight:600}
 .mtalert a:hover{text-decoration:underline}
 @media (max-width:640px){.mtrow{grid-template-columns:1fr 1fr}.mtn{grid-column:1/-1}.mtr{justify-content:flex-start}}
-.verbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:9999;border:0;border-radius:999px;padding:11px 18px;background:#1f4fe0;color:#fff;font:inherit;font-weight:800;box-shadow:0 8px 24px rgba(15,23,42,.35);cursor:pointer;white-space:nowrap}.trbar{height:5px;border-radius:9px;background:#e5e7eb;margin-top:5px;overflow:hidden}.trbar i{display:block;height:100%;background:#22c55e}
+.verbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:2147483000;border:0;border-radius:999px;padding:11px 18px;background:#1f4fe0;color:#fff;font:inherit;font-weight:800;box-shadow:0 8px 24px rgba(15,23,42,.35);cursor:pointer;white-space:nowrap}.trbar{height:5px;border-radius:9px;background:#e5e7eb;margin-top:5px;overflow:hidden}.trbar i{display:block;height:100%;background:#22c55e}
 .trrec{align-items:flex-start}.trmiss{margin-top:10px}.trmiss summary{cursor:pointer;font-weight:700}
 .tracts{gap:6px;flex-wrap:wrap}.trpacts{gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .trkpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px}.trkpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}.trkpi small{display:block;color:var(--muted,#64748b);font-size:12px}.trkpi b{font-size:24px}.trkpi b small{display:inline;font-size:13px}
@@ -8022,11 +8022,15 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="501";
-function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";location.reload()});document.body.appendChild(b)}
-function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<240000)return;verCheck.busy=1;verCheck.t=Date.now();
-  fetch("index.html?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var APPV="(\d+)"/);if(m&&+m[1]>+APPV)verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
-setTimeout(verCheck,20000);setInterval(verCheck,600000);document.addEventListener("visibilitychange",function(){if(!document.hidden)verCheck()});
+var APPV="502";
+function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";verLoad()});document.body.appendChild(b)}
+/* 502: เช็กจากไฟล์เล็ก ver.txt ตั้งแต่เปิดแอป — ถ้ามือถือหยิบหน้าเก่าที่จำไว้ขึ้นมา ให้โหลดตัวใหม่เองทันที (ครั้งเดียวต่อเวอร์ชัน และไม่ทำถ้ากำลังพิมพ์/ใช้งานไปแล้ว) */
+var VER0=Date.now(),VERT=0;["pointerdown","keydown"].forEach(function(n){window.addEventListener(n,function(){VERT=1},{once:true,capture:true})});
+function verLoad(){var go=function(){location.reload()};fetch(location.pathname+location.search,{cache:"reload"}).then(go,go);setTimeout(go,8000)}
+function verCheck(){if(document.hidden||verCheck.busy||Date.now()-(verCheck.t||0)<60000)return;verCheck.busy=1;verCheck.t=Date.now();
+  fetch("ver.txt?vc="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var v=parseInt(t,10);if(!(v>+APPV))return;var k="aoi-ver-"+v,tried=1;try{tried=sessionStorage.getItem(k)}catch(e){}
+    if(!tried&&!VERT&&Date.now()-VER0<12000){try{sessionStorage.setItem(k,"1")}catch(e){return verBar()}verLoad()}else verBar()}).catch(function(){}).then(function(){verCheck.busy=0})}
+setTimeout(verCheck,300);setTimeout(verCheck,20000);setInterval(verCheck,600000);document.addEventListener("visibilitychange",function(){if(!document.hidden)verCheck()});
 function glWatch(cv,fn){if(!cv||cv.__aoiGlw)return;cv.__aoiGlw=1;var t=null,go=function(){clearTimeout(t);t=null;try{if(typeof FM3==="object"&&FM3){FM3.tex={};FM3.pvm={};FM3.wireTex=null}}catch(e){}fn()};
   cv.addEventListener("webglcontextlost",function(ev){ev.preventDefault();clearTimeout(t);t=setTimeout(go,5000)},false);
   cv.addEventListener("webglcontextrestored",function(){clearTimeout(t);t=setTimeout(go,150)},false)}
