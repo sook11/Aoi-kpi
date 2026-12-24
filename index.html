@@ -1403,7 +1403,7 @@ body.farm-rot .ffloat{animation-name:ffloatR}
 .dtvunlock{position:absolute;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:8px;background:rgba(5,7,13,.82);border:0;color:#e2e8f0;cursor:pointer;font-family:inherit}
 .dtvunlock span{font-size:64px}.dtvunlock b{font-size:28px}.dtvunlock small{color:#94a3b8}
 .dtvtabs{margin-bottom:10px;flex-wrap:wrap}.dtvform{display:grid;gap:8px;margin-bottom:12px;border:1px solid #bae6fd;background:#f0f9ff}
-.dtvform textarea{min-height:60px}.dtvmsg{font-size:13px;color:#0369a1}
+.dtvform textarea{min-height:60px}.dtvform label.qzchk{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px}.dtvform label.qzchk input{width:20px;height:20px;min-height:0;flex:none;margin:0}.dtvform input[type=color]{height:42px;padding:4px;cursor:pointer}.dtvmsg{font-size:13px;color:#0369a1}
 .dtvimp{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:10px;padding:10px;border-radius:12px;background:#f8fafc;border:1px dashed #cbd5e1}
 .dtvrow .l{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.dtvrow .l small{flex-basis:100%}.dtvrow .r{display:flex;gap:6px}
 .dtvav{width:38px;height:38px;border-radius:8px;object-fit:cover}.dtvav.sq{width:54px}.dtvdot{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:middle}
@@ -5210,7 +5210,7 @@ async function renderDtv(){
   if(!DT.unlocked){try{var ta=new Audio("data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==");ta.play().then(function(){dtvUnlock()},function(){})}catch(e){}}
   dtvTicker();dtvMeta();dtvShow();
   DT.tick=setInterval(function(){if(S.tab!=="dtv"){dtvStop();return}dtvClock()},1000);
-  DT.load=setInterval(function(){if(S.tab!=="dtv")return;dtvLoad().then(function(){dtvMeta();dtvTicker(true);if(DT.view==="table")dtvTable(false)},function(){dtvMeta()})},15000);
+  DT.load=setInterval(function(){if(S.tab!=="dtv")return;dtvLoad().then(function(){dtvMeta();dtvTicker(true);var em=document.querySelector("#dtv-main .dtvempty");if(em&&(dtvItems().length||dtvMedia().length)){DT.view=DT.showTable?"table":"media";DT.mi=0;DT.page=0;dtvShow()}else if(DT.view==="table"){if(!dtvItems().length&&dtvMedia().length)dtvShow();else dtvTable(false)}},function(){dtvMeta()})},15000);
   DT.ann=setInterval(dtvAnnTick,5000);
   dtvAutoUnlock();dtvWake();
 }
@@ -5221,10 +5221,11 @@ function dtvAutoUnlock(){if(DT.unlocked)return;try{var a=new Audio("data:audio/w
 function dtvItems(){return DT.data.item.filter(function(i){return i.is_active&&(DT.ch==="*"||i.channel_id===DT.ch)}).sort(function(a,b){return (+a.performance||0)-(+b.performance||0)})}
 function dtvMedia(){return DT.data.media.filter(function(m){if(!m.is_active)return false;if(DT.ch!=="*"&&m.channel_id&&m.channel_id!==DT.ch)return false;if(m.type==="video"){if(!m.video_url)return false;if(m.play_interval>0){var lp=0;try{lp=+localStorage.getItem("aoi-dtv-vp-"+m.id)||0}catch(e){}if(Date.now()-lp<m.play_interval*60000)return false}}if(m.type==="image_slideshow"&&!(m.image_urls||[]).length)return false;return true})}
 function dtvMeta(){var e=$("dtv-meta");if(!e||!DT.data)return;var n=dtvItems().length,t=new Date(DT.data.at||Date.now()).toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"});e.innerHTML='👥 '+n+' รายการ <i class="'+(DT.online!==false?"on":"off")+'">'+(DT.online!==false?"● ออนไลน์":"● ออฟไลน์")+' · '+t+'</i>'}
-function dtvShow(){clearTimeout(DT.tm);cancelAnimationFrame(DT.raf);if(S.tab!=="dtv")return;var M=dtvMedia();
-  if(DT.view==="table"&&DT.showTable){dtvTable(true);if(M.length)DT.tm=setTimeout(function(){DT.view="media";DT.mi=0;dtvShow()},dtvCfg().table*1000);return}
-  if(!M.length){if(DT.showTable){DT.view="table";dtvTable(true)}else $("dtv-main").innerHTML='<div class="dtvempty">📭<b>ยังไม่มีสื่อในช่องนี้</b><small>เพิ่มได้ที่ จัดการจอทีวีแผนก</small></div>';return}
-  if(DT.mi>=M.length){DT.mi=0;if(DT.showTable){DT.view="table";return dtvShow()}}
+function dtvShow(){clearTimeout(DT.tm);cancelAnimationFrame(DT.raf);if(S.tab!=="dtv")return;var M=dtvMedia(),tb=DT.showTable&&(dtvItems().length>0||!M.length);/* 504: ตารางว่างแต่มีสื่อ → ข้ามไปเล่นสื่อเลย */
+  if(DT.view==="table"&&!tb){DT.view="media";DT.mi=0}
+  if(DT.view==="table"&&tb){dtvTable(true);if(M.length)DT.tm=setTimeout(function(){DT.view="media";DT.mi=0;dtvShow()},dtvCfg().table*1000);return}
+  if(!M.length){if(tb){DT.view="table";dtvTable(true)}else $("dtv-main").innerHTML='<div class="dtvempty">📭<b>ยังไม่มีสื่อในช่องนี้</b><small>เพิ่มได้ที่ จัดการจอทีวีแผนก</small></div>';return}
+  if(DT.mi>=M.length){DT.mi=0;if(tb){DT.view="table";return dtvShow()}}
   var m=M[DT.mi],el=$("dtv-main"),next=function(){DT.mi++;dtvShow()};
   if(m.type==="video"){el.innerHTML='<div class="dtvmed dtvin"><video src="'+esc(m.video_url)+'" autoplay playsinline'+(DT.unlocked?'':' muted')+'></video><div class="dtvcap">🎬 '+esc(m.title)+'</div></div>';var v=el.querySelector("video");
     v.onended=function(){try{localStorage.setItem("aoi-dtv-vp-"+m.id,String(Date.now()))}catch(e){}next()};v.onerror=next;DT.tm=setTimeout(next,15*60000);return}
@@ -8022,7 +8023,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="503";
+var APPV="504";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";verLoad()});document.body.appendChild(b)}
 /* 502: เช็กจากไฟล์เล็ก ver.txt ตั้งแต่เปิดแอป — ถ้ามือถือหยิบหน้าเก่าที่จำไว้ขึ้นมา ให้โหลดตัวใหม่เองทันที (ครั้งเดียวต่อเวอร์ชัน และไม่ทำถ้ากำลังพิมพ์/ใช้งานไปแล้ว) */
 var VER0=Date.now(),VERT=0;["pointerdown","keydown"].forEach(function(n){window.addEventListener(n,function(){VERT=1},{once:true,capture:true})});
