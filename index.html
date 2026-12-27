@@ -1311,7 +1311,7 @@ body.farm-rot .ffly{rotate:90deg}
 #fk-sheet{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:12px}#fk-sheet[hidden]{display:none}
 .fk-sh{color:#1e293b;color-scheme:light;background:#f8fafc;border-radius:18px;width:min(720px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .fk-shh{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#fff;border-bottom:1px solid #e2e8f0}.fk-sh input,.fk-sh textarea,.fk-sh select{background:#fff;color:#1e293b;border:1px solid #cbd5e1}.fk-sh input::placeholder{color:#94a3b8}.fk-shh button{border:0;background:none;font-size:20px;cursor:pointer}
-.fk-shb{overflow:auto;padding:10px 14px 16px}.fk-shb h4{margin:8px 0 6px}
+.fk-okb{background:#16a34a!important;color:#fff!important}.fk-shb{overflow:auto;padding:10px 14px 16px}.fk-shb h4{margin:8px 0 6px}
 .fk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .fk-it{background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;font:inherit}.fk-it>span{font-size:34px;line-height:1.1}
 .fk-it.own{border-color:#22c55e;background:#f0fdf4}.fk-it.dark{background:#f1f5f9}.fk-it small{font-size:11px;color:#64748b}.fk-it small.ok{color:#16a34a;font-weight:800}
@@ -8063,7 +8063,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="505";
+var APPV="506";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";verLoad()});document.body.appendChild(b)}
 /* 502: เช็กจากไฟล์เล็ก ver.txt ตั้งแต่เปิดแอป — ถ้ามือถือหยิบหน้าเก่าที่จำไว้ขึ้นมา ให้โหลดตัวใหม่เองทันที (ครั้งเดียวต่อเวอร์ชัน และไม่ทำถ้ากำลังพิมพ์/ใช้งานไปแล้ว) */
 var VER0=Date.now(),VERT=0;["pointerdown","keydown"].forEach(function(n){window.addEventListener(n,function(){VERT=1},{once:true,capture:true})});
@@ -9521,7 +9521,7 @@ async function fkEnd(ok,msg){cancelAnimationFrame(FK.raf);var c=FK.cur;FK.st="bu
   catch(e){fkBob(0,0,false);sfx("error");toast(thErr(e));FK.st="idle";fkPlay()}}
 function fkCard(html){var el=$("fk-play");FK.st="result";el.innerHTML='<div class="fk-card">'+html+'<button type="button" class="fk-cast" data-fk="again">🎣 ตกต่อ</button></div>'}
 /* ---------- แผง: ร้านอุปกรณ์ / อันดับ / สมุดปลา / เลือกร่าง ---------- */
-function fkSheet(kind){var el=$("fk-sheet");if(!el)return;FK.sheetKind=kind;if(!kind){el.hidden=true;return}el.hidden=false;var c=FM.cat||{},I=FK.info||{},lv=I.level||1,ttl="",body="";
+function fkSheet(kind){var el=$("fk-sheet");if(!el)return;var o0=el.querySelector(".fk-shb"),y0=!el.hidden&&FK.sheetKind===kind&&o0?o0.scrollTop:0;FK.sheetKind=kind;if(!kind){el.hidden=true;return}el.hidden=false;var c=FM.cat||{},I=FK.info||{},lv=I.level||1,ttl="",body="";
   if(kind==="shop"){ttl="🛒 ร้านอุปกรณ์ตกปลา";var R=c.rods||{};
     body='<h4>เบ็ด (ยิ่งดี แถบเขียวยิ่งกว้าง · เจอปลาหายาก/ตัวใหญ่ง่ายขึ้น)</h4><div class="fk-grid">'+Object.keys(R).map(function(k){var o=R[k],own=(I.rod||1)>=+k,lk=!S.admin&&lv<o.lv;
       return '<div class="fk-it'+(own?' own':'')+'"><span>'+o.e+'</span><b>'+esc(o.n)+'</b><small>ระดับ '+k+'</small>'+(own?'<small class="ok">✓ มีแล้ว</small>':lk?'<small>🔒 เลเวล '+o.lv+'</small>':'<button type="button" class="sm primary" data-fkbuy="rod:'+k+'">'+fmc()+' '+num(o.cost)+'</button>')+'</div>'}).join("")+'</div>'+
@@ -9544,7 +9544,9 @@ function fkSheet(kind){var el=$("fk-sheet");if(!el)return;FK.sheetKind=kind;if(!
     body='<div class="fk-grid"><button type="button" class="fk-it'+(cp?'':' own')+'" data-fkpet=""><span>🚫</span><b>ไม่พามา</b></button>'+PL.map(function(a){var sp=fpIco(a[0]);sp=sp?[sp]:null;return '<button type="button" class="fk-it'+(cp===a[0]?' own':'')+'" data-fkpet="'+a[0]+'">'+(sp?'<img alt="" src="'+sp[0]+'" style="width:60px;height:60px;object-fit:contain">':'<span>'+a[2]+'</span>')+'<b>'+esc(a[1])+'</b></button>'}).join("")+'</div><p class="sub">'+(PL.length?'สัตว์จะวิ่งตามคุณ เดินเล่นริมฝั่งตอนตกปลา · เพื่อนในบึงเห็นด้วย':'ยังไม่มีสัตว์เลี้ยง — ซื้อได้ที่ร้านในฟาร์ม (หมวด 🐶 สัตว์เลี้ยง) หรือเลี้ยงสัตว์ในฟาร์มก่อนนะ')+'</p>'}
   else if(kind==="ava"){ttl="🧍 เลือกร่างที่ใช้ตกปลา";var cur=fmAva();
     body='<div class="fk-grid">'+fmAvaList().map(function(a){return '<button type="button" class="fk-it'+(cur===a[0]?' own':'')+'" data-fkava="'+a[0]+'"><img alt="" src="'+fkSpr(a[0],S.me&&S.me.id)+'" style="width:64px;height:64px;object-fit:contain"><b>'+esc(a[1])+'</b></button>'}).join("")+'</div><p class="sub">เพื่อนที่มาทะเลสาบจะเห็นคุณเป็นร่างนี้ (ใช้กับโหมดเดินเที่ยวในฟาร์มด้วย)</p>'}
-  el.innerHTML='<div class="fk-sh"><div class="fk-shh"><b>'+ttl+'</b><button type="button" data-fk="x" aria-label="ปิด">✕</button></div><div class="fk-shb">'+body+'</div></div>'}
+  el.innerHTML='<div class="fk-sh"><div class="fk-shh"><b>'+ttl+'</b><button type="button" data-fk="x" aria-label="ปิด">✕</button></div><div class="fk-shb">'+body+'</div></div>';if(y0)el.querySelector(".fk-shb").scrollTop=y0}
+/* 506: ซื้อแล้วบอกที่ปุ่มเลย ไม่ต้องมีข้อความบัง */
+function fkBought(k){var b=document.querySelector('#fk-sheet [data-fkbuy="'+k+'"]');if(!b)return;var h=b.innerHTML;b.classList.add("fk-okb");b.textContent="✓ ซื้อแล้ว";setTimeout(function(){if(b.isConnected){b.classList.remove("fk-okb");b.innerHTML=h}},900)}
 function fkPrice(k){var c=FM.cat||{};return +(((c.products||{})[k]||{}).sell||((c.fish||{})[k]||{}).sell||0)}
 function fkItemsLoad(){FK.items=null;fkSheet("sell");q(db.rpc("farm_get")).then(function(d){FK.items=(d&&d.items)||{};if(d){FM.d=d}if(!$("fk-sheet").hidden)fkSheet("sell")},function(e){toast(thErr(e))})}
 async function fkSell(spec,btn){var c=FM.cat||{},L=[];if(spec==="*"){Object.keys(c.fish||{}).forEach(function(k){var n=(FK.items||{})[k]||0;if(n>0)L.push([k,n])})}else{var p=spec.split(":");L.push([p[0],+p[1]||1])}
@@ -9576,7 +9578,7 @@ document.addEventListener("click",function(ev){if(!FK.on)return;var t=ev.target.
    if(D.fkpet!=null){try{localStorage.setItem("aoi-fish-pet",D.fkpet)}catch(e){}sfx("tap");if(FK3.me)fk3PetSet(FK3.me,D.fkpet);fkSheet("pet");fkPres();if(D.fkpet)toast("🐾 พามาเที่ยวบึงแล้ว!");return}
    if(D.fkbait!=null){if(FK.st!=="idle"&&FK.st!=="result")return;FK.bait=D.fkbait;sfx("tap");fkHud();return}
   if(D.fkava){if(!S.admin)return;try{localStorage.setItem("aoi-farm-ava",D.fkava)}catch(e){}sfx("tap");var im=document.querySelector("#fk-me img");if(im)im.src=fkSpr(D.fkava,S.me&&S.me.id);fk3Me();fkSheet("ava");fkPres();return}
-  if(D.fkbuy){var p=D.fkbuy.split(":");t.disabled=true;q(db.rpc("fish_buy",{p_kind:p[0],p_key:p[1],p_qty:+(p[2]||1)})).then(function(i){FK.info=i;sfx("buy");toast(p[0]==="rod"?"🎣 ได้เบ็ดใหม่แล้ว!":"🪱 ซื้อเหยื่อแล้ว");if(p[0]==="rod"&&FK3.me)fk3RodSkin(FK3.me,(i||{}).rod||1);if(p[0]==="bait")FK.bait=p[1];fkHud();fkSheet("shop")},function(e){t.disabled=false;sfx("error");toast(thErr(e))});return}});
+  if(D.fkbuy){var p=D.fkbuy.split(":");t.disabled=true;q(db.rpc("fish_buy",{p_kind:p[0],p_key:p[1],p_qty:+(p[2]||1)})).then(function(i){FK.info=i;sfx("buy");if(p[0]==="rod"&&FK3.me)fk3RodSkin(FK3.me,(i||{}).rod||1);if(p[0]==="bait")FK.bait=p[1];fkHud();fkSheet("shop");fkBought(D.fkbuy)},function(e){t.disabled=false;sfx("error");toast(thErr(e))});return}});
 document.addEventListener("keydown",function(e){if(!FK.on||e.code!=="Space"||$("fk-sheet")&&!$("fk-sheet").hidden)return;e.preventDefault();if(FK3.walk){fk3Walk(false);return}if(FK.st==="reel"){FK.space=true;return}if(e.repeat)return;if(FK.st==="idle")fkCast();else if(FK.st==="wait"||FK.st==="bite")fkHook();else if(FK.st==="result"){FK.st="idle";fkPlay()}});
 document.addEventListener("keyup",function(e){if(e.code==="Space")FK.space=false});
 window.addEventListener("pagehide",function(){if(FK.on)q(db.rpc("fish_leave")).catch(function(){})});
