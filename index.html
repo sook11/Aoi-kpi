@@ -631,7 +631,7 @@ nav.tabs button:hover,nav.tabs button[aria-current="page"]:hover{color:#fff!impo
 .ttfeed::-webkit-scrollbar{display:none}
 .ttitem{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:grid;place-items:center;overflow:hidden;color:#fff;background:#000}
 .ttmedia{width:100%;height:100%;object-fit:contain;display:block;background:#000}
-.ttside{position:absolute;right:8px;bottom:96px;display:flex;flex-direction:column;gap:14px;align-items:center;z-index:2}
+.ttk iframe{width:100%;height:100%;border:0;display:block}.ttk.on iframe{pointer-events:none}.ttkbad{height:100%;display:grid;place-content:center;gap:6px;text-align:center;padding:24px 72px}.ttkprev{width:min(100%,300px);height:46vh;border:0;display:block}.ttlk{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;margin:10px 0}.ttlk label{margin:0}.ttlk input{width:100%;box-sizing:border-box}.ttlk button{min-height:44px}.ttside{position:absolute;right:8px;bottom:96px;display:flex;flex-direction:column;gap:14px;align-items:center;z-index:2}
 .ttbtn,.ttbtn:hover{background:none!important;border:0!important;color:#fff!important;flex-direction:column;gap:2px;padding:0;font-size:12.5px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.7);box-shadow:none}
 .ttbtn .ico{width:34px;height:34px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
 .ttbtn.liked .ico{fill:#ff3b5c;stroke:#ff3b5c;animation:popin .3s ease}
@@ -2922,6 +2922,7 @@ body.guest nav.tabs,body.guest header.top,body.guest .fkpi2{display:none!importa
     <div class="headrow"><h3 id="tp-head" style="font-size:18px">โพสต์ลงติ่งต๊อง</h3><button type="button" class="iconbtn" data-close="m-ttpost" data-ico="x" aria-label="ปิด"></button></div>
     <div class="ttprev" id="tp-prev"><span class="sub">ยังไม่ได้เลือกไฟล์</span></div>
     <label class="filebtn" data-ico="camera"><span id="tp-filelbl">เลือกวิดีโอหรือรูป</span><input type="file" id="tp-file" accept="video/*,image/*" hidden></label>
+    <div class="ttlk"><label>หรือวางลิงก์จาก TikTok<input type="url" id="tp-link" inputmode="url" autocomplete="off" placeholder="https://vt.tiktok.com/..."></label><button type="button" class="slim" id="tp-linkgo">ใช้ลิงก์</button></div>
     <div class="ttfx" id="tp-fx" hidden><b>✨ ฟิลเตอร์</b><div class="fxrow" id="tp-fxrow"></div></div>
     <p class="sub">วิดีโอยาวไม่เกิน 60 วินาที ขนาดไม่เกิน 30 MB</p>
     <form id="ttform">
@@ -4184,7 +4185,7 @@ async function renderTT(){
   var pids=TT.list.map(function(p){return p.product_id}).filter(Boolean);TT.prods={};
   if(pids.length){try{(await q(db.from("products").select("id,title,price,status,stock").in("id",pids.filter(function(x,i){return pids.indexOf(x)===i})))).forEach(function(x){TT.prods[x.id]=x})}catch(e){}}
   if(Date.now()-TT.urlsAt>40*60000){TT.urls={};TT.urlsAt=Date.now()}       /* ลิงก์ไฟล์อายุ 1 ชม. ขอใหม่ก่อนหมด */
-  var need=TT.list.map(function(p){return p.media_path}).filter(function(x){return !TT.urls[x]});
+  var need=TT.list.map(function(p){return p.media_path}).filter(function(x){return !TT.urls[x]&&!/\/tiktok\/\d+$/.test(x)});
   if(need.length){var res=await db.storage.from("tingtong").createSignedUrls(need,3600);if(res.error)throw res.error;res.data.forEach(function(x){if(x.signedUrl)TT.urls[x.path]=x.signedUrl})}
   drawTT();
 }
@@ -4211,10 +4212,22 @@ function ttLoadEl(el){var path=el.getAttribute("data-mp");if(!path)return;ttMedi
 function ttLazy(els){if(!("IntersectionObserver" in window)){els.forEach(ttLoadEl);return}
   if(!TT.lobs)TT.lobs=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)ttLoadEl(e.target)})},{root:$("tt-feed"),rootMargin:"150% 0px"});
   els.forEach(function(el){TT.lobs.observe(el)})}
+/* 509: โพสต์จากลิงก์ TikTok — เล่นด้วยตัวเล่นทางการของ TikTok (โหลดเฉพาะคลิปที่อยู่บนจอ) */
+function ttkId(p){var m=String((p&&p.media_path)||"").match(/\/tiktok\/(\d{8,25})$/);return m?m[1]:""}
+function ttkSrc(id,auto){return "https://www.tiktok.com/player/v1/"+id+"?autoplay="+(auto?1:0)+"&loop=1&rel=0&description=0&music_info=0&progress_bar=0&timestamp=0&fullscreen_button=0&closed_caption=0&volume_control=0"}
+function ttkCmd(b,t){var f=b.querySelector("iframe");try{f&&f.contentWindow.postMessage({"x-tiktok-player":true,type:t,value:undefined},"https://www.tiktok.com")}catch(e){}}
+function ttkVis(b,on){clearTimeout(b._w);if(!on){if(b.querySelector("iframe"))b.innerHTML="";b.classList.remove("on");b._st=null;return}if(b.querySelector("iframe"))return;
+  b.innerHTML='<iframe title="TikTok" src="'+ttkSrc(b.dataset.ttk,1)+'" allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>';b._st=null}
+function ttkMute(){document.querySelectorAll("#tt-feed .ttk iframe").forEach(function(f){ttkCmd(f.parentNode,TT.muted?"mute":"unMute")})}
+window.addEventListener("message",function(ev){if(ev.origin!=="https://www.tiktok.com"||!ev.data||typeof ev.data!=="object"||!ev.data["x-tiktok-player"])return;
+  var b=null;document.querySelectorAll("#tt-feed .ttk iframe").forEach(function(f){if(f.contentWindow===ev.source)b=f.parentNode});if(!b)return;var t=ev.data.type,v=ev.data.value;
+  if(t==="onPlayerReady"){ttkCmd(b,TT.muted?"mute":"unMute");ttkCmd(b,"play")}
+  else if(t==="onStateChange"){b._st=v;if(v===1){b.classList.add("on");var o=b.closest(".ttitem").querySelector(".ttpause");if(o)o.remove()}}
+  else if(t==="onPlayerError"){var c=v&&v.errorCode;if(c===3002&&!TT.muted){TT.muted=true;TT.autoMuted=true;ttMuteIcons();ttkCmd(b,"play")}else if(c===1001||c===2001)b.innerHTML='<div class="ttkbad"><b>เปิดคลิป TikTok นี้ไม่ได้</b><small>คลิปอาจถูกลบ ตั้งเป็นส่วนตัว หรือเจ้าของไม่อนุญาตให้นำไปแสดงที่อื่น</small></div>'}});
 function ttItem(p,rank){
   var url=TT.urls[p.media_path]||"",own=p.author_id===S.me.id,thumb=okImg(p.thumb);
   var mu=TTM.u[p.media_path]||"",mp=' data-mp="'+esc(p.media_path||"")+'"'+(mu?' data-u="'+mu+'" src="'+mu+'"':'');
-  var media=p.media_type==="video"?'<video class="ttmedia" crossorigin="anonymous"'+mp+(thumb?' poster="'+thumb+'"':'')+fxStyle(p.filter)+' playsinline muted loop preload="none"></video>':'<img class="ttmedia" alt=""'+mp+fxStyle(p.filter)+'>';
+  var media=p.media_type==="tiktok"?'<div class="ttmedia ttk" data-ttk="'+ttkId(p)+'"></div>':p.media_type==="video"?'<video class="ttmedia" crossorigin="anonymous"'+mp+(thumb?' poster="'+thumb+'"':'')+fxStyle(p.filter)+' playsinline muted loop preload="none"></video>':'<img class="ttmedia" alt=""'+mp+fxStyle(p.filter)+'>';
   return '<article class="ttitem" data-pid="'+p.id+'">'+media+
     '<div class="ttside">'+avHtml(p.author_avatar,p.author_name)+
       '<button type="button" class="ttbtn'+(TT.liked[p.id]?' liked':'')+'" data-ttlike="'+p.id+'" aria-label="ถูกใจ">'+ico("heart")+'<span>'+num(p.like_count)+'</span></button>'+
@@ -4223,7 +4236,7 @@ function ttItem(p,rank){
       (own?'<button type="button" class="ttbtn" data-ttedit="'+p.id+'" aria-label="แก้ไขโพสต์">'+ico("edit2")+'<span>แก้ไข</span></button>':'')+
       (own||S.admin?'<button type="button" class="ttbtn" data-ttdel="'+p.id+'" aria-label="ลบโพสต์">'+ico("trash")+'<span>'+(own?'ลบ':'ลบ (Admin)')+'</span></button>':'')+
     '</div><div class="ttinfo">'+ttCart(p)+(rank!=null&&rank<3&&(p.like_count||p.view_count)?'<span class="tthot">🔥 ยอดนิยมอันดับ '+(rank+1)+'</span>':'')+'<b>@'+esc(p.author_name)+'</b><small>'+esc([p.author_dept,ago(p.created_at)].filter(Boolean).join(" · "))+'</small>'+(p.caption?'<p>'+esc(p.caption)+'</p>':'')+'</div>'+
-    (p.media_type==="video"?'<button type="button" class="ttmute" data-ttmute="1" aria-label="เปิด/ปิดเสียง">'+ico(TT.muted?"mute":"vol")+'</button>':'')+'</article>';
+    (p.media_type!=="image"?'<button type="button" class="ttmute" data-ttmute="1" aria-label="เปิด/ปิดเสียง">'+ico(TT.muted?"mute":"vol")+'</button>':'')+'</article>';
 }
 
 /* ฟิลเตอร์ตกแต่ง: เก็บชื่อไว้กับโพสต์ แล้วใส่เอฟเฟกต์ตอนแสดง (ไม่ต้องแปลงไฟล์ ภาพไม่เสีย ใช้ได้ทุกเครื่อง) */
@@ -4244,7 +4257,7 @@ async function ttOpenProf(aid){TT.prof=aid;TT.mode="prof";
   document.querySelectorAll("[data-ttmode]").forEach(function(b){b.classList.toggle("on",b.dataset.ttmode==="mine"&&aid===S.me.id)});
   $("tt-prof").innerHTML='<div class="tpf-empty">กำลังโหลด...</div>';
   try{var list=await q(db.from("posts").select("*").eq("author_id",aid).order("created_at",{ascending:false}));TT.plist=list;
-    var need=list.map(function(p){return p.media_path}).filter(function(x){return !TT.urls[x]});
+    var need=list.map(function(p){return p.media_path}).filter(function(x){return !TT.urls[x]&&!/\/tiktok\/\d+$/.test(x)});
     if(need.length){var res=await db.storage.from("tingtong").createSignedUrls(need,3600);if(!res.error)res.data.forEach(function(x){if(x.signedUrl)TT.urls[x.path]=x.signedUrl})}
     var e=empOf(aid)||{},p0=list[0]||{},name=e.display_name||p0.author_name||"",me=aid===S.me.id;
     var likes=list.reduce(function(a,p){return a+(p.like_count||0)},0),views=list.reduce(function(a,p){return a+(p.view_count||0)},0);
@@ -4252,7 +4265,7 @@ async function ttOpenProf(aid){TT.prof=aid;TT.mode="prof";
       '<div class="tpf-stats"><div><b>'+num(list.length)+'</b><small>โพสต์</small></div><div><b>'+num(likes)+'</b><small>ถูกใจ</small></div><div><b>'+num(views)+'</b><small>ยอดดู</small></div></div>'+
       '<div class="tpf-acts">'+(me?'<button type="button" class="primary slim" data-ttpost="1" data-ico="plus">'+ico("plus")+'โพสต์ใหม่</button>':'')+'<button type="button" class="slim" data-ttmode="all">กลับหน้าฟีด</button></div></div>'+
       (list.length?'<div class="tpf-grid">'+list.map(function(p){var th=okImg(p.thumb)||(p.media_type==="image"?TTM.u[p.media_path]||"":"");
-        return '<button type="button" class="tpf-t" data-ttopen="'+p.id+'"><i class="tpf-img"'+' style="'+(th?'background-image:url('+esc(th)+');':'')+(fxCss(p.filter)?'filter:'+fxCss(p.filter):'')+'"></i>'+(p.media_type==="image"?'<em>รูป</em>':'')+'<span>'+ico("playf")+num(p.view_count||0)+'</span></button>'}).join("")+'</div>'
+        return '<button type="button" class="tpf-t" data-ttopen="'+p.id+'"><i class="tpf-img"'+' style="'+(th?'background-image:url('+esc(th)+');':'')+(fxCss(p.filter)?'filter:'+fxCss(p.filter):'')+'"></i>'+(p.media_type==="image"?'<em>รูป</em>':p.media_type==="tiktok"?'<em>TikTok</em>':'')+'<span>'+ico("playf")+num(p.view_count||0)+'</span></button>'}).join("")+'</div>'
         :'<div class="tpf-empty">'+(me?"ยังไม่มีโพสต์ กด “โพสต์ใหม่” เพื่อลงคลิปแรก":"ยังไม่มีโพสต์")+'</div>');
     list.forEach(function(p){if(p.media_type!=="image"||okImg(p.thumb)||TTM.u[p.media_path])return;ttMedia(p.media_path).then(function(u){var b=document.querySelector('#tt-prof [data-ttopen="'+p.id+'"] .tpf-img');if(b&&u)b.style.backgroundImage="url("+u+")"})});
   }catch(err){$("tt-prof").innerHTML='<div class="tpf-empty">'+esc(thErr(err))+'</div>'}}
@@ -4275,8 +4288,8 @@ function drawTT(){
   $("tt-feed").innerHTML=list.length?list.map(function(p){return ttItem(p,hot[p.id])}).join(""):'<div class="ttempty"><div>'+(TT.mode==="mine"?"คุณยังไม่มีโพสต์":"ยังไม่มีโพสต์")+'<br><small>กดปุ่ม “โพสต์” เพื่อลงคลิปหรือรูปแรก</small></div></div>';
   /* เล่นเฉพาะคลิปที่อยู่บนจอ */
   if("IntersectionObserver" in window){
-    TT.obs=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting&&S.tab==="tt"){ttPlay(v)}else{v.pause();try{v.currentTime=0}catch(x){}}})},{root:$("tt-feed"),threshold:.6});
-    document.querySelectorAll("#tt-feed video").forEach(function(v){TT.obs.observe(v)});
+    TT.obs=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(v.tagName!=="VIDEO"){ttkVis(v,e.isIntersecting&&S.tab==="tt");return}if(e.isIntersecting&&S.tab==="tt"){ttPlay(v)}else{v.pause();try{v.currentTime=0}catch(x){}}})},{root:$("tt-feed"),threshold:.6});
+    document.querySelectorAll("#tt-feed video,#tt-feed .ttk").forEach(function(v){TT.obs.observe(v)});
     if(TT.vobs)TT.vobs.disconnect();
     TT.vobs=new IntersectionObserver(function(es){es.forEach(function(e){var it=e.target;clearTimeout(it._vt);if(e.isIntersecting&&S.tab==="tt")it._vt=setTimeout(function(){ttSeen(it.dataset.pid)},1500)})},{root:$("tt-feed"),threshold:.6});
     document.querySelectorAll("#tt-feed .ttitem[data-pid]").forEach(function(it){TT.vobs.observe(it)});
@@ -4289,12 +4302,12 @@ function ttMore(){
   if(f.scrollTop+f.clientHeight*2<f.scrollHeight)return;
   TT.loops++;var wrap=document.createElement("div");wrap.innerHTML=TT.view.map(function(p){return ttItem(p,TT.hot[p.id])}).join("");
   var items=[].slice.call(wrap.children);items.forEach(function(it){f.appendChild(it)});
-  items.forEach(function(it){var v=it.querySelector("video");if(v&&TT.obs)TT.obs.observe(v);if(TT.vobs)TT.vobs.observe(it)});ttLazy(items.map(function(it){return it.querySelector(".ttmedia[data-mp]")}).filter(Boolean));
+  items.forEach(function(it){var v=it.querySelector("video,.ttk");if(v&&TT.obs)TT.obs.observe(v);if(TT.vobs)TT.vobs.observe(it)});ttLazy(items.map(function(it){return it.querySelector(".ttmedia[data-mp]")}).filter(Boolean));
   TT.view.forEach(ttPaint);
 }
 $("tt-feed").addEventListener("scroll",function(){clearTimeout(TT._mt);TT._mt=setTimeout(ttMore,80)},{passive:true});
 function ttVisible(){var f=$("tt-feed"),r=f.getBoundingClientRect(),best=null;f.querySelectorAll("video").forEach(function(v){var b=v.getBoundingClientRect();if(b.top<r.top+r.height/2&&b.bottom>r.top+r.height/2)best=v});return best}
-function ttMuteIcons(){document.querySelectorAll("[data-ttmute]").forEach(function(x){x.innerHTML=ico(TT.muted?"mute":"vol")})}
+function ttMuteIcons(){ttkMute();document.querySelectorAll("[data-ttmute]").forEach(function(x){x.innerHTML=ico(TT.muted?"mute":"vol")})}
 /* เล่นแบบมีเสียง ถ้าเบราว์เซอร์ไม่ยอมให้เล่นมีเสียงเอง จะเล่นแบบปิดเสียงก่อน แล้วแตะจอครั้งแรกเพื่อเปิดเสียง */
 /* ภาพดำล้วน = เบราว์เซอร์ถอดรหัสภาพไม่ได้ (มักเป็นไฟล์ HEVC) */
 function ttIsBlack(v){try{var c=document.createElement("canvas");c.width=24;c.height=24;var g=c.getContext("2d");g.drawImage(v,0,0,24,24);var d=g.getImageData(0,0,24,24).data,m=0;for(var i=0;i<d.length;i+=4)m=Math.max(m,d[i],d[i+1],d[i+2]);return m<12}catch(e){return false}}
@@ -4358,6 +4371,7 @@ $("tt-feed").addEventListener("click",function(ev){
     var id=item.dataset.pid;if(!TT.liked[id])ttLike(id,item.querySelector("[data-ttlike]"));
     item.insertAdjacentHTML("beforeend",'<div class="ttbig">'+ico("heart")+'</div>');setTimeout(function(){var h=item.querySelector(".ttbig");if(h)h.remove()},800);return}
   item._last=now;
+  if(v.classList.contains("ttk")){if(TT.autoMuted){ttUnmute();ttkCmd(v,"play");return}item._t=setTimeout(function(){var o=item.querySelector(".ttpause");if(o)o.remove();if(v._st===1){ttkCmd(v,"pause");item.insertAdjacentHTML("beforeend",'<div class="ttpause">'+ico("playf")+'</div>')}else ttkCmd(v,"play")},280);return}
   if(v.tagName==="VIDEO"&&TT.autoMuted){ttUnmute();if(v.paused)ttPlay(v);return}
   if(v.tagName==="VIDEO")item._t=setTimeout(function(){                             /* แตะครั้งเดียว = หยุด/เล่น */
     var old=item.querySelector(".ttpause");if(old)old.remove();
@@ -4366,7 +4380,7 @@ $("tt-feed").addEventListener("click",function(ev){
 });
 $("tt-feed").addEventListener("play",function(ev){var p=ev.target.closest(".ttitem");var o=p&&p.querySelector(".ttpause");if(o)o.remove()},true);
 /* โพสต์ใหม่ */
-function ttReset(){TT.fx="";$("tp-fx").hidden=true;TT.conv=false;TT.edit=null;TT.file=null;TT.kind=null;TT.thumb=null;$("tp-prev").innerHTML='<span class="sub">ยังไม่ได้เลือกไฟล์</span>';$("tp-cap").value="";ttProdList(null);$("tp-submit").disabled=false;$("tp-submit").textContent="โพสต์";$("tp-head").textContent="โพสต์ลงติ่งต๊อง";$("tp-filelbl").textContent="เลือกวิดีโอหรือรูป"}
+function ttReset(){TT.fx="";TT.lk=null;$("tp-link").value="";$("tp-linkgo").disabled=false;$("tp-linkgo").textContent="ใช้ลิงก์";$("tp-fx").hidden=true;TT.conv=false;TT.edit=null;TT.file=null;TT.kind=null;TT.thumb=null;$("tp-prev").innerHTML='<span class="sub">ยังไม่ได้เลือกไฟล์</span>';$("tp-cap").value="";ttProdList(null);$("tp-submit").disabled=false;$("tp-submit").textContent="โพสต์";$("tp-head").textContent="โพสต์ลงติ่งต๊อง";$("tp-filelbl").textContent="เลือกวิดีโอหรือรูป"}
 /* รายการสินค้าที่ปักได้ (สินค้าที่วางขายอยู่ ของตัวเองขึ้นก่อน) */
 async function ttProdList(keep){
   var sel=$("tp-prod");sel.innerHTML='<option value="">— ไม่ปักตะกร้า —</option>';sel.value="";
@@ -4382,18 +4396,28 @@ async function ttProdList(keep){
 function ttEditOpen(id){
   var p=ttPost(id);if(!p)return;ttReset();TT.edit=p;
   var url=TT.urls[p.media_path]||"";
-  $("tp-prev").innerHTML=p.media_type==="video"?'<video src="'+esc(url)+'" controls playsinline muted></video>':'<img alt="" src="'+esc(url)+'">';
+  $("tp-prev").innerHTML=p.media_type==="tiktok"?ttkPrev(ttkId(p)):p.media_type==="video"?'<video src="'+esc(url)+'" controls playsinline muted></video>':'<img alt="" src="'+esc(url)+'">';
   TT.fx=p.filter||"";TT.thumb=okImg(p.thumb)||(p.media_type==="image"?url:null);ttFxDraw();
   $("tp-cap").value=p.caption||"";ttProdList(p.product_id);$("tp-head").textContent="แก้ไขโพสต์";$("tp-submit").textContent="บันทึกการแก้ไข";$("tp-filelbl").textContent="เปลี่ยนวิดีโอหรือรูป (ไม่บังคับ)";
   openModal("m-ttpost");
 }
+function ttkPrev(id){return '<iframe class="ttkprev" title="TikTok" src="'+ttkSrc(id,0)+'" allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>'}
+async function ttkUse(){var raw=$("tp-link").value||"",m=raw.match(/https?:\/\/[^\s]+/),u=m?m[0].replace(/^http:/,"https:"):"",b=$("tp-linkgo");
+  if(!/^https:\/\/((www|m|vt|vm)\.)?tiktok\.com\//.test(u)){toast("วางลิงก์จาก TikTok (กดแชร์ → คัดลอกลิงก์)");return false}
+  var d=u.match(/\/(?:video|photo|v)\/(\d{8,25})/);b.disabled=true;b.textContent="กำลังตรวจ...";
+  try{var r=null;try{var rq=await q(db.rpc("tt_link_start",{p_url:u.split("?")[0]}));for(var i=0;i<14;i++){await new Promise(function(z){setTimeout(z,700)});r=await q(db.rpc("tt_link_result",{p_req:rq}));if(!r.wait)break}}catch(e){if(!d)throw e}
+    var id=(r&&r.id)||(d&&d[1]);if(!id)throw new Error("เปิดลิงก์นี้ไม่ได้ คลิปอาจเป็นส่วนตัวหรือถูกลบ");
+    TT.lk={id:id};TT.file=null;TT.thumb=null;TT.conv=false;TT.fx="";$("tp-fx").hidden=true;$("tp-prev").innerHTML=ttkPrev(id);if(r&&!$("tp-cap").value.trim()&&(r.title||r.by))$("tp-cap").value=((r.title||"")+(r.by?" (TikTok: "+r.by+")":"")).trim().slice(0,500);return true}
+  catch(e){toast(thErr(e));return false}finally{b.disabled=false;b.textContent="ใช้ลิงก์"}}
+$("tp-linkgo").addEventListener("click",ttkUse);
+$("tp-link").addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();ttkUse()}});
 function videoThumb(url){return new Promise(function(res){var v=document.createElement("video");v.muted=true;v.playsInline=true;v.preload="auto";v.src=url;
   var done=false,fin=function(x){if(!done){done=true;res(x)}};setTimeout(function(){fin({thumb:null,dur:v.duration||0})},6000);
   v.onloadedmetadata=function(){try{v.currentTime=Math.min(.5,(v.duration||1)/2)}catch(e){fin({thumb:null,dur:v.duration})}};
   v.onseeked=function(){try{var k=Math.min(1,360/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement("canvas");c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);c.getContext("2d").drawImage(v,0,0,c.width,c.height);fin({thumb:c.toDataURL("image/jpeg",.7),dur:v.duration})}catch(e){fin({thumb:null,dur:v.duration})}};
   v.onerror=function(){fin({thumb:null,dur:0,bad:true})}})}
 $("tp-file").addEventListener("change",async function(ev){
-  var f=ev.target.files[0];ev.target.value="";if(!f)return;
+  var f=ev.target.files[0];ev.target.value="";if(!f)return;TT.lk=null;$("tp-link").value="";
   var isV=/^video\//.test(f.type)||/\.(mp4|mov|webm|m4v)$/i.test(f.name),isI=/^image\//.test(f.type);
   if(!isV&&!isI){toast("เลือกได้เฉพาะวิดีโอหรือรูป");return}
   if(isV&&f.size>300*1024*1024){toast("วิดีโอใหญ่เกินไป ลองตัดให้สั้นลง");return}
@@ -4448,9 +4472,14 @@ function convertVideo(f,onp){return new Promise(function(res,rej){
 function toBlob(src,max,q){return new Promise(function(res,rej){var img=new Image();img.onload=function(){var k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);c.toBlob(function(b){b?res(b):rej(new Error("แปลงรูปไม่สำเร็จ"))},"image/jpeg",q)};img.onerror=rej;img.src=src})}
 $("ttform").addEventListener("submit",async function(ev){
   ev.preventDefault();
+  if(!TT.file&&!TT.lk&&$("tp-link").value.trim()&&!(await ttkUse()))return;
+  if(TT.lk){var lb=$("tp-submit"),row={media_type:"tiktok",media_path:S.uid+"/tiktok/"+TT.lk.id,thumb:null,caption:$("tp-cap").value.trim(),product_id:$("tp-prod").value||null,filter:""};lb.disabled=true;
+    try{if(TT.edit){var od=TT.edit.media_path,wt=TT.edit.media_type;await q(db.from("posts").update(row).eq("id",TT.edit.id));if(wt!=="tiktok"){await db.storage.from("tingtong").remove([od]);delete TT.urls[od];ttMediaDrop(od)}toast("บันทึกการแก้ไขแล้ว")}
+      else{await q(db.from("posts").insert(Object.assign({author_id:S.me.id},row)));toast("โพสต์แล้ว");TT.mode="all"}
+      closeModal("m-ttpost");ttReset();refresh();$("tt-feed").scrollTop=0}catch(e){toast(thErr(e));lb.disabled=false}return}
   if(TT.edit&&!TT.file){var ep=TT.edit,cap=$("tp-cap").value.trim(),pid=$("tp-prod").value||null;$("tp-submit").disabled=true;
     var fx=TT.fx||"";act(function(){return q(db.from("posts").update({caption:cap,product_id:pid,filter:fx}).eq("id",ep.id))},"บันทึกการแก้ไขแล้ว").then(function(ok){$("tp-submit").disabled=false;if(ok){ep.caption=cap;ep.product_id=pid;ep.filter=fx;closeModal("m-ttpost");ttReset();refresh()}});return}
-  if(!TT.file){toast("เลือกวิดีโอหรือรูปก่อน");return}
+  if(!TT.file){toast("เลือกวิดีโอ รูป หรือวางลิงก์ TikTok ก่อน");return}
   var btn=$("tp-submit");btn.disabled=true;btn.textContent="กำลังอัปโหลด...";
   var f=TT.file,isV=TT.kind==="video",blob=f,type=f.type,ext;
   try{
@@ -7345,6 +7374,60 @@ function fmPaveCv(k){FM3.pvc=FM3.pvc||{};if(FM3.pvc[k])return FM3.pvc[k];var N=1
   x.strokeStyle="rgba(0,0,0,.22)";x.lineWidth=3;x.strokeRect(1.5,1.5,N-3,N-3);FM3.pvc[k]=c;return c}
 function fmPaveImg(k){FM3.pvi=FM3.pvi||{};return FM3.pvi[k]||(FM3.pvi[k]=fmPaveCv(k).toDataURL())}
 function fm3Pave(g,k){FM3.pvm=FM3.pvm||{};var m=FM3.pvm[k];if(!m){var t=new THREE.CanvasTexture(fmPaveCv(k));t.anisotropy=4;m=FM3.pvm[k]=new THREE.MeshLambertMaterial({map:t})}var ms=new THREE.Mesh(new THREE.BoxGeometry(1.98,.06,1.98),m);ms.position.y=.035;ms.receiveShadow=true;g.add(ms);g.userData.pave=1;return g}
+/* ---- 509: 🏰 ปราสาทใหม่ — กำแพงหิน เชิงเทิน หอคอยหลังคากระเบื้อง หน้าต่างไฟ ธงปลิว สวนรอบฐาน (รวมชิ้นตามวัสดุ ใช้รูปทรงร่วมกันทุกหลัง) ---- */
+function fm3CastleGeo(){if(FM3.castG)return FM3.castG;var B={},V=THREE,M4=new V.Matrix4(),Q=new V.Quaternion(),E=new V.Euler(),O1=new V.Vector3(1,1,1);
+  var add=function(mt,ge,x,y,z,ry,rx,rz){var g=ge.index?ge.toNonIndexed():ge.clone();E.set(rx||0,ry||0,rz||0,"YXZ");Q.setFromEuler(E);M4.compose(new V.Vector3(x,y,z),Q,O1);g.applyMatrix4(M4);(B[mt]=B[mt]||[]).push(g)};
+  var uvS=function(g,a,b){var u=g.attributes.uv;for(var i=0;i<u.count;i++)u.setXY(i,u.getX(i)*a,u.getY(i)*b);return g},S=1.05;
+  var box=function(mt,w,h,d,x,y,z,ry,rx,rz){add(mt,twUV(new V.BoxGeometry(w,h,d).toNonIndexed(),S),x,y,z,ry,rx,rz)},
+    cyl=function(mt,r1,r2,h,x,y,z,n){n=n||20;add(mt,uvS(new V.CylinderGeometry(r1,r2,h,n),Math.max(1,Math.round(r2*6.28*S)),h*S),x,y,z)};
+  /* หลังคายอดแหลมปลายบาน + ยอดทอง + ธง */
+  var spire=function(mt,r,h,x,y,z,flag,fc){var P=[[r*1.02,-.03],[r*1.24,-.05],[r*1.22,0],[r*.98,h*.1],[r*.66,h*.33],[r*.36,h*.62],[r*.13,h*.88],[0.012,h]].map(function(p){return new V.Vector2(p[0],p[1])});
+    add(mt,uvS(new V.LatheGeometry(P,20),Math.max(2,Math.round(r*9)),Math.max(1.2,h*1.7)),x,y,z);add("trim",new V.TorusGeometry(r*1.22,.014,6,24),x,y-.025,z,0,Math.PI/2);
+    add("gold",new V.SphereGeometry(.034,10,8),x,y+h+.01,z);add("gold",new V.CylinderGeometry(.008,.011,flag?.36:.13,6),x,y+h+(flag?.18:.07),z);
+    if(flag){add("gold",new V.SphereGeometry(.018,8,6),x,y+h+.37,z);var f=new V.PlaneGeometry(.32,.16,8,2),p=f.attributes.position;for(var i=0;i<p.count;i++){var u=(p.getX(i)+.16)/.32;p.setXY(i,u*.32,p.getY(i)*(1-u*.8))}add(fc||"flag",f,x+.008,y+h+.27,z,-.35)}};
+  /* เชิงเทินรอบหอกลม */
+  var crown=function(r,x,y,z,n){cyl("trimS",r*1.17,r*.98,.09,x,y,z);cyl("wall",r*1.17,r*1.17,.07,x,y+.08,z);for(var i=0;i<n;i++){var a=i/n*Math.PI*2;box("wall",.075,.085,.05,x+Math.sin(a)*r*1.1,y+.155,z+Math.cos(a)*r*1.1,a)}};
+  /* หน้าต่างโค้ง มีกรอบ */
+  var win=function(x,y,z,ry,w,h,sill){var s=new V.Shape(),hw=w/2,hh=h-hw;s.moveTo(-hw,0);s.lineTo(hw,0);s.lineTo(hw,hh);s.absarc(0,hh,hw,0,Math.PI,false);s.lineTo(-hw,0);var f=new V.Shape(),k=.022;f.moveTo(-hw-k,-k);f.lineTo(hw+k,-k);f.lineTo(hw+k,hh);f.absarc(0,hh,hw+k,0,Math.PI,false);f.lineTo(-hw-k,-k);
+    var ex=function(d){return {depth:d,bevelEnabled:false,curveSegments:10}},sx=Math.sin(ry),cz=Math.cos(ry);add("trim",new V.ExtrudeGeometry(f,ex(.02)),x-sx*.008,y,z-cz*.008,ry);add("glow",new V.ExtrudeGeometry(s,ex(.02)),x-sx*.002,y,z-cz*.002,ry);
+    box("dark",.01,h*.92,.008,x+sx*.02,y+h*.46,z+cz*.02,ry);box("dark",w,.01,.008,x+sx*.02,y+hh*.62,z+cz*.02,ry);if(sill){box("wood",w+.09,.045,.06,x+sx*.04,y-.04,z+cz*.04,ry);for(var i=0;i<4;i++){var o=(i-1.5)*(w+.04)/4;add(["rose","rose2","leaf","rose"][i],new V.IcosahedronGeometry(.026,0),x+sx*.05+cz*o,y-.005,z+cz*.05-sx*o,i)}}};
+  var tower=function(r,h,x,z,rh,mt,flag,n){cyl("trimS",r*1.12,r*1.22,.14,x,.13,z);cyl("wall",r*.96,r*1.04,h,x,.06+h/2,z);cyl("trim",r*1.03,r*1.03,.035,x,.06+h*.55,z);crown(r,x,.06+h,z,n||10);cyl("wall",r*.86,r*.86,.2,x,.06+h+.12,z);spire(mt,r*.92,rh,x,.06+h+.24,z,flag)};
+  /* ฐานหิน + บันได + ทางเดิน */
+  cyl("cob",1.42,1.5,.07,0,.035,0,36);cyl("lawn",1.3,1.3,.02,0,.075,0,36);
+  box("cob",.44,.03,.75,0,.085,1.12);[0,1,2].forEach(function(i){box("trimS",.62-i*.05,.045,.12,0,.1+i*.04,1.0-i*.09)});
+  /* กำแพงรอบ */
+  var W=.86,D=.7,H=.72,wall=function(len,x,z,ry){box("wall",len,H,.13,x,H/2+.06,z,ry);box("trim",len,.03,.16,x,H+.07,z,ry);var n=Math.floor(len/.15);for(var i=0;i<n;i++){var o=(i-(n-1)/2)*.15;box("wall",.085,.1,.13,x+Math.cos(ry)*o,H+.13,z-Math.sin(ry)*o,ry)}};
+  wall(W*2,0,-D,0);wall(D*2,-W,0,Math.PI/2);wall(D*2,W,0,Math.PI/2);wall(.5,-.6,D,0);wall(.5,.6,D,0);
+  /* หอมุม 4 ต้น สูงไม่เท่ากัน */
+  tower(.235,1.02,-W,D,.72,"roof",0);tower(.235,1.02,W,D,.72,"roof",0);tower(.25,1.42,-W,-D,.86,"roof",1);tower(.25,1.24,W,-D,.8,"roof",1);
+  [[-W,D],[W,D]].forEach(function(p){win(p[0],.74,p[1]+.232,0,.085,.19);win(p[0]+(p[0]<0?-.232:.232),.55,p[1],p[0]<0?-Math.PI/2:Math.PI/2,.08,.17)});[[-W,-D,1.02],[W,-D,.86]].forEach(function(p){win(p[0],p[2],p[1]+.246,0,.085,.19);win(p[0]+(p[0]<0?-.246:.246),p[2],p[1],p[0]<0?-Math.PI/2:Math.PI/2,.085,.19);win(p[0],p[2],p[1]-.246,Math.PI,.085,.19)});
+  /* ป้อมประตู */
+  var gz=D+.06;box("wall",.62,.95,.3,0,.535,gz);box("trim",.68,.04,.35,0,1.02,gz);for(var i=0;i<5;i++)box("wall",.085,.1,.07,(i-2)*.14,1.085,gz+.135);
+  [-.33,.33].forEach(function(x){cyl("trimS",.12,.14,.12,x,.12,gz+.13);cyl("wall",.105,.112,1.12,x,.62,gz+.13);cyl("trimS",.135,.105,.06,x,1.19,gz+.13);spire("roof2",.125,.4,x,1.24,gz+.13,0);win(x,.8,gz+.236,0,.05,.13)});
+  (function(){var s=new V.Shape(),hw=.155,hh=.32;s.moveTo(-hw,0);s.lineTo(hw,0);s.lineTo(hw,hh);s.absarc(0,hh,hw,0,Math.PI,false);s.lineTo(-hw,0);var f=new V.Shape(),k=.045;f.moveTo(-hw-k,0);f.lineTo(hw+k,0);f.lineTo(hw+k,hh);f.absarc(0,hh,hw+k,0,Math.PI,false);f.lineTo(-hw-k,0);
+    add("trimS",new V.ExtrudeGeometry(f,{depth:.05,bevelEnabled:false}),0,.2,gz+.13);var dg=new V.ExtrudeGeometry(s,{depth:.03,bevelEnabled:false}).toNonIndexed();dg.computeVertexNormals();add("wood",twUV(dg,2.4),0,.2,gz+.155);box("dark",.012,.44,.01,0,.42,gz+.189);[.32,.5].forEach(function(y){box("dark",.29,.022,.01,0,y,gz+.189)});[-.035,.035].forEach(function(x){add("gold",new V.TorusGeometry(.018,.005,5,10),x,.4,gz+.196)});
+    add("gold",new V.CylinderGeometry(.055,.055,.02,6),0,.78,gz+.158,0,Math.PI/2);add("flag",new V.CylinderGeometry(.036,.036,.026,6),0,.78,gz+.162,0,Math.PI/2)})();
+  /* ผ้าแขวน + โคมไฟหน้าประตู */
+  [-.6,.6].forEach(function(x){var s=new V.Shape();s.moveTo(-.07,0);s.lineTo(.07,0);s.lineTo(.07,-.34);s.lineTo(0,-.42);s.lineTo(-.07,-.34);add("ban",new V.ExtrudeGeometry(s,{depth:.012,bevelEnabled:false}),x,.7,D+.07);box("gold",.17,.018,.02,x,.705,D+.08);add("gold",new V.OctahedronGeometry(.032,0),x,.52,D+.085)});
+  [-.3,.3].forEach(function(x){cyl("dark",.012,.016,.3,x,.23,1.22,8);add("lamp",new V.SphereGeometry(.04,10,8),x,.41,1.22);add("dark",new V.ConeGeometry(.05,.05,8),x,.46,1.22)});
+  /* ตัวปราสาทกลาง */
+  box("wall",.92,1.3,.72,0,.71,-.14);box("trim",.98,.045,.78,0,1.0,-.14);box("trimS",1.0,.06,.8,0,1.37,-.14);
+  (function(){var s=new V.Shape();s.moveTo(-.52,0);s.lineTo(.52,0);s.lineTo(0,.56);s.lineTo(-.52,0);var g=new V.ExtrudeGeometry(s,{depth:.7,bevelEnabled:false}).toNonIndexed();add("wall",twUV(g,S),0,1.39,-.49);var L=Math.hypot(.56,.6);[-1,1].forEach(function(sd){var r=new V.BoxGeometry(L+.06,.045,.86).toNonIndexed();add("roof2",twUV(r,1.25,1),sd*.285,1.69,-.14,0,0,-sd*Math.atan2(.6,.56))});box("gold",.03,.03,.88,0,2.0,-.14)})();
+  add("trim",new V.TorusGeometry(.105,.02,8,24),0,1.6,.222);add("glow",new V.CylinderGeometry(.1,.1,.02,24),0,1.6,.216,0,Math.PI/2);for(var a=0;a<4;a++)box("dark",.2,.008,.008,0,1.6,.23,0,0,a*Math.PI/4);
+  [-.27,0,.27].forEach(function(x){win(x,1.06,.222,0,.1,.22,1)});[-.25,.0,.25].forEach(function(z){[1,-1].forEach(function(sd){win(sd*.462,1.06,-.14+z,sd*Math.PI/2,.09,.21)})});[-.25,.25].forEach(function(x){win(x,1.06,-.502,Math.PI,.1,.22)});
+  /* หอสูงหลังปราสาท + หอเล็กเกาะข้าง */
+  cyl("wall",.225,.24,1.55,0,1.75,-.42);cyl("trim",.245,.245,.035,0,2.12,-.42);crown(.235,0,2.52,-.42,12);cyl("wall",.19,.19,.3,0,2.76,-.42);spire("roof",.215,1.0,0,2.92,-.42,1,"flag2");for(a=0;a<4;a++){var an=a*Math.PI/2;win(Math.sin(an)*.226,2.2,-.42+Math.cos(an)*.226,an,.085,.2);win(Math.sin(an)*.186,2.68,-.42+Math.cos(an)*.186,an,.06,.13)}
+  [[-.5,.16,1.5,.5],[.5,.16,1.72,.6]].forEach(function(p){add("trimS",new V.ConeGeometry(.12,.26,14),p[0],p[2]-.5,p[1],0,Math.PI);cyl("wall",.115,.115,.5,p[0],p[2]-.13,p[1],14);cyl("trim",.13,.13,.03,p[0],p[2]+.12,p[1],14);spire("roof",.125,p[3],p[0],p[2]+.16,p[1],0);win(p[0],p[2]-.12,p[1]+.112,0,.05,.13)});
+  /* ไม้เลื้อย + พุ่มไม้ + ดอกไม้ */
+  var rd=twRng(77),bl=function(mt,r,x,y,z){add(mt,new V.IcosahedronGeometry(r,1),x,y,z,rd()*3)};
+  for(i=0;i<34;i++){var q=rd();bl(q<.5?"leaf":"leaf2",.03+rd()*.025,-W-.2-rd()*.04+rd()*.08,.1+rd()*rd()*.95,D+.12-rd()*.3)}for(i=0;i<26;i++)bl(rd()<.5?"leaf":"leaf2",.03+rd()*.022,W+.07+rd()*.02,.1+rd()*rd()*.62,-.42+rd()*.6);
+  for(i=0;i<30;i++){var an2=i/30*Math.PI*2+.1;if(Math.abs(Math.atan2(Math.sin(an2-Math.PI/2),Math.cos(an2-Math.PI/2)))<.3)continue;var rr=1.24+rd()*.04;bl(i%2?"leaf":"leaf2",.075+rd()*.03,Math.cos(an2)*rr,.12,Math.sin(an2)*rr);if(i%2)for(var j=0;j<3;j++)add(["rose","rose2","gold"][(i+j)%3],new V.IcosahedronGeometry(.02,0),Math.cos(an2)*(rr+.05)+rd()*.08-.04,.19+rd()*.02,Math.sin(an2)*(rr+.05)+rd()*.08-.04)}
+  var out={};Object.keys(B).forEach(function(k){var L=B[k],n=0;L.forEach(function(g){n+=g.attributes.position.count});var P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2),o=0;L.forEach(function(g){P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);if(g.attributes.uv)U.set(g.attributes.uv.array,o*2);o+=g.attributes.position.count});var G=new V.BufferGeometry();G.setAttribute("position",new V.BufferAttribute(P,3));G.setAttribute("normal",new V.BufferAttribute(N,3));G.setAttribute("uv",new V.BufferAttribute(U,2));G.computeBoundingSphere();out[k]=G});
+  return FM3.castG=out}
+function fm3CastleMat(k){var C=FM3.castM=FM3.castM||{};if(C[k])return C[k];var L=function(o){return new THREE.MeshLambertMaterial(o)},T={wall:["stone",0xf4ead9],trimS:["stone",0xcdbfae],cob:["cobble",0xc9bda8],roof:["roof",0x3f74d8],roof2:["roof",0x7a56c4],wood:["wood",0x9a5f33]}[k],m;
+  if(T)m=L({color:T[1],map:twTex(T[0])});else if(k==="flag"||k==="flag2"){m=L({color:k==="flag"?0xe0355a:0xf5b820,side:THREE.DoubleSide});m.onBeforeCompile=function(s){s.uniforms.uW=FWIND.u;s.vertexShader="uniform float uW;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\ntransformed.z+=sin(uW*5.0-uv2w.x*7.0)*.045*uv2w.x;transformed.y+=sin(uW*4.0-uv2w.x*5.0)*.012*uv2w.x;").replace("void main() {","attribute vec2 uv2w;\nvoid main() {")}}
+  else m=L({trim:{color:0xfffaf0},gold:{color:0xf2b632,emissive:0x6b4300},dark:{color:0x3a2a22},glow:{color:0xffd98a,emissive:0xffa733,emissiveIntensity:.75},lamp:{color:0xfff0b8,emissive:0xffc24d},lawn:{color:0x6fb04a},leaf:{color:0x3f8a3a,flatShading:true},leaf2:{color:0x62a845,flatShading:true},rose:{color:0xf26d9c},rose2:{color:0xfff2f6},ban:{color:0xb3264d}}[k]);return C[k]=m}
+function fm3Castle(g){var G=fm3CastleGeo();Object.keys(G).forEach(function(k){var ge=G[k];if(/^flag/.test(k)&&!ge.attributes.uv2w)ge.setAttribute("uv2w",ge.attributes.uv);var m=new THREE.Mesh(ge,fm3CastleMat(k));m.receiveShadow=!/^(glow|lamp|flag)/.test(k);m.castShadow=/^(wall|roof|roof2|trimS|leaf)$/.test(k);g.add(m)});g.scale.setScalar(.8);return g}
 function fm3Decor(k){var g=new THREE.Group();if(FPAVE[k])return fm3Pave(g,k);if(/^h_/.test(k)&&(FM.cat.decor[k]||{}).house)return fm3AnimHouse(g,k);
   switch(k){
   case "tree":fm3Tree(g,0,0,.8,"round");break;
@@ -7363,7 +7446,7 @@ function fm3Decor(k){var g=new THREE.Group();if(FPAVE[k])return fm3Pave(g,k);if(
   case "tent":var tn=fm3Mesh(new THREE.ConeGeometry(.8,1.3,4),0xfb923c,0,.65,0,g);tn.rotation.y=Math.PI/4;var bl=fm3Mesh(new THREE.CylinderGeometry(.55,.55,.04,24),0xef4444,.9,.03,.3,g);bl.scale.z=.7;break;
   case "ferris":[1,-1].forEach(function(sd){var a=fm3Mesh(new THREE.CylinderGeometry(.05,.05,2.2,8),0x64748b,.45*sd,1.05,0,g);a.rotation.z=.4*sd});var wh=new THREE.Group();wh.position.set(0,2,0);g.add(wh);wh.userData.wheel=1;
     var rim=fm3Mesh(new THREE.TorusGeometry(1,.05,10,40),0xe11d48,0,0,0,wh);for(var c3=0;c3<8;c3++){var an=c3*Math.PI/4,sp=fm3Mesh(new THREE.CylinderGeometry(.02,.02,1,6),0x94a3b8,Math.cos(an)*.5,Math.sin(an)*.5,0,wh,false);sp.rotation.z=an+Math.PI/2;fm3Mesh(new THREE.SphereGeometry(.13,12,10),[0xef4444,0xf59e0b,0x22c55e,0x3b82f6][c3%4],Math.cos(an),Math.sin(an),0,wh)}break;
-  case "castle":fm3Box(g,1.6,.9,1.2,0xe2e8f0,0,.45,0);[[-.8,-.6],[.8,-.6],[-.8,.6],[.8,.6]].forEach(function(p){fm3Mesh(new THREE.CylinderGeometry(.25,.25,1.4,18),0xf1f5f9,p[0],.7,p[1],g);fm3Mesh(new THREE.ConeGeometry(.32,.6,18),0x3b82f6,p[0],1.7,p[1],g)});fm3Mesh(new THREE.CylinderGeometry(.35,.35,1.6,20),0xf8fafc,0,.8,0,g);fm3Mesh(new THREE.ConeGeometry(.45,.8,20),0x1d4ed8,0,2,0,g);break;
+  case "castle":fm3Castle(g);break;
   default:var sp2=fm3Emoji((FM.cat.decor[k]||{}).e||"🎁",1.2);sp2.position.y=.6;g.add(sp2)}
   return g}
 /* ---------- สร้างฉากคงที่ (ครั้งเดียว) ---------- */
@@ -8063,7 +8146,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="508";
+var APPV="509";
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";verLoad()});document.body.appendChild(b)}
 /* 502: เช็กจากไฟล์เล็ก ver.txt ตั้งแต่เปิดแอป — ถ้ามือถือหยิบหน้าเก่าที่จำไว้ขึ้นมา ให้โหลดตัวใหม่เองทันที (ครั้งเดียวต่อเวอร์ชัน และไม่ทำถ้ากำลังพิมพ์/ใช้งานไปแล้ว) */
 var VER0=Date.now(),VERT=0;["pointerdown","keydown"].forEach(function(n){window.addEventListener(n,function(){VERT=1},{once:true,capture:true})});
