@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" id="m-vp" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#12284c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1074,7 +1074,7 @@ body:not(.tt-full) .mepill{background:var(--surface);color:var(--ink);border-col
 @media (prefers-reduced-motion:reduce){.fsvg .fsea,.fsvg .fcrop.rdy,.fsvg .fbub,.fsvg .fwalk,.fsvg .fcloud,.fsvg .fduck{animation:none}}
 
 /* ===== ฟาร์มเต็มจอ ===== */
-body.farm-full{overflow:hidden}
+body.farm-full{overflow:hidden;touch-action:none}
 body.farm-full #v-farm{position:fixed;inset:0;z-index:8;margin:0;padding:0;max-width:none;background:#3f8a25}
 body.farm-full .marquee,body.farm-full #nt-ask{display:none!important}
 .fgame{position:relative;width:100%;height:100%}
@@ -8198,7 +8198,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="518";document.querySelectorAll(".appv").forEach(function(e){e.textContent="v"+APPV});
+var APPV="519";document.querySelectorAll(".appv").forEach(function(e){e.textContent="v"+APPV});
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";verLoad()});document.body.appendChild(b)}
 /* 502: เช็กจากไฟล์เล็ก ver.txt ตั้งแต่เปิดแอป — ถ้ามือถือหยิบหน้าเก่าที่จำไว้ขึ้นมา ให้โหลดตัวใหม่เองทันที (ครั้งเดียวต่อเวอร์ชัน และไม่ทำถ้ากำลังพิมพ์/ใช้งานไปแล้ว) */
 var VER0=Date.now(),VERT=0;["pointerdown","keydown"].forEach(function(n){window.addEventListener(n,function(){VERT=1},{once:true,capture:true})});
@@ -8442,7 +8442,7 @@ function fmDockFit(){var d=document.querySelector("#v-farm .fdock");if(!d||!d.ch
 setInterval(function(){if(S.tab==="farm"&&!document.hidden)fmDockFit()},400);window.addEventListener("resize",function(){setTimeout(fmDockFit,60)});
 function fmLayout(){FM.vsz=null;var v=$("v-farm"),W=window.innerWidth,H=window.innerHeight,rot=S.tab==="farm"&&fmIsTouch()&&H>W&&!FM3.on;
   FM.rot=rot;document.body.classList.toggle("farm-rot",rot);document.body.classList.toggle("farm-3d",!!FM3.on);
-  if(rot){v.style.width=H+"px";v.style.height=W+"px"}else{v.style.width="";v.style.height=""}
+  if(rot){v.style.width=H+"px";v.style.height=W+"px"}else if(!vpFix.on){v.style.width="";v.style.height=""}
   var g=v.querySelector(".fgame");if(g)g.classList.toggle("fland",rot||W>H)}
 /* ขนาดกรอบฟาร์ม: จำไว้ ไม่อ่านจาก DOM ทุกครั้งที่ลากนิ้ว (การอ่าน clientWidth บังคับเบราว์เซอร์คำนวณหน้าใหม่ = กระตุก) */
 function fmView(){var w=$("fm-win");if(!w)return null;var c=FM.vsz;if(!c||c.w!==w||!c.cw||!c.ch){c=FM.vsz={w:w,cw:w.clientWidth,ch:w.clientHeight}}return c}
@@ -8504,7 +8504,18 @@ function fmLockLand(){var de=document.documentElement,go=function(){return scree
   var p=go().catch(function(){return document.fullscreenElement||!de.requestFullscreen?Promise.reject():de.requestFullscreen({navigationUI:"hide"}).then(go)});
   return p.then(function(){setTimeout(function(){fmLayout();if(FM3.on&&FM3.ready)fm3Resize();else fmCam(true)},250)}).catch(function(){})}
 document.addEventListener("fullscreenchange",function(){if(document.body.classList.contains("farm-on")&&document.fullscreenElement&&screen.orientation&&screen.orientation.lock)screen.orientation.lock("landscape").catch(function(){})});
-function fmEnter(on){faMusic(on);document.body.classList.toggle("farm-on",!!on&&fmIsTouch());try{if(on&&fmIsTouch()){fmLockLand()}
+/* 519: iPad/iPhone ซูมหน้าเว็บค้าง (แตะช่องกรอก หรือกดสองนิ้วพร้อมกัน) ทำให้ปุ่มเมนูล้นออกนอกจอ — ในเกมไม่ให้ซูมหน้าเว็บ และถ้าซูมค้างมาให้คืนขนาดเอง */
+var VPI=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
+function vpSet(lock){var m=$("m-vp"),c="width=device-width,initial-scale=1"+(lock?",minimum-scale=1,maximum-scale=1,user-scalable=no":VPI?",maximum-scale=1":"")+",viewport-fit=cover";if(m&&m.content!==c)m.content=c}
+function vpFix(){var V=window.visualViewport,v=$("v-farm");if(!V||!v)return;var on=S.tab==="farm",z=on&&V.scale>1.02&&!document.body.classList.contains("farm-rot");
+  if(z&&!vpFix.t){/* ลองคืนขนาดก่อน */vpSet(false);vpSet(true);vpFix.t=setTimeout(function(){vpFix.t=2;vpFix();vpFix.t=0},450);return}
+  if(z&&vpFix.t!==2)return;
+  if(z){/* คืนไม่ได้: ย่อกรอบเกมให้พอดีส่วนที่เห็น ปุ่มจึงอยู่ในจอครบ */v.style.inset="auto";v.style.left=V.offsetLeft+"px";v.style.top=V.offsetTop+"px";v.style.width=V.width+"px";v.style.height=V.height+"px";vpFix.on=1}
+  else if(vpFix.on){vpFix.on=0;v.style.inset=v.style.left=v.style.top=v.style.width=v.style.height=""}else return;
+  FM.vsz=null;try{if(FM3.on&&FM3.ready)fm3Resize();fmDockFit()}catch(e){}}
+vpSet(false);["gesturestart","gesturechange"].forEach(function(n){document.addEventListener(n,function(e){if(S.tab==="farm")e.preventDefault()},{passive:false})});
+if(window.visualViewport)["resize","scroll"].forEach(function(n){visualViewport.addEventListener(n,function(){clearTimeout(vpFix.d);vpFix.d=setTimeout(vpFix,120)})});
+function fmEnter(on){vpSet(!!on);setTimeout(vpFix,300);faMusic(on);document.body.classList.toggle("farm-on",!!on&&fmIsTouch());try{if(on&&fmIsTouch()){fmLockLand()}
   else if(!on){if(screen.orientation&&screen.orientation.unlock)try{screen.orientation.unlock()}catch(e){}
     document.body.classList.remove("farm-rot");var v=$("v-farm");if(v){v.style.width="";v.style.height=""}}}catch(e){}}
 function fmDecorPos(d){var ok={},used={},out=[],fi=0,FREE=FMAP.free.concat(fmParcelDecorCells(d));FREE.forEach(function(t){ok[t[0]+","+t[1]]=1});var ok0=Object.assign({},ok);
