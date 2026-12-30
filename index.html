@@ -6,9 +6,15 @@
 <meta name="theme-color" content="#12284c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="AOI KPI">
+<meta name="apple-mobile-web-app-title" content="AOI KPI" id="m-title">
 <title>AOI KPI</title>
-<link rel="manifest" href="manifest.json?v=5">
+<link rel="manifest" href="manifest.json?v=5" id="m-man">
+<script>
+/* 518: ผู้เล่นภายนอกที่ติดตั้งแอปจากลิงก์เกม ต้องเปิดมาเจอหน้าเกม ไม่ใช่หน้าพนักงาน */
+window.PLAY0=(function(){var q=location.search,p=/[?&]play\b/.test(q),st=/[?&]staff\b/.test(q),app=false;try{app=!!navigator.standalone||matchMedia("(display-mode: standalone)").matches}catch(e){}
+try{if(st){localStorage.removeItem("aoi-home");p=false}else if(app&&p)localStorage.setItem("aoi-home","play");else if(app&&localStorage.getItem("aoi-home")==="play")p=true}catch(e){}
+if(p){document.getElementById("m-man").href="manifest-play.json?v=1";document.getElementById("m-title").content="AOI Farm";document.title="AOI Farm"}return p})();
+</script>
 <link rel="icon" type="image/png" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600&display=swap">
@@ -1785,6 +1791,7 @@ body.guest nav.tabs,body.guest header.top,body.guest .fkpi2{display:none!importa
 @media(max-width:640px){.rpg-sl{grid-template-columns:1fr}.rpg-st{top:calc(82px + env(safe-area-inset-top,0px))}.rpg-msg{top:calc(156px + env(safe-area-inset-top,0px));max-width:88%}.rpg-seed{left:12px;right:12px;bottom:calc(236px + env(safe-area-inset-bottom,0px))}.rpg-do{right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(208px + env(safe-area-inset-bottom,0px))}.rpg-seed{bottom:calc(272px + env(safe-area-inset-bottom,0px))}}
 .fzoom button.f3btn[data-rpg]::after{content:'ผจญภัย';font:800 13px var(--sans,system-ui);margin-left:5px}.fzoom button.f3btn[data-rpg]{width:auto!important;min-width:104px;height:46px!important;border-radius:23px!important;display:flex!important;align-items:center;justify-content:center;padding:0 12px;color:#fff;font-size:19px!important;background:linear-gradient(#fb923c,#c2410c)!important}
 </style>
+<style>#auth input[type=date],#setup input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;min-height:46px;text-align:left}</style>
 </head>
 <body>
 
@@ -1818,7 +1825,8 @@ body.guest nav.tabs,body.guest header.top,body.guest .fkpi2{display:none!importa
     </form>
     <p class="sub" style="text-align:center;font-size:11.5px"><span class="appv">v380</span></p>
     <p class="sub" id="a-forgot">ลืมรหัสผ่าน: แจ้งผู้ดูแลแผนก/Admin ให้ตั้ง “รหัสชั่วคราว” แล้วเข้าสู่ระบบด้วยรหัสพนักงาน + รหัสชั่วคราว ระบบจะให้ตั้งรหัสผ่านใหม่ทันที (ไม่ต้องสมัครใหม่)</p>
-    <p class="sub" id="g-staff" hidden style="text-align:center"><a href="./" id="g-staffa">พนักงานบริษัท? เข้าสู่ระบบด้วยรหัสพนักงานที่นี่</a></p>
+    <p class="sub" id="g-staff" hidden style="text-align:center"><a href="./?staff" id="g-staffa">พนักงานบริษัท? เข้าสู่ระบบด้วยรหัสพนักงานที่นี่</a></p>
+    <p class="sub" id="g-play" style="text-align:center"><a href="./?play">🎮 ไม่ใช่พนักงาน? เข้าเล่นเกม AOI Farm ที่นี่</a></p>
   </div>
 </div>
 
@@ -8190,7 +8198,7 @@ function glMake(o){glFix();var r=null;if(LITE.on&&o)o.antialias=false;try{r=new 
   if(!r)throw new Error("GL");return r}
 /* อัปเดต 364: วาดใหม่หลังกราฟิกกลับมา (restored) ไม่ใช่ตอนเพิ่งหาย — กันพื้น/กระเบื้องเป็นสีดำหลังสลับแอป */
 /* อัปเดต 365: ตรวจเวอร์ชันใหม่อัตโนมัติ — แท็บที่เปิดค้างไว้จะขึ้นปุ่มให้โหลดใหม่ */
-var APPV="517";
+var APPV="518";document.querySelectorAll(".appv").forEach(function(e){e.textContent="v"+APPV});
 function verBar(){if($("verbar"))return;var b=document.createElement("button");b.type="button";b.id="verbar";b.className="verbar notranslate";b.textContent="🔄 มีเวอร์ชันใหม่ — แตะเพื่อโหลดใหม่";b.addEventListener("click",function(){b.textContent="กำลังโหลด…";verLoad()});document.body.appendChild(b)}
 /* 502: เช็กจากไฟล์เล็ก ver.txt ตั้งแต่เปิดแอป — ถ้ามือถือหยิบหน้าเก่าที่จำไว้ขึ้นมา ให้โหลดตัวใหม่เองทันที (ครั้งเดียวต่อเวอร์ชัน และไม่ทำถ้ากำลังพิมพ์/ใช้งานไปแล้ว) */
 var VER0=Date.now(),VERT=0;["pointerdown","keydown"].forEach(function(n){window.addEventListener(n,function(){VERT=1},{once:true,capture:true})});
@@ -15292,11 +15300,11 @@ $("sh-q").addEventListener("input",function(){if(S.tab==="shop")drawShop()});
 /* ---------- เข้าสู่ระบบ ---------- */
 var mode="in";
 /* อัปเดต 232: ลิงก์เกมสำหรับผู้เล่นภายนอก (?play หรือ /play/) — สมัครด้วยชื่อผู้ใช้ + ชื่อในเกม เล่นได้เฉพาะฟาร์ม/ตกปลา */
-var PLAY=/[?&]play\b/.test(location.search);try{if(/[?&]staff\b/.test(location.search)){localStorage.removeItem("aoi-play");PLAY=false}else if(!PLAY)localStorage.removeItem("aoi-play")}catch(e){}
+var PLAY=!!window.PLAY0;try{if(!PLAY)localStorage.removeItem("aoi-play")}catch(e){}
 function playUI(){if(!PLAY)return;PUB=false;var c=document.querySelector("#auth .card");if(!c)return;
   var h=c.querySelector(".applogo h1"),sb=c.querySelector(".applogo .sub");if(h)h.textContent="AOI Farm";if(sb)sb.textContent="เกมฟาร์ม & ตกปลา · สมัครเล่นได้ฟรี";
   var ln=$("a-no").closest("label");if(ln&&ln.firstChild&&ln.firstChild.nodeType===3)ln.firstChild.textContent="ชื่อผู้ใช้ (อังกฤษ/ตัวเลข)";$("a-no").setAttribute("inputmode","text");$("a-no").placeholder="เช่น farmking99";
-  $("a-forgot").textContent="ลืมรหัสผ่าน: แจ้งผู้ดูแลเกมให้รีเซ็ตให้";$("g-staff").hidden=false;document.title="AOI Farm"}
+  $("a-forgot").textContent="ลืมรหัสผ่าน: แจ้งผู้ดูแลเกมให้รีเซ็ตให้";$("g-staff").hidden=false;$("g-play").hidden=true;document.title="AOI Farm"}
 function setMode(m){
   mode=m;$("mode-in").setAttribute("aria-pressed",m==="in");$("mode-up").setAttribute("aria-pressed",m==="up");
   $("a-pw2wrap").hidden=m!=="up";$("a-hint").hidden=m!=="up";$("a-submit").textContent=m==="in"?"เข้าสู่ระบบ":"สมัครใช้งาน";
